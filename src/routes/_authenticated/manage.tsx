@@ -68,7 +68,7 @@ function ManagePage() {
           .filter(Boolean),
         file_path: path,
         file_size: file.size,
-        uploaded_by: user?.id ?? null,
+        
       });
       if (error) {
         await supabase.storage.from("guidelines").remove([path]);
