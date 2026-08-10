@@ -1,0 +1,54 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { GuidelineCard } from "@/components/GuidelineCard";
+import { favouritesQuery, guidelinesQuery } from "@/lib/repository";
+import { useAuth } from "@/hooks/useAuth";
+
+export const Route = createFileRoute("/_authenticated/favourites")({
+  head: () => ({
+    meta: [
+      { title: "My saved guidelines" },
+      {
+        name: "description",
+        content: "Your starred clinical guidelines, kept in one place for quick bedside access.",
+      },
+      { property: "og:title", content: "My saved guidelines" },
+      {
+        property: "og:description",
+        content: "Your starred clinical guidelines, kept for quick access.",
+      },
+    ],
+  }),
+  component: FavouritesPage,
+});
+
+function FavouritesPage() {
+  const { user } = useAuth();
+  const { data: guidelines = [] } = useQuery(guidelinesQuery);
+  const { data: favourites = [], isLoading } = useQuery(favouritesQuery(user?.id));
+
+  const items = guidelines.filter((g) => favourites.includes(g.id));
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">Favourites</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Guidelines you saved for quick access.</p>
+      </div>
+
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Nothing saved yet. Tap the star on any guideline to keep it here.
+        </p>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((g) => (
+            <GuidelineCard key={g.id} guideline={g} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
