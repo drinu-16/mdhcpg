@@ -1,0 +1,74 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { GuidelineCard } from "@/components/GuidelineCard";
+import { guidelinesQuery, matchesQuery } from "@/lib/repository";
+import { z } from "zod";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+
+const searchSchema = z.object({
+  q: fallback(z.string(), "").default(""),
+});
+
+export const Route = createFileRoute("/_authenticated/search")({
+  validateSearch: zodValidator(searchSchema),
+  head: () => ({
+    meta: [
+      { title: "Search clinical guidelines" },
+      {
+        name: "description",
+        content:
+          "Keyword search across every clinical guideline — title, summary, specialty, publisher and tags.",
+      },
+      { property: "og:title", content: "Search clinical guidelines" },
+      {
+        property: "og:description",
+        content: "Keyword search across every clinical guideline in the repository.",
+      },
+    ],
+  }),
+  component: SearchPage,
+});
+
+function SearchPage() {
+  const { q } = Route.useSearch();
+  const [term, setTerm] = useState(q);
+  const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
+
+  const results = useMemo(
+    () => guidelines.filter((g) => matchesQuery(g, term)),
+    [guidelines, term],
+  );
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">Search</h1>
+        <div className="relative mt-4">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            autoFocus
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            placeholder="Sepsis, antenatal, insulin, NICE…"
+            className="h-11 pl-9"
+            aria-label="Search guidelines"
+          />
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {isLoading ? "Loading…" : `${results.length} result${results.length === 1 ? "" : "s"}`}
+        </p>
+      </div>
+
+      {results.length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {results.map((g) => (
+            <GuidelineCard key={g.id} guideline={g} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
