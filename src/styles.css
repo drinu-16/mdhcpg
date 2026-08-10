@@ -52,6 +52,20 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-spec-1: var(--spec-1);
+  --color-spec-2: var(--spec-2);
+  --color-spec-3: var(--spec-3);
+  --color-spec-4: var(--spec-4);
+  --color-spec-5: var(--spec-5);
+  --color-spec-6: var(--spec-6);
+  --color-spec-7: var(--spec-7);
+  --color-spec-8: var(--spec-8);
+  --color-spec-9: var(--spec-9);
+  --color-spec-10: var(--spec-10);
+  --color-spec-11: var(--spec-11);
+  --color-spec-12: var(--spec-12);
+  --color-spec-13: var(--spec-13);
+  --color-spec-14: var(--spec-14);
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
   --shadow-card: 0 1px 2px oklch(0.33 0.06 255 / 0.06), 0 8px 24px -16px oklch(0.33 0.06 255 / 0.24);
@@ -95,6 +109,22 @@
   --sidebar-accent-foreground: oklch(0.33 0.062 256);
   --sidebar-border: oklch(0.905 0.014 250);
   --sidebar-ring: oklch(0.55 0.207 262);
+
+  /* Specialty accents — distinct hues, consistent chroma/lightness */
+  --spec-1: oklch(0.52 0.17 258);
+  --spec-2: oklch(0.55 0.19 20);
+  --spec-3: oklch(0.56 0.13 205);
+  --spec-4: oklch(0.52 0.18 300);
+  --spec-5: oklch(0.53 0.15 175);
+  --spec-6: oklch(0.55 0.13 90);
+  --spec-7: oklch(0.56 0.17 345);
+  --spec-8: oklch(0.58 0.16 55);
+  --spec-9: oklch(0.56 0.2 35);
+  --spec-10: oklch(0.5 0.16 280);
+  --spec-11: oklch(0.54 0.15 145);
+  --spec-12: oklch(0.55 0.15 235);
+  --spec-13: oklch(0.53 0.16 320);
+  --spec-14: oklch(0.54 0.14 160);
 }
 
 .dark {
@@ -127,6 +157,21 @@
   --sidebar-accent-foreground: oklch(0.965 0.006 250);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: oklch(0.62 0.18 262);
+
+  --spec-1: oklch(0.72 0.14 258);
+  --spec-2: oklch(0.72 0.16 20);
+  --spec-3: oklch(0.75 0.11 205);
+  --spec-4: oklch(0.72 0.15 300);
+  --spec-5: oklch(0.74 0.12 175);
+  --spec-6: oklch(0.76 0.12 90);
+  --spec-7: oklch(0.74 0.14 345);
+  --spec-8: oklch(0.77 0.14 55);
+  --spec-9: oklch(0.73 0.16 35);
+  --spec-10: oklch(0.71 0.14 280);
+  --spec-11: oklch(0.74 0.13 145);
+  --spec-12: oklch(0.74 0.13 235);
+  --spec-13: oklch(0.73 0.14 320);
+  --spec-14: oklch(0.74 0.12 160);
 }
 
 @layer base {
