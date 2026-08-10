@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/manage")({
 });
 
 function ManagePage() {
-  const { isAdmin, loading, user } = useAuth();
+  const { isAdmin, loading } = useAuth();
   const queryClient = useQueryClient();
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: guidelines = [] } = useQuery(guidelinesQuery);
