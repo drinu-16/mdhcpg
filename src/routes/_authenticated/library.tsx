@@ -62,7 +62,9 @@ const ICONS: Record<string, LucideIcon> = {
   HandHeart,
 };
 
-const ACCENTS = [
+type Accent = { bg: string; text: string; ring: string };
+
+const ACCENTS: Accent[] = [
   { bg: "bg-spec-1/12", text: "text-spec-1", ring: "hover:border-spec-1/40" },
   { bg: "bg-spec-2/12", text: "text-spec-2", ring: "hover:border-spec-2/40" },
   { bg: "bg-spec-3/12", text: "text-spec-3", ring: "hover:border-spec-3/40" },
@@ -78,6 +80,8 @@ const ACCENTS = [
   { bg: "bg-spec-13/12", text: "text-spec-13", ring: "hover:border-spec-13/40" },
   { bg: "bg-spec-14/12", text: "text-spec-14", ring: "hover:border-spec-14/40" },
 ];
+
+const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
 
 function HomePage() {
   const { user, isAdmin } = useAuth();
@@ -151,21 +155,21 @@ function HomePage() {
             icon={Search}
             title="Keyword search"
             body="Find a guideline without knowing its title."
-            accent={ACCENTS[0]}
+            accent={acc(0)}
           />
           <QuickTool
             to="/favourites"
             icon={Star}
             title="My favourites"
             body={`${favourites.length} saved for quick access.`}
-            accent={ACCENTS[7]}
+            accent={acc(7)}
           />
           <QuickTool
             to="/library"
             icon={Clock}
             title="Recently added"
             body="See the newest documents in the library."
-            accent={ACCENTS[4]}
+            accent={acc(4)}
           />
           {isAdmin ? (
             <QuickTool
@@ -173,7 +177,7 @@ function HomePage() {
               icon={Upload}
               title="Manage library"
               body="Upload PDFs and edit metadata."
-              accent={ACCENTS[3]}
+              accent={acc(3)}
             />
           ) : (
             <QuickTool
@@ -181,7 +185,7 @@ function HomePage() {
               icon={FolderOpen}
               title="Browse all folders"
               body={`${specialties.length} specialty folders.`}
-              accent={ACCENTS[3]}
+              accent={acc(3)}
             />
           )}
         </div>
@@ -198,7 +202,7 @@ function HomePage() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {specialties.map((s, i) => {
             const Icon = (s.icon && ICONS[s.icon]) || FolderOpen;
-            const accent = ACCENTS[i % ACCENTS.length];
+            const accent = acc(i);
             const count = counts.get(s.id) ?? 0;
             return (
               <Link
@@ -255,7 +259,7 @@ function QuickTool({
   icon: LucideIcon;
   title: string;
   body: string;
-  accent: { bg: string; text: string; ring: string };
+  accent: Accent;
 }) {
   return (
     <Link
