@@ -157,6 +157,21 @@
   --sidebar-accent-foreground: oklch(0.965 0.006 250);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: oklch(0.62 0.18 262);
+
+  --spec-1: oklch(0.72 0.14 258);
+  --spec-2: oklch(0.72 0.16 20);
+  --spec-3: oklch(0.75 0.11 205);
+  --spec-4: oklch(0.72 0.15 300);
+  --spec-5: oklch(0.74 0.12 175);
+  --spec-6: oklch(0.76 0.12 90);
+  --spec-7: oklch(0.74 0.14 345);
+  --spec-8: oklch(0.77 0.14 55);
+  --spec-9: oklch(0.73 0.16 35);
+  --spec-10: oklch(0.71 0.14 280);
+  --spec-11: oklch(0.74 0.13 145);
+  --spec-12: oklch(0.74 0.13 235);
+  --spec-13: oklch(0.73 0.14 320);
+  --spec-14: oklch(0.74 0.12 160);
 }
 
 @layer base {
