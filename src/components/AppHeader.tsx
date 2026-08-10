@@ -56,6 +56,15 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
         </button>
 
         <nav className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </Button>
           <Button asChild variant="ghost" size="sm">
             <Link to="/favourites">
               <Star className="size-4" />
@@ -74,6 +83,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             <LogOut className="size-4" />
           </Button>
         </nav>
+
       </div>
     </header>
   );
