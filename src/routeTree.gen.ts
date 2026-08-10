@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedFavouritesRouteImport } from './routes/_authenticated/favourites'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
+import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSpecialtySlugRouteImport } from './routes/_authenticated/specialty.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -40,6 +41,11 @@ const AuthenticatedLibraryRoute = AuthenticatedLibraryRouteImport.update({
   path: '/library',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSpecialtySlugRoute =
   AuthenticatedSpecialtySlugRouteImport.update({
     id: '/specialty/$slug',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
+  '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
 }
 export interface FileRoutesByTo {
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
+  '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
 }
 export interface FileRoutesById {
@@ -68,13 +76,16 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/favourites': typeof AuthenticatedFavouritesRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
+  '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/favourites' | '/library' | '/specialty/$slug'
+  fullPaths:
+    '/' | '/auth' | '/favourites' | '/library' | '/search' | '/specialty/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/favourites' | '/library' | '/specialty/$slug'
+  to:
+    '/' | '/auth' | '/favourites' | '/library' | '/search' | '/specialty/$slug'
   id:
     | '__root__'
     | '/'
@@ -82,6 +93,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/favourites'
     | '/_authenticated/library'
+    | '/_authenticated/search'
     | '/_authenticated/specialty/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -128,6 +140,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLibraryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/search': {
+      id: '/_authenticated/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AuthenticatedSearchRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/specialty/$slug': {
       id: '/_authenticated/specialty/$slug'
       path: '/specialty/$slug'
@@ -141,12 +160,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedFavouritesRoute: typeof AuthenticatedFavouritesRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
+  AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSpecialtySlugRoute: typeof AuthenticatedSpecialtySlugRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFavouritesRoute: AuthenticatedFavouritesRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
+  AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSpecialtySlugRoute: AuthenticatedSpecialtySlugRoute,
 }
 
@@ -161,3 +182,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
