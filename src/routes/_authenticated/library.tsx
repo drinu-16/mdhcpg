@@ -89,10 +89,6 @@ function HomePage() {
   const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
   const { data: favourites = [] } = useQuery(favouritesQuery(user?.id));
 
-  const counts = new Map<string, number>();
-  for (const g of guidelines) {
-    if (g.specialty_id) counts.set(g.specialty_id, (counts.get(g.specialty_id) ?? 0) + 1);
-  }
 
   const recent = [...guidelines]
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
