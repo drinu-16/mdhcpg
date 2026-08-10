@@ -199,13 +199,12 @@ function HomePage() {
           {specialties.map((s, i) => {
             const Icon = (s.icon && ICONS[s.icon]) || FolderOpen;
             const accent = acc(i);
-            const count = counts.get(s.id) ?? 0;
             return (
               <Link
                 key={s.id}
                 to="/specialty/$slug"
                 params={{ slug: s.slug }}
-                className={`surface-card flex items-start gap-3 p-4 transition-all hover:shadow-[var(--shadow-lift)] ${accent.ring}`}
+                className={`surface-card flex items-center gap-3 p-4 transition-all hover:shadow-[var(--shadow-lift)] ${accent.ring}`}
               >
                 <span
                   className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${accent.bg} ${accent.text}`}
@@ -214,11 +213,9 @@ function HomePage() {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{s.name}</span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {count} guideline{count === 1 ? "" : "s"}
-                  </span>
                 </span>
               </Link>
+
             );
           })}
         </div>
