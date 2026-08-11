@@ -111,8 +111,9 @@ function HomePage() {
             What are you looking for today?
           </h1>
           <p className="mt-2 max-w-xl text-sm opacity-80">
-            Search every document by keyword, or open a specialty folder below. Works for
-            doctors, nurses, midwives, pharmacists and allied health teams.
+            Welcome to your trusted source for evidence-based clinical guidance. Browse by
+            specialty, search by keyword, and access the documents you need to deliver
+            safe, informed patient care.
           </p>
           <Link
             to="/search"
