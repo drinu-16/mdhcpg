@@ -124,9 +124,6 @@ const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
         <h2 className="font-display text-lg font-semibold tracking-tight">
           Browse the repository
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Every guideline is catalogued in one of these specialty folders.
-        </p>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {specialties.map((s, i) => {
