@@ -66,8 +66,8 @@
   --color-spec-12: var(--spec-12);
   --color-spec-13: var(--spec-13);
   --color-spec-14: var(--spec-14);
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Lora", ui-serif, Georgia, serif;
   --shadow-card: 0 1px 2px oklch(0.33 0.06 255 / 0.06), 0 8px 24px -16px oklch(0.33 0.06 255 / 0.24);
   --shadow-lift: 0 2px 4px oklch(0.33 0.06 255 / 0.08), 0 18px 40px -20px oklch(0.33 0.06 255 / 0.3);
   --shadow-spotlight: 0 32px 80px -24px oklch(0.33 0.06 255 / 0.38);
