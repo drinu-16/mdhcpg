@@ -94,11 +94,6 @@ function HomePage() {
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .slice(0, 6);
 
-  const stats = [
-    { label: "Guidelines", value: guidelines.length, icon: FolderOpen },
-    { label: "Specialties", value: specialties.length, icon: Stethoscope },
-    { label: "Your favourites", value: favourites.length, icon: Star },
-  ];
 
   return (
     <div className="space-y-10">
@@ -127,21 +122,6 @@ function HomePage() {
           </Link>
         </div>
 
-        <div className="grid divide-border border-t border-border sm:grid-cols-3 sm:divide-x">
-          {stats.map((s) => (
-            <div key={s.label} className="flex items-center gap-3 px-6 py-4">
-              <span className="flex size-9 items-center justify-center rounded-md bg-surface text-surface-foreground">
-                <s.icon className="size-4" />
-              </span>
-              <span>
-                <span className="block font-display text-lg font-semibold leading-none">
-                  {s.value}
-                </span>
-                <span className="mt-1 block text-xs text-muted-foreground">{s.label}</span>
-              </span>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section>
