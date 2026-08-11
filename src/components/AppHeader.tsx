@@ -50,9 +50,6 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
         >
           <Search className="size-4" />
           <span className="truncate">Search guidelines…</span>
-          <kbd className="ml-auto hidden rounded border border-border px-1.5 py-0.5 text-[10px] sm:inline">
-            ⌘K
-          </kbd>
         </button>
 
         <nav className="flex items-center gap-1">
