@@ -80,7 +80,7 @@ const ACCENTS: Accent[] = [
 
 const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
 
-  const { user } = useAuth();
+  function HomePage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
 
