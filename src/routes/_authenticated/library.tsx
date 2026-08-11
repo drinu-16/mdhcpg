@@ -81,6 +81,26 @@ const ACCENTS: Accent[] = [
 
 const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
 
+const NEWS: { date: string; title: string; body: string }[] = [
+  {
+    date: "August 2026",
+    title: "Guideline review cycle now open",
+    body: "Specialty leads are invited to submit revisions for guidelines due for their two-year review.",
+  },
+  {
+    date: "July 2026",
+    title: "Sepsis pathway updated",
+    body: "The adult sepsis recognition and management pathway has been revised in line with the latest national standards.",
+  },
+  {
+    date: "June 2026",
+    title: "Favourites now available",
+    body: "Star the guidelines you use most often to keep them within reach during a shift.",
+  },
+];
+
+
+
   function HomePage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
