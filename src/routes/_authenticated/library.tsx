@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { GuidelineCard } from "@/components/GuidelineCard";
 import { guidelinesQuery, specialtiesQuery } from "@/lib/repository";
-import { useAuth } from "@/hooks/useAuth";
+
 
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({
@@ -80,7 +80,6 @@ const ACCENTS: Accent[] = [
 
 const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
 
-function HomePage() {
   const { user } = useAuth();
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
