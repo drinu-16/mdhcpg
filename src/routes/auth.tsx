@@ -12,13 +12,13 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Clinical Guidelines Repository" },
+      { title: "Sign in — Clinical Practice Guidelines Repository" },
       {
         name: "description",
         content:
           "Sign in to access the clinical guidelines library for doctors, nurses, midwives, pharmacists and allied health professionals.",
       },
-      { property: "og:title", content: "Sign in — Clinical Guidelines Repository" },
+      { property: "og:title", content: "Sign in — Clinical Practice Guidelines Repository" },
       {
         property: "og:description",
         content: "Secure access to specialty-catalogued clinical guidelines in PDF.",
@@ -105,7 +105,7 @@ function AuthPage() {
         <span className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <Stethoscope className="size-5" />
         </span>
-        Clinical Guidelines
+        Clinical Practice Guidelines
       </Link>
 
       <div className="surface-card w-full max-w-sm p-6">
