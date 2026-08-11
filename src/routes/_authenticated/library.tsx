@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { GuidelineCard } from "@/components/GuidelineCard";
-import { guidelinesQuery, specialtiesQuery, favouritesQuery } from "@/lib/repository";
+import { guidelinesQuery, specialtiesQuery } from "@/lib/repository";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_authenticated/library")({
@@ -84,7 +84,6 @@ function HomePage() {
   const { user } = useAuth();
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
-  const { data: favourites = [] } = useQuery(favouritesQuery(user?.id));
 
 
   const recent = [...guidelines]
