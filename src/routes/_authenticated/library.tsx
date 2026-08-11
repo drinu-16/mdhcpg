@@ -11,6 +11,7 @@ import {
   FolderOpen,
   HandHeart,
   HeartPulse,
+  Megaphone,
   Pill,
   Scissors,
   Search,
@@ -152,7 +153,28 @@ const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
       </section>
 
       <section>
-        <h2 className="font-display text-lg font-semibold tracking-tight">Recently added</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight">News</h2>
+
+        <div className="mt-4 space-y-3">
+          {NEWS.map((item) => (
+            <article key={item.title} className="surface-card flex gap-3 p-4">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-spec-3/12 text-spec-3">
+                <Megaphone className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  {item.date}
+                </p>
+                <h3 className="mt-1 text-sm font-semibold">{item.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{item.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <h3 className="mt-8 font-display text-base font-semibold tracking-tight">
+          Recently added guidelines
+        </h3>
         {isLoading ? (
           <p className="mt-3 text-sm text-muted-foreground">Loading…</p>
         ) : recent.length === 0 ? (
