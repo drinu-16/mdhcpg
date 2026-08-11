@@ -124,49 +124,6 @@ function HomePage() {
 
       </section>
 
-      <section>
-        <h2 className="font-display text-lg font-semibold tracking-tight">Quick tools</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <QuickTool
-            to="/search"
-            icon={Search}
-            title="Keyword search"
-            body="Find a guideline without knowing its title."
-            accent={acc(0)}
-          />
-          <QuickTool
-            to="/favourites"
-            icon={Star}
-            title="My favourites"
-            body={`${favourites.length} saved for quick access.`}
-            accent={acc(7)}
-          />
-          <QuickTool
-            to="/library"
-            icon={Clock}
-            title="Recently added"
-            body="See the newest documents in the library."
-            accent={acc(4)}
-          />
-          {isAdmin ? (
-            <QuickTool
-              to="/manage"
-              icon={Upload}
-              title="Manage library"
-              body="Upload PDFs and edit metadata."
-              accent={acc(3)}
-            />
-          ) : (
-            <QuickTool
-              to="/library"
-              icon={FolderOpen}
-              title="Browse all folders"
-              body={`${specialties.length} specialty folders.`}
-              accent={acc(3)}
-            />
-          )}
-        </div>
-      </section>
 
       <section>
         <h2 className="font-display text-lg font-semibold tracking-tight">
