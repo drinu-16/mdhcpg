@@ -7,7 +7,6 @@ import {
   Bone,
   Brain,
   Bug,
-  Clock,
   Droplets,
   FolderOpen,
   HandHeart,
@@ -16,15 +15,13 @@ import {
   Scissors,
   Search,
   Siren,
-  Star,
   Stethoscope,
-  Upload,
   Wind,
   type LucideIcon,
 } from "lucide-react";
 import { GuidelineCard } from "@/components/GuidelineCard";
-import { guidelinesQuery, specialtiesQuery, favouritesQuery } from "@/lib/repository";
-import { useAuth } from "@/hooks/useAuth";
+import { guidelinesQuery, specialtiesQuery } from "@/lib/repository";
+
 
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({
@@ -83,11 +80,9 @@ const ACCENTS: Accent[] = [
 
 const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
 
-function HomePage() {
-  const { user, isAdmin } = useAuth();
+  function HomePage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
-  const { data: favourites = [] } = useQuery(favouritesQuery(user?.id));
 
 
   const recent = [...guidelines]
@@ -124,49 +119,6 @@ function HomePage() {
 
       </section>
 
-      <section>
-        <h2 className="font-display text-lg font-semibold tracking-tight">Quick tools</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <QuickTool
-            to="/search"
-            icon={Search}
-            title="Keyword search"
-            body="Find a guideline without knowing its title."
-            accent={acc(0)}
-          />
-          <QuickTool
-            to="/favourites"
-            icon={Star}
-            title="My favourites"
-            body={`${favourites.length} saved for quick access.`}
-            accent={acc(7)}
-          />
-          <QuickTool
-            to="/library"
-            icon={Clock}
-            title="Recently added"
-            body="See the newest documents in the library."
-            accent={acc(4)}
-          />
-          {isAdmin ? (
-            <QuickTool
-              to="/manage"
-              icon={Upload}
-              title="Manage library"
-              body="Upload PDFs and edit metadata."
-              accent={acc(3)}
-            />
-          ) : (
-            <QuickTool
-              to="/library"
-              icon={FolderOpen}
-              title="Browse all folders"
-              body={`${specialties.length} specialty folders.`}
-              accent={acc(3)}
-            />
-          )}
-        </div>
-      </section>
 
       <section>
         <h2 className="font-display text-lg font-semibold tracking-tight">
@@ -222,31 +174,3 @@ function HomePage() {
   );
 }
 
-function QuickTool({
-  to,
-  icon: Icon,
-  title,
-  body,
-  accent,
-}: {
-  to: string;
-  icon: LucideIcon;
-  title: string;
-  body: string;
-  accent: Accent;
-}) {
-  return (
-    <Link
-      to={to}
-      className={`surface-card flex flex-col gap-2 p-4 transition-all hover:shadow-[var(--shadow-lift)] ${accent.ring}`}
-    >
-      <span
-        className={`flex size-9 items-center justify-center rounded-lg ${accent.bg} ${accent.text}`}
-      >
-        <Icon className="size-4" />
-      </span>
-      <span className="text-sm font-semibold">{title}</span>
-      <span className="text-xs text-muted-foreground">{body}</span>
-    </Link>
-  );
-}
