@@ -20,8 +20,7 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
-import { GuidelineCard } from "@/components/GuidelineCard";
-import { guidelinesQuery, specialtiesQuery } from "@/lib/repository";
+import { specialtiesQuery } from "@/lib/repository";
 
 
 export const Route = createFileRoute("/_authenticated/library")({
@@ -101,15 +100,8 @@ const NEWS: { date: string; title: string; body: string }[] = [
 
 
 
-  function HomePage() {
+function HomePage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
-  const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
-
-
-  const recent = [...guidelines]
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .slice(0, 6);
-
 
   return (
     <div className="space-y-10">
