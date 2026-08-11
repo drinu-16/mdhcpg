@@ -105,7 +105,7 @@ function HomePage() {
       <section className="surface-card overflow-hidden">
         <div className="bg-primary px-6 py-8 text-primary-foreground sm:px-8 sm:py-10">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] opacity-70">
-            Clinical guidelines repository
+            Clinical practice guidelines repository
           </p>
           <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             What are you looking for today?
