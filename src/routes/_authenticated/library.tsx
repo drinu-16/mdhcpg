@@ -192,22 +192,6 @@ const NEWS: { date: string; title: string; body: string }[] = [
           ))}
         </div>
 
-        <h3 className="mt-8 font-display text-base font-semibold tracking-tight">
-          Recently added guidelines
-        </h3>
-        {isLoading ? (
-          <p className="mt-3 text-sm text-muted-foreground">Loading…</p>
-        ) : recent.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            No guidelines have been uploaded yet.
-          </p>
-        ) : (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {recent.map((g) => (
-              <GuidelineCard key={g.id} guideline={g} />
-            ))}
-          </div>
-        )}
       </section>
     </div>
   );
