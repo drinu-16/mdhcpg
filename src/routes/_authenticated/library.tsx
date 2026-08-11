@@ -122,7 +122,7 @@ const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
 
       <section>
         <h2 className="font-display text-lg font-semibold tracking-tight">
-          Browse the repository
+          Browse Guidelines by Specialty
         </h2>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
