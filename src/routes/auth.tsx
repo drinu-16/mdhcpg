@@ -12,13 +12,13 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Mater Dei Hospital Mater Dei Hospital Clinical Practice Guidelines Repository" },
+      { title: "Sign in — Mater Dei Hospital Clinical Practice Guidelines Repository" },
       {
         name: "description",
         content:
           "Sign in to access the clinical guidelines library for doctors, nurses, midwives, pharmacists and allied health professionals.",
       },
-      { property: "og:title", content: "Sign in — Mater Dei Hospital Mater Dei Hospital Clinical Practice Guidelines Repository" },
+      { property: "og:title", content: "Sign in — Mater Dei Hospital Clinical Practice Guidelines Repository" },
       {
         property: "og:description",
         content: "Secure access to specialty-catalogued clinical guidelines in PDF.",

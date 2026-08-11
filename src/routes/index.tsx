@@ -7,13 +7,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Mater Dei Hospital Mater Dei Hospital Clinical Practice Guidelines Repository for health professionals" },
+      { title: "Mater Dei Hospital Clinical Practice Guidelines Repository for health professionals" },
       {
         name: "description",
         content:
           "A searchable PDF repository of clinical guidelines for doctors, nurses, midwives, pharmacists and allied health professionals — catalogued by specialty.",
       },
-      { property: "og:title", content: "Mater Dei Hospital Mater Dei Hospital Clinical Practice Guidelines Repository" },
+      { property: "og:title", content: "Mater Dei Hospital Clinical Practice Guidelines Repository" },
       {
         property: "og:description",
         content:

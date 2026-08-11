@@ -79,13 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Mater Dei Hospital Mater Dei Hospital Clinical Practice Guidelines Repository" },
+      { title: "Mater Dei Hospital Clinical Practice Guidelines Repository" },
       {
         name: "description",
         content:
           "Searchable PDF repository of clinical guidelines for medical professionals, catalogued by specialty.",
       },
-      { property: "og:title", content: "Mater Dei Hospital Mater Dei Hospital Clinical Practice Guidelines Repository" },
+      { property: "og:title", content: "Mater Dei Hospital Clinical Practice Guidelines Repository" },
       {
         property: "og:description",
         content: "Searchable clinical guidelines catalogued by specialty.",
