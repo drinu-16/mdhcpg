@@ -7,7 +7,6 @@ import {
   Bone,
   Brain,
   Bug,
-  Clock,
   Droplets,
   FolderOpen,
   HandHeart,
@@ -16,9 +15,7 @@ import {
   Scissors,
   Search,
   Siren,
-  Star,
   Stethoscope,
-  Upload,
   Wind,
   type LucideIcon,
 } from "lucide-react";
@@ -84,7 +81,7 @@ const ACCENTS: Accent[] = [
 const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
 
 function HomePage() {
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
   const { data: favourites = [] } = useQuery(favouritesQuery(user?.id));
@@ -179,31 +176,3 @@ function HomePage() {
   );
 }
 
-function QuickTool({
-  to,
-  icon: Icon,
-  title,
-  body,
-  accent,
-}: {
-  to: string;
-  icon: LucideIcon;
-  title: string;
-  body: string;
-  accent: Accent;
-}) {
-  return (
-    <Link
-      to={to}
-      className={`surface-card flex flex-col gap-2 p-4 transition-all hover:shadow-[var(--shadow-lift)] ${accent.ring}`}
-    >
-      <span
-        className={`flex size-9 items-center justify-center rounded-lg ${accent.bg} ${accent.text}`}
-      >
-        <Icon className="size-4" />
-      </span>
-      <span className="text-sm font-semibold">{title}</span>
-      <span className="text-xs text-muted-foreground">{body}</span>
-    </Link>
-  );
-}
