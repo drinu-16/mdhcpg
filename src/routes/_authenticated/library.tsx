@@ -111,7 +111,7 @@ function HomePage() {
             Mater Dei Hospital clinical practice guidelines repository
           </p>
           <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            What are you looking for today?
+            Clinical Practice Guidelines
           </h1>
           <p className="mt-2 max-w-xl text-sm opacity-80">
             Welcome to your trusted source for evidence-based clinical guidance. Browse by
