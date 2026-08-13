@@ -67,7 +67,15 @@ function ProfilePage() {
     setSaving(true);
     const { error } = await supabase
       .from("profiles")
-      .upsert({ id: user.id, full_name: fullName || null, profession: role || null }, { onConflict: "id" });
+      .upsert(
+        {
+          id: user.id,
+          full_name: fullName || null,
+          profession: role || null,
+          doctor_grade: role === "Doctor" ? doctorGrade || null : null,
+        },
+        { onConflict: "id" }
+      );
     setSaving(false);
     if (error) {
       toast.error(error.message);
