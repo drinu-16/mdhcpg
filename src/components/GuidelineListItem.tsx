@@ -96,7 +96,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
       <article className="surface-card flex flex-col gap-3 p-4 transition-shadow hover:shadow-[var(--shadow-lift)]">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold leading-snug">{guideline.title}</h3>
+            <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {[
                 guideline.publisher,
