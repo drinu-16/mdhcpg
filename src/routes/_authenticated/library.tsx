@@ -71,17 +71,6 @@ const SPECIALTY_ICONS: Record<string, LucideIcon> = {
   urology: Droplets,
 };
 
-type Accent = { iconBox: string };
-
-/** Cohesive navy/blue palette derived from the site design tokens. */
-const ACCENTS: Accent[] = [
-  { iconBox: "bg-primary text-primary-foreground" },
-  { iconBox: "bg-accent text-accent-foreground" },
-  { iconBox: "bg-accent/15 text-accent" },
-  { iconBox: "bg-secondary text-primary" },
-];
-
-const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
 
 const NEWS: { date: string; title: string; body: string }[] = [
   {
