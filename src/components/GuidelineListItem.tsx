@@ -39,22 +39,6 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const removeMutation = useMutation({
-    mutationFn: async () => {
-      const paths = [guideline.file_path, guideline.pathway_file_path].filter(Boolean);
-      if (paths.length) {
-        await supabase.storage.from("guidelines").remove(paths);
-      }
-      const { error } = await supabase.from("guidelines").delete().eq("id", guideline.id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["guidelines"] });
-      toast.success("Guideline removed");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   async function open(path: string, label: string, download: boolean) {
     try {
       const url = await getSignedUrl(path, download);
