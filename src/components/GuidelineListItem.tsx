@@ -23,7 +23,7 @@ import {
 } from "@/lib/repository";
 
 export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [viewer, setViewer] = useState<{ url: string; label: string } | null>(null);
 
