@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Star, Eye, Download, FileText, Zap, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -52,6 +52,10 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
     }
   }
 
+  const PathwayIcon = (props: ComponentProps<typeof Zap>) => (
+    <Zap {...props} strokeWidth={1} fill="currentColor" />
+  );
+
   const docs: {
     docType: DocType;
     label: string;
@@ -71,7 +75,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
       label: "Guideline Pathway",
       path: guideline.pathway_file_path,
       size: guideline.pathway_file_size,
-      icon: Zap,
+      icon: PathwayIcon as LucideIcon,
     },
   ];
 
