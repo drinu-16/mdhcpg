@@ -54,7 +54,13 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
   }
 
   const PathwayIcon = (props: ComponentProps<typeof Zap>) => (
-    <Zap {...props} strokeWidth={1} fill="currentColor" />
+    <Zap
+      {...props}
+      strokeWidth={1}
+      fill="currentColor"
+      className={cn(props.className, "scale-x-[0.6] scale-y-125 origin-center")}
+      style={{ overflow: "visible", ...props.style }}
+    />
   );
 
   const docs: {
