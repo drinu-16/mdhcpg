@@ -48,7 +48,6 @@ function ProfilePage() {
   const [lastName, setLastName] = useState("");
   const [role, setRole] = useState("");
   const [doctorGrade, setDoctorGrade] = useState("");
-  const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -71,7 +70,7 @@ function ProfilePage() {
     setDoctorGrade(profile.doctor_grade ?? "");
   }
 
-  async function saveName(e: React.FormEvent) {
+  async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     const { error } = await supabase
@@ -91,10 +90,8 @@ function ProfilePage() {
       return;
     }
     await queryClient.invalidateQueries({ queryKey: ["profile"] });
-    setIsEditing(false);
     toast.success("Profile updated.");
   }
-
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -130,7 +127,7 @@ function ProfilePage() {
           </div>
         </div>
 
-        <form onSubmit={saveName} className="space-y-4 border-t pt-4">
+        <form onSubmit={saveProfile} className="space-y-4 border-t pt-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="first-name">First name</Label>
@@ -138,8 +135,6 @@ function ProfilePage() {
                 id="first-name"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                readOnly={!isEditing}
-                className={isEditing ? "" : "bg-muted/50 border-transparent focus-visible:ring-0"}
               />
             </div>
             <div className="space-y-2">
@@ -148,8 +143,6 @@ function ProfilePage() {
                 id="last-name"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                readOnly={!isEditing}
-                className={isEditing ? "" : "bg-muted/50 border-transparent focus-visible:ring-0"}
               />
             </div>
           </div>
@@ -159,12 +152,7 @@ function ProfilePage() {
               id="role"
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              disabled={!isEditing}
-              className={`h-9 w-full rounded-md border px-3 text-sm ${
-                isEditing
-                  ? "border-input bg-card"
-                  : "border-transparent bg-muted/50 text-foreground"
-              }`}
+              className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
             >
               <option value="">Not set</option>
               {ROLES.map((r) => (
@@ -181,12 +169,7 @@ function ProfilePage() {
                 id="doctor-grade"
                 value={doctorGrade}
                 onChange={(e) => setDoctorGrade(e.target.value)}
-                disabled={!isEditing}
-                className={`h-9 w-full rounded-md border px-3 text-sm ${
-                  isEditing
-                    ? "border-input bg-card"
-                    : "border-transparent bg-muted/50 text-foreground"
-                }`}
+                className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
               >
                 <option value="">Not set</option>
                 {DOCTOR_GRADES.map((g) => (
@@ -198,31 +181,19 @@ function ProfilePage() {
             </div>
           )}
           <div className="flex gap-2">
-            {isEditing ? (
-              <>
-                <Button type="submit" disabled={saving}>
-                  Save changes
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    resetForm();
-                    setIsEditing(false);
-                  }}
-                  disabled={saving}
-                >
-                  Cancel
-                </Button>
-              </>
-            ) : (
-              <Button type="button" variant="outline" onClick={() => setIsEditing(true)}>
-                Edit profile
-              </Button>
-            )}
+            <Button type="submit" disabled={saving}>
+              Save changes
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={resetForm}
+              disabled={saving}
+            >
+              Cancel
+            </Button>
           </div>
         </form>
-
 
         <div className="space-y-3 border-t pt-4">
           <div className="flex items-start gap-3">
