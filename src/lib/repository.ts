@@ -22,6 +22,10 @@ export type Guideline = {
   file_size: number | null;
   pathway_file_path: string;
   pathway_file_size: number | null;
+  published_on: string | null;
+  review_date: string | null;
+  coordinators: string | null;
+  developers: string | null;
   created_at: string;
   specialties: { name: string; slug: string } | null;
 };
@@ -44,7 +48,7 @@ export const guidelinesQuery = {
     const { data, error } = await supabase
       .from("guidelines")
       .select(
-        "id,title,summary,specialty_id,tags,version,year,publisher,file_path,file_size,pathway_file_path,pathway_file_size,created_at,specialties(name,slug)",
+        "id,title,summary,specialty_id,tags,version,year,publisher,file_path,file_size,pathway_file_path,pathway_file_size,published_on,review_date,coordinators,developers,created_at,specialties(name,slug)",
       )
       .order("title");
     if (error) throw error;
