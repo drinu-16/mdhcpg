@@ -172,7 +172,7 @@ function HomePage() {
         <div className="mt-4 space-y-3">
           {NEWS.map((item) => (
             <article key={item.title} className="surface-card flex gap-3 p-4">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-spec-3/12 text-spec-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <Megaphone className="size-4" />
               </span>
               <div className="min-w-0">
