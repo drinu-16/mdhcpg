@@ -1,13 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Moon, Search, Star, Stethoscope, Sun, Upload } from "lucide-react";
+import { LogOut, Moon, Search, Star, Stethoscope, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 
 export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
-  const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [isDark, setIsDark] = useState(false);
