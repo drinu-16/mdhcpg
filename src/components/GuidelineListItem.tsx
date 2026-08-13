@@ -99,7 +99,6 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
             <h3 className="text-sm font-semibold leading-snug">{guideline.title}</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {[
-                guideline.specialties?.name,
                 guideline.publisher,
                 guideline.year ? String(guideline.year) : null,
                 guideline.version,
