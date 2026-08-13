@@ -1,0 +1,88 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, LogOut, Mail, Shield, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/_authenticated/profile")({
+  head: () => ({
+    meta: [
+      { title: "User Profile — MDH CPG" },
+      {
+        name: "description",
+        content: "View your profile and manage your session on the Mater Dei Hospital Clinical Practice Guidelines repository.",
+      },
+      { property: "og:title", content: "User Profile — MDH CPG" },
+      {
+        property: "og:description",
+        content: "View your profile and manage your session on the MDH Clinical Practice Guidelines repository.",
+      },
+    ],
+  }),
+  component: ProfilePage,
+});
+
+function ProfilePage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user } = Route.useRouteContext();
+
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+
+  return (
+    <div className="space-y-6">
+      <button
+        onClick={() => navigate({ to: "/library" })}
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" /> Back to library
+      </button>
+
+      <div>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">User Profile</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Your account details and session on the MDH Clinical Practice Guidelines Repository.
+        </p>
+      </div>
+
+      <div className="surface-card space-y-4 p-5">
+        <div className="flex items-center gap-4">
+          <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <User className="size-7" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{user.email}</p>
+            <p className="text-xs text-muted-foreground">{user.id}</p>
+          </div>
+        </div>
+
+        <div className="space-y-3 border-t pt-4">
+          <div className="flex items-start gap-3">
+            <Mail className="mt-0.5 size-4 text-muted-foreground" />
+            <div>
+              <p className="text-sm font-medium">Email</p>
+              <p className="text-sm text-muted-foreground">{user.email}</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <Shield className="mt-0.5 size-4 text-muted-foreground" />
+            <div>
+              <p className="text-sm font-medium">Authentication</p>
+              <p className="text-sm text-muted-foreground">Signed in via MDH CPG authentication</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Button variant="outline" onClick={signOut} className="gap-2">
+        <LogOut className="size-4" />
+        Sign out
+      </Button>
+    </div>
+  );
+}
