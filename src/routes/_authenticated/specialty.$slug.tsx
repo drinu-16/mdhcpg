@@ -55,9 +55,9 @@ function SpecialtyPage() {
       ) : items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No guidelines in this specialty yet.</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-col gap-3">
           {items.map((g) => (
-            <GuidelineCard key={g.id} guideline={g} />
+            <GuidelineListItem key={g.id} guideline={g} />
           ))}
         </div>
       )}
