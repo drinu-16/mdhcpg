@@ -17,18 +17,21 @@ export type Database = {
       favourites: {
         Row: {
           created_at: string
+          doc_type: string
           guideline_id: string
           id: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          doc_type?: string
           guideline_id: string
           id?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          doc_type?: string
           guideline_id?: string
           id?: string
           user_id?: string
@@ -50,6 +53,8 @@ export type Database = {
           file_path: string
           file_size: number | null
           id: string
+          pathway_file_path: string
+          pathway_file_size: number | null
           publisher: string | null
           specialty_id: string | null
           summary: string | null
@@ -65,6 +70,8 @@ export type Database = {
           file_path: string
           file_size?: number | null
           id?: string
+          pathway_file_path?: string
+          pathway_file_size?: number | null
           publisher?: string | null
           specialty_id?: string | null
           summary?: string | null
@@ -80,6 +87,8 @@ export type Database = {
           file_path?: string
           file_size?: number | null
           id?: string
+          pathway_file_path?: string
+          pathway_file_size?: number | null
           publisher?: string | null
           specialty_id?: string | null
           summary?: string | null

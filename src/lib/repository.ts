@@ -20,6 +20,8 @@ export type Guideline = {
   publisher: string | null;
   file_path: string;
   file_size: number | null;
+  pathway_file_path: string;
+  pathway_file_size: number | null;
   created_at: string;
   specialties: { name: string; slug: string } | null;
 };
@@ -42,7 +44,7 @@ export const guidelinesQuery = {
     const { data, error } = await supabase
       .from("guidelines")
       .select(
-        "id,title,summary,specialty_id,tags,version,year,publisher,file_path,file_size,created_at,specialties(name,slug)",
+        "id,title,summary,specialty_id,tags,version,year,publisher,file_path,file_size,pathway_file_path,pathway_file_size,created_at,specialties(name,slug)",
       )
       .order("title");
     if (error) throw error;
@@ -50,28 +52,40 @@ export const guidelinesQuery = {
   },
 };
 
+export type DocType = "guideline" | "pathway";
+
+export const favKey = (guidelineId: string, docType: DocType) => `${guidelineId}:${docType}`;
+
 export const favouritesQuery = (userId: string | undefined) => ({
   queryKey: ["favourites", userId],
   enabled: !!userId,
   queryFn: async (): Promise<string[]> => {
-    const { data, error } = await supabase.from("favourites").select("guideline_id");
+    const { data, error } = await supabase
+      .from("favourites")
+      .select("guideline_id,doc_type");
     if (error) throw error;
-    return (data ?? []).map((r) => r.guideline_id as string);
+    return (data ?? []).map((r) => favKey(r.guideline_id as string, r.doc_type as DocType));
   },
 });
 
-export async function toggleFavourite(guidelineId: string, userId: string, isFav: boolean) {
+export async function toggleFavourite(
+  guidelineId: string,
+  userId: string,
+  isFav: boolean,
+  docType: DocType = "guideline",
+) {
   if (isFav) {
     const { error } = await supabase
       .from("favourites")
       .delete()
       .eq("guideline_id", guidelineId)
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .eq("doc_type", docType);
     if (error) throw error;
   } else {
     const { error } = await supabase
       .from("favourites")
-      .insert({ guideline_id: guidelineId, user_id: userId });
+      .insert({ guideline_id: guidelineId, user_id: userId, doc_type: docType });
     if (error) throw error;
   }
 }
