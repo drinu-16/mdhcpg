@@ -27,6 +27,16 @@ export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
 });
 
+const ROLES = [
+  "Nurse",
+  "Midwife",
+  "Physiotherapist",
+  "Allied Health Professional",
+  "Doctor",
+  "Pharmacist",
+  "Other",
+];
+
 function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -34,6 +44,7 @@ function ProfilePage() {
   const { data: profile } = useProfile();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [role, setRole] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -42,6 +53,7 @@ function ProfilePage() {
     const { firstName: f, lastName: l } = splitName(profile.full_name);
     setFirstName(f);
     setLastName(l);
+    setRole(profile.profession ?? "");
   }, [profile]);
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
@@ -51,7 +63,7 @@ function ProfilePage() {
     setSaving(true);
     const { error } = await supabase
       .from("profiles")
-      .upsert({ id: user.id, full_name: fullName || null }, { onConflict: "id" });
+      .upsert({ id: user.id, full_name: fullName || null, profession: role || null }, { onConflict: "id" });
     setSaving(false);
     if (error) {
       toast.error(error.message);
@@ -59,8 +71,9 @@ function ProfilePage() {
     }
     await queryClient.invalidateQueries({ queryKey: ["profile"] });
     setIsEditing(false);
-    toast.success("Name updated.");
+    toast.success("Profile updated.");
   }
+
 
   async function signOut() {
     await queryClient.cancelQueries();
