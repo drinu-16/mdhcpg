@@ -24,6 +24,7 @@ export function GuidelineCard({ guideline }: { guideline: Guideline }) {
   const { user, isAdmin } = useAuth();
   const queryClient = useQueryClient();
   const [viewerUrl, setViewerUrl] = useState<string | null>(null);
+  const hasFile = !!guideline.file_path;
 
   const { data: favourites = [] } = useQuery(favouritesQuery(user?.id));
   const isFav = favourites.includes(guideline.id);
@@ -39,7 +40,9 @@ export function GuidelineCard({ guideline }: { guideline: Guideline }) {
 
   const removeMutation = useMutation({
     mutationFn: async () => {
-      await supabase.storage.from("guidelines").remove([guideline.file_path]);
+      if (guideline.file_path) {
+        await supabase.storage.from("guidelines").remove([guideline.file_path]);
+      }
       const { error } = await supabase.from("guidelines").delete().eq("id", guideline.id);
       if (error) throw error;
     },
@@ -108,13 +111,16 @@ export function GuidelineCard({ guideline }: { guideline: Guideline }) {
           </div>
         )}
 
-        <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          <Button size="sm" onClick={() => open(false)}>
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+          <Button size="sm" disabled={!hasFile} onClick={() => open(false)}>
             <Eye className="size-4" /> View
           </Button>
-          <Button size="sm" variant="outline" onClick={() => open(true)}>
+          <Button size="sm" variant="outline" disabled={!hasFile} onClick={() => open(true)}>
             <Download className="size-4" /> Download
           </Button>
+          {!hasFile && (
+            <span className="text-xs text-muted-foreground">PDF coming soon</span>
+          )}
           {isAdmin && (
             <Button
               size="sm"
