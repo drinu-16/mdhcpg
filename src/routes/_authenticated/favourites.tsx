@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { GuidelineCard } from "@/components/GuidelineCard";
-import { favouritesQuery, guidelinesQuery } from "@/lib/repository";
+import { favKey, favouritesQuery, guidelinesQuery } from "@/lib/repository";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_authenticated/favourites")({
@@ -27,7 +27,11 @@ function FavouritesPage() {
   const { data: guidelines = [] } = useQuery(guidelinesQuery);
   const { data: favourites = [], isLoading } = useQuery(favouritesQuery(user?.id));
 
-  const items = guidelines.filter((g) => favourites.includes(g.id));
+  const items = guidelines.filter(
+    (g) =>
+      favourites.includes(favKey(g.id, "guideline")) ||
+      favourites.includes(favKey(g.id, "pathway")),
+  );
 
   return (
     <div className="space-y-6">

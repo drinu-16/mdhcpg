@@ -13,6 +13,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
+  favKey,
   favouritesQuery,
   formatSize,
   getSignedUrl,
@@ -27,7 +28,7 @@ export function GuidelineCard({ guideline }: { guideline: Guideline }) {
   const hasFile = !!guideline.file_path;
 
   const { data: favourites = [] } = useQuery(favouritesQuery(user?.id));
-  const isFav = favourites.includes(guideline.id);
+  const isFav = favourites.includes(favKey(guideline.id, "guideline"));
 
   const favMutation = useMutation({
     mutationFn: () => toggleFavourite(guideline.id, user!.id, isFav),
