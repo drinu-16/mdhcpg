@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Star, Eye, Download, Trash2, FileText, GitBranch } from "lucide-react";
+import { Star, Eye, Download, FileText, GitBranch } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,7 +23,7 @@ import {
 } from "@/lib/repository";
 
 export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [viewer, setViewer] = useState<{ url: string; label: string } | null>(null);
 
@@ -35,22 +35,6 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
     onSuccess: (_d, vars) => {
       queryClient.invalidateQueries({ queryKey: ["favourites"] });
       toast.success(vars.isFav ? "Removed from favourites" : "Saved to favourites");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
-  const removeMutation = useMutation({
-    mutationFn: async () => {
-      const paths = [guideline.file_path, guideline.pathway_file_path].filter(Boolean);
-      if (paths.length) {
-        await supabase.storage.from("guidelines").remove(paths);
-      }
-      const { error } = await supabase.from("guidelines").delete().eq("id", guideline.id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["guidelines"] });
-      toast.success("Guideline removed");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -121,17 +105,6 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
               </div>
             )}
           </div>
-          {isAdmin && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="shrink-0 text-destructive"
-              aria-label="Delete guideline"
-              onClick={() => removeMutation.mutate()}
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          )}
         </div>
 
         <div className="flex flex-col gap-2 border-t border-border pt-3">
