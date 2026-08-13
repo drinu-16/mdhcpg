@@ -143,25 +143,24 @@ function HomePage() {
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {specialties.map((s, i) => {
-            const Icon = (s.icon && ICONS[s.icon]) || FolderOpen;
+            const Icon = SPECIALTY_ICONS[s.slug] || FolderOpen;
             const accent = acc(i);
             return (
               <Link
                 key={s.id}
                 to="/specialty/$slug"
                 params={{ slug: s.slug }}
-                className={`surface-card flex items-center gap-3 p-4 transition-all hover:shadow-[var(--shadow-lift)] ${accent.ring}`}
+                className="surface-card group flex items-center gap-4 p-4 transition-all hover:border-primary/30 hover:shadow-[var(--shadow-lift)]"
               >
                 <span
-                  className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${accent.bg} ${accent.text}`}
+                  className={`flex size-12 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-105 ${accent.iconBox}`}
                 >
-                  <Icon className="size-5" />
+                  <Icon className="size-6" />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{s.name}</span>
                 </span>
               </Link>
-
             );
           })}
         </div>
