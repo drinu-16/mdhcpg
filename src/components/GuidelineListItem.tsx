@@ -54,6 +54,14 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
     }
   }
 
+  const outdated = (() => {
+    if (!guideline.review_date) return false;
+    const review = new Date(guideline.review_date);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return review < today;
+  })();
+
   const PathwayIcon = (props: ComponentProps<typeof Zap>) => (
     <Zap
       {...props}
