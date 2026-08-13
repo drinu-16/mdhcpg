@@ -132,6 +132,32 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
 
         {expanded && (
         <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-1 text-xs text-muted-foreground sm:grid-cols-2">
+            {guideline.published_on && (
+              <div>
+                <span className="font-medium text-foreground">Published on:</span>{" "}
+                {new Date(guideline.published_on).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+              </div>
+            )}
+            {guideline.review_date && (
+              <div>
+                <span className="font-medium text-foreground">Review date:</span>{" "}
+                {new Date(guideline.review_date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+              </div>
+            )}
+            {guideline.coordinators && (
+              <div>
+                <span className="font-medium text-foreground">Guideline Coordinator(s):</span>{" "}
+                {guideline.coordinators}
+              </div>
+            )}
+            {guideline.developers && (
+              <div>
+                <span className="font-medium text-foreground">Guideline Developer(s):</span>{" "}
+                {guideline.developers}
+              </div>
+            )}
+          </div>
 
           {docs.map((doc) => {
             const isFav = favourites.includes(favKey(guideline.id, doc.docType));
