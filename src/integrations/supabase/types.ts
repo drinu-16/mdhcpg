@@ -48,14 +48,18 @@ export type Database = {
       }
       guidelines: {
         Row: {
+          coordinators: string | null
           created_at: string
           created_by: string | null
+          developers: string | null
           file_path: string
           file_size: number | null
           id: string
           pathway_file_path: string
           pathway_file_size: number | null
+          published_on: string | null
           publisher: string | null
+          review_date: string | null
           specialty_id: string | null
           summary: string | null
           tags: string[]
@@ -65,14 +69,18 @@ export type Database = {
           year: number | null
         }
         Insert: {
+          coordinators?: string | null
           created_at?: string
           created_by?: string | null
+          developers?: string | null
           file_path: string
           file_size?: number | null
           id?: string
           pathway_file_path?: string
           pathway_file_size?: number | null
+          published_on?: string | null
           publisher?: string | null
+          review_date?: string | null
           specialty_id?: string | null
           summary?: string | null
           tags?: string[]
@@ -82,14 +90,18 @@ export type Database = {
           year?: number | null
         }
         Update: {
+          coordinators?: string | null
           created_at?: string
           created_by?: string | null
+          developers?: string | null
           file_path?: string
           file_size?: number | null
           id?: string
           pathway_file_path?: string
           pathway_file_size?: number | null
+          published_on?: string | null
           publisher?: string | null
+          review_date?: string | null
           specialty_id?: string | null
           summary?: string | null
           tags?: string[]
