@@ -203,7 +203,15 @@ function ProfilePage() {
                 <Button type="submit" disabled={saving}>
                   Save changes
                 </Button>
-                <Button type="button" variant="outline" onClick={() => setIsEditing(false)} disabled={saving}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    resetForm();
+                    setIsEditing(false);
+                  }}
+                  disabled={saving}
+                >
                   Cancel
                 </Button>
               </>
