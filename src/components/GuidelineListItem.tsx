@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Star, Eye, Download, FileText, GitBranch } from "lucide-react";
+import { Star, Eye, Download, FileText, Zap, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -57,7 +57,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
     label: string;
     path: string;
     size: number | null;
-    icon: typeof FileText;
+    icon: LucideIcon;
   }[] = [
     {
       docType: "guideline",
@@ -71,7 +71,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
       label: "Guideline Pathway",
       path: guideline.pathway_file_path,
       size: guideline.pathway_file_size,
-      icon: GitBranch,
+      icon: Zap,
     },
   ];
 
