@@ -23,7 +23,13 @@ import {
   type Guideline,
 } from "@/lib/repository";
 
-export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
+export function GuidelineListItem({
+  guideline,
+  showSpecialty = false,
+}: {
+  guideline: Guideline;
+  showSpecialty?: boolean;
+}) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [viewer, setViewer] = useState<{ url: string; label: string } | null>(null);
@@ -108,6 +114,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
             <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {[
+                showSpecialty ? guideline.specialties?.name : null,
                 guideline.publisher,
                 guideline.year ? String(guideline.year) : null,
                 guideline.version,
