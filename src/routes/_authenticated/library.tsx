@@ -73,15 +73,10 @@ const SPECIALTY_ICONS: Record<string, LucideIcon> = {
 
 type Accent = { iconBox: string };
 
-/** Cohesive navy/blue palette derived from the site design tokens. */
-const ACCENTS: Accent[] = [
-  { iconBox: "bg-primary text-primary-foreground" },
-  { iconBox: "bg-accent text-accent-foreground" },
-  { iconBox: "bg-accent/15 text-accent" },
-  { iconBox: "bg-secondary text-primary" },
-];
+/** Uniform navy badge colour for all specialty icons. */
+const ACCENTS: Accent[] = [{ iconBox: "bg-primary text-primary-foreground" }];
 
-const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
+const acc = (): Accent => ACCENTS[0] as Accent;
 
 const NEWS: { date: string; title: string; body: string }[] = [
   {
