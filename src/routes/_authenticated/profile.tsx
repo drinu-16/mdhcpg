@@ -62,6 +62,15 @@ function ProfilePage() {
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
 
+  function resetForm() {
+    if (!profile) return;
+    const { firstName: f, lastName: l } = splitName(profile.full_name);
+    setFirstName(f);
+    setLastName(l);
+    setRole(profile.profession ?? "");
+    setDoctorGrade(profile.doctor_grade ?? "");
+  }
+
   async function saveName(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -194,7 +203,15 @@ function ProfilePage() {
                 <Button type="submit" disabled={saving}>
                   Save changes
                 </Button>
-                <Button type="button" variant="outline" onClick={() => setIsEditing(false)} disabled={saving}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    resetForm();
+                    setIsEditing(false);
+                  }}
+                  disabled={saving}
+                >
                   Cancel
                 </Button>
               </>
