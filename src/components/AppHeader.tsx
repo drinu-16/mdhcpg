@@ -1,13 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Moon, Search, Star, Stethoscope, Sun, Upload } from "lucide-react";
+import { LogOut, Moon, Search, Star, Stethoscope, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 
 export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
-  const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [isDark, setIsDark] = useState(false);
@@ -46,7 +44,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
 
         <button
           onClick={onOpenSearch}
-          className="ml-auto flex h-9 flex-1 max-w-sm items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-ring"
+          className="ml-auto flex h-9 flex-1 max-w-xl items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-ring"
         >
           <Search className="size-4" />
           <span className="truncate">Search guidelines…</span>
@@ -68,14 +66,6 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
               <span className="hidden md:inline">Favourites</span>
             </Link>
           </Button>
-          {isAdmin && (
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/manage">
-                <Upload className="size-4" />
-                <span className="hidden md:inline">Manage</span>
-              </Link>
-            </Button>
-          )}
           <Button variant="ghost" size="sm" onClick={signOut} aria-label="Sign out">
             <LogOut className="size-4" />
           </Button>
