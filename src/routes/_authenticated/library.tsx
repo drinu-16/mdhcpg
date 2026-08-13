@@ -71,6 +71,17 @@ const SPECIALTY_ICONS: Record<string, LucideIcon> = {
   urology: Droplets,
 };
 
+type Accent = { iconBox: string };
+
+/** Cohesive navy/blue palette derived from the site design tokens. */
+const ACCENTS: Accent[] = [
+  { iconBox: "bg-primary text-primary-foreground" },
+  { iconBox: "bg-accent text-accent-foreground" },
+  { iconBox: "bg-accent/15 text-accent" },
+  { iconBox: "bg-secondary text-primary" },
+];
+
+const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
 
 const NEWS: { date: string; title: string; body: string }[] = [
   {
@@ -131,16 +142,19 @@ function HomePage() {
         </h2>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {specialties.map((s) => {
+          {specialties.map((s, i) => {
             const Icon = SPECIALTY_ICONS[s.slug] || FolderOpen;
+            const accent = acc(i);
             return (
               <Link
                 key={s.id}
                 to="/specialty/$slug"
                 params={{ slug: s.slug }}
-                className="group flex items-center gap-4 rounded-xl border border-primary/30 bg-primary/80 p-4 text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[var(--shadow-lift)]"
+                className="surface-card group flex items-center gap-4 p-4 transition-all hover:border-primary/30 hover:shadow-[var(--shadow-lift)]"
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-foreground/20 text-primary-foreground transition-transform group-hover:scale-105">
+                <span
+                  className={`flex size-12 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-105 ${accent.iconBox}`}
+                >
                   <Icon className="size-6" />
                 </span>
                 <span className="min-w-0">
