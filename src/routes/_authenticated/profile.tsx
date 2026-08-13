@@ -27,6 +27,16 @@ export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
 });
 
+const ROLES = [
+  "Nurse",
+  "Midwife",
+  "Physiotherapist",
+  "Allied Health Professional",
+  "Doctor",
+  "Pharmacist",
+  "Other",
+];
+
 function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -34,6 +44,7 @@ function ProfilePage() {
   const { data: profile } = useProfile();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [role, setRole] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -42,6 +53,7 @@ function ProfilePage() {
     const { firstName: f, lastName: l } = splitName(profile.full_name);
     setFirstName(f);
     setLastName(l);
+    setRole(profile.profession ?? "");
   }, [profile]);
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
@@ -51,7 +63,7 @@ function ProfilePage() {
     setSaving(true);
     const { error } = await supabase
       .from("profiles")
-      .upsert({ id: user.id, full_name: fullName || null }, { onConflict: "id" });
+      .upsert({ id: user.id, full_name: fullName || null, profession: role || null }, { onConflict: "id" });
     setSaving(false);
     if (error) {
       toast.error(error.message);
@@ -59,8 +71,9 @@ function ProfilePage() {
     }
     await queryClient.invalidateQueries({ queryKey: ["profile"] });
     setIsEditing(false);
-    toast.success("Name updated.");
+    toast.success("Profile updated.");
   }
+
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -119,11 +132,32 @@ function ProfilePage() {
               />
             </div>
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="role">Role</Label>
+            <select
+              id="role"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              disabled={!isEditing}
+              className={`h-9 w-full rounded-md border px-3 text-sm ${
+                isEditing
+                  ? "border-input bg-card"
+                  : "border-transparent bg-muted/50 text-foreground"
+              }`}
+            >
+              <option value="">Not set</option>
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="flex gap-2">
             {isEditing ? (
               <>
                 <Button type="submit" disabled={saving}>
-                  Save name
+                  Save changes
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setIsEditing(false)} disabled={saving}>
                   Cancel
@@ -131,11 +165,12 @@ function ProfilePage() {
               </>
             ) : (
               <Button type="button" variant="outline" onClick={() => setIsEditing(true)}>
-                Edit name
+                Edit profile
               </Button>
             )}
           </div>
         </form>
+
 
         <div className="space-y-3 border-t pt-4">
           <div className="flex items-start gap-3">
