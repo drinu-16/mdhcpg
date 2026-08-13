@@ -18,7 +18,6 @@ import {
   Microscope,
   Pill,
   Scissors,
-  Search,
   ShieldPlus,
   Stethoscope,
   Users,
@@ -117,16 +116,6 @@ function HomePage() {
             to provide peer-reviewed evidence-based practice and do not in any way replace
             or supersede the clinical discretion necessary in their implementation.
           </p>
-          <Link
-            to="/search"
-            className="mt-6 flex w-full max-w-xl items-center gap-3 rounded-lg bg-background/95 px-4 py-3 text-left text-sm text-muted-foreground transition-colors hover:bg-background"
-          >
-            <Search className="size-4 shrink-0" />
-            <span className="flex-1">Search guidelines, tags, publishers…</span>
-            <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-[10px] font-medium sm:inline">
-              ⌘K
-            </kbd>
-          </Link>
         </div>
 
       </section>
