@@ -121,17 +121,6 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
               </div>
             )}
           </div>
-          {isAdmin && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="shrink-0 text-destructive"
-              aria-label="Delete guideline"
-              onClick={() => removeMutation.mutate()}
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          )}
         </div>
 
         <div className="flex flex-col gap-2 border-t border-border pt-3">
