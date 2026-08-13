@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Star, Eye, Download, FileText, Zap, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
