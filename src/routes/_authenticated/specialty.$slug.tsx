@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
-import { GuidelineCard } from "@/components/GuidelineCard";
+import { GuidelineListItem } from "@/components/GuidelineListItem";
 import { guidelinesQuery, specialtiesQuery } from "@/lib/repository";
 
 export const Route = createFileRoute("/_authenticated/specialty/$slug")({
