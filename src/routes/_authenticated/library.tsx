@@ -18,7 +18,6 @@ import {
   Microscope,
   Pill,
   Scissors,
-  Search,
   ShieldPlus,
   Stethoscope,
   Users,
