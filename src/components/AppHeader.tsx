@@ -22,7 +22,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
           <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Stethoscope className="size-4" />
           </span>
-          <span className="hidden sm:inline">Mater Dei Hospital Clinical Practice Guidelines</span>
+          <span className="hidden sm:inline">MDH CPG</span>
         </Link>
 
         <button
