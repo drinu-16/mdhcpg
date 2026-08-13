@@ -28,7 +28,9 @@ function SpecialtyPage() {
   const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
 
   const specialty = specialties.find((s) => s.slug === slug);
-  const items = guidelines.filter((g) => g.specialties?.slug === slug);
+  const items = guidelines
+    .filter((g) => g.specialties?.slug === slug)
+    .sort((a, b) => a.title.localeCompare(b.title));
 
   return (
     <div className="space-y-6">
