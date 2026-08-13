@@ -100,16 +100,41 @@ function ProfilePage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="first-name">First name</Label>
-              <Input id="first-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+              <Input
+                id="first-name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                readOnly={!isEditing}
+                className={isEditing ? "" : "bg-muted/50 border-transparent focus-visible:ring-0"}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="last-name">Last name</Label>
-              <Input id="last-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+              <Input
+                id="last-name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                readOnly={!isEditing}
+                className={isEditing ? "" : "bg-muted/50 border-transparent focus-visible:ring-0"}
+              />
             </div>
           </div>
-          <Button type="submit" disabled={saving}>
-            Save name
-          </Button>
+          <div className="flex gap-2">
+            {isEditing ? (
+              <>
+                <Button type="submit" disabled={saving}>
+                  Save name
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setIsEditing(false)} disabled={saving}>
+                  Cancel
+                </Button>
+              </>
+            ) : (
+              <Button type="button" variant="outline" onClick={() => setIsEditing(true)}>
+                Edit name
+              </Button>
+            )}
+          </div>
         </form>
 
         <div className="space-y-3 border-t pt-4">
