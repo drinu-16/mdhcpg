@@ -138,9 +138,9 @@ function HomePage() {
                 key={s.id}
                 to="/specialty/$slug"
                 params={{ slug: s.slug }}
-                className="group flex items-center gap-4 rounded-xl border border-primary/25 bg-primary p-4 text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[var(--shadow-lift)]"
+                className="group flex items-center gap-4 rounded-xl border border-primary/30 bg-primary/80 p-4 text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[var(--shadow-lift)]"
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15 text-primary-foreground transition-transform group-hover:scale-105">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-foreground/20 text-primary-foreground transition-transform group-hover:scale-105">
                   <Icon className="size-6" />
                 </span>
                 <span className="min-w-0">
