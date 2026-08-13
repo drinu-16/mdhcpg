@@ -156,7 +156,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
             )}
             {guideline.review_date && (
               <div>
-                <span className="font-medium text-foreground">Review date:</span>{" "}
+                <span className="font-medium text-foreground">To be reviewed by:</span>{" "}
                 {new Date(guideline.review_date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
               </div>
             )}
