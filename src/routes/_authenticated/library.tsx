@@ -127,7 +127,7 @@ function HomePage() {
         </h2>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {specialties.map((s) => {
+          {[...specialties].sort((a, b) => a.name.localeCompare(b.name)).map((s) => {
             const Icon = SPECIALTY_ICONS[s.slug] || FolderOpen;
             const accent = acc();
             return (
