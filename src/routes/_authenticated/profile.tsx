@@ -132,11 +132,32 @@ function ProfilePage() {
               />
             </div>
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="role">Role</Label>
+            <select
+              id="role"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              disabled={!isEditing}
+              className={`h-9 w-full rounded-md border px-3 text-sm ${
+                isEditing
+                  ? "border-input bg-card"
+                  : "border-transparent bg-muted/50 text-foreground"
+              }`}
+            >
+              <option value="">Not set</option>
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="flex gap-2">
             {isEditing ? (
               <>
                 <Button type="submit" disabled={saving}>
-                  Save name
+                  Save changes
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setIsEditing(false)} disabled={saving}>
                   Cancel
@@ -144,11 +165,12 @@ function ProfilePage() {
               </>
             ) : (
               <Button type="button" variant="outline" onClick={() => setIsEditing(true)}>
-                Edit name
+                Edit profile
               </Button>
             )}
           </div>
         </form>
+
 
         <div className="space-y-3 border-t pt-4">
           <div className="flex items-start gap-3">
