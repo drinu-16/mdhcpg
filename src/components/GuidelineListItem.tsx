@@ -145,9 +145,11 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
                 <div className="flex min-w-0 items-center gap-2">
                   <Icon className="size-4 shrink-0 text-muted-foreground" />
                   <span className="truncate text-xs font-medium">{doc.label}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {hasFile ? formatSize(doc.size) : "PDF coming soon"}
-                  </span>
+                  {hasFile && (
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {formatSize(doc.size)}
+                    </span>
+                  )}
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   <Button

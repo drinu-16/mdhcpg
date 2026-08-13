@@ -119,9 +119,6 @@ export function GuidelineCard({ guideline }: { guideline: Guideline }) {
           <Button size="sm" variant="outline" disabled={!hasFile} onClick={() => open(true)}>
             <Download className="size-4" /> Download
           </Button>
-          {!hasFile && (
-            <span className="text-xs text-muted-foreground">PDF coming soon</span>
-          )}
           {isAdmin && (
             <Button
               size="sm"
