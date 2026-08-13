@@ -89,10 +89,26 @@ function ProfilePage() {
             <User className="size-7" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold">{user.email}</p>
-            <p className="text-xs text-muted-foreground">{user.id}</p>
+            <p className="text-sm font-semibold">{fullName || user.email}</p>
+            <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
         </div>
+
+        <form onSubmit={saveName} className="space-y-4 border-t pt-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="first-name">First name</Label>
+              <Input id="first-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="last-name">Last name</Label>
+              <Input id="last-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+            </div>
+          </div>
+          <Button type="submit" disabled={saving}>
+            Save name
+          </Button>
+        </form>
 
         <div className="space-y-3 border-t pt-4">
           <div className="flex items-start gap-3">
