@@ -27,6 +27,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [viewer, setViewer] = useState<{ url: string; label: string } | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   const { data: favourites = [] } = useQuery(favouritesQuery(user?.id));
 
