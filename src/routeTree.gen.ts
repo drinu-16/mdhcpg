@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedFavouritesRouteImport } from './routes/_authenticated/favourites'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedManageRouteImport } from './routes/_authenticated/manage'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSpecialtySlugRouteImport } from './routes/_authenticated/specialty.$slug'
 
@@ -47,6 +48,11 @@ const AuthenticatedManageRoute = AuthenticatedManageRouteImport.update({
   path: '/manage',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/manage': typeof AuthenticatedManageRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
 }
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/manage': typeof AuthenticatedManageRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
 }
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/_authenticated/favourites': typeof AuthenticatedFavouritesRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/manage': typeof AuthenticatedManageRoute
+  '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
 }
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/favourites'
     | '/library'
     | '/manage'
+    | '/profile'
     | '/search'
     | '/specialty/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
     | '/favourites'
     | '/library'
     | '/manage'
+    | '/profile'
     | '/search'
     | '/specialty/$slug'
   id:
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '/_authenticated/favourites'
     | '/_authenticated/library'
     | '/_authenticated/manage'
+    | '/_authenticated/profile'
     | '/_authenticated/search'
     | '/_authenticated/specialty/$slug'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedManageRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/search': {
       id: '/_authenticated/search'
       path: '/search'
@@ -190,6 +209,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFavouritesRoute: typeof AuthenticatedFavouritesRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedManageRoute: typeof AuthenticatedManageRoute
+  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSpecialtySlugRoute: typeof AuthenticatedSpecialtySlugRoute
 }
@@ -198,6 +218,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFavouritesRoute: AuthenticatedFavouritesRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedManageRoute: AuthenticatedManageRoute,
+  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSpecialtySlugRoute: AuthenticatedSpecialtySlugRoute,
 }
