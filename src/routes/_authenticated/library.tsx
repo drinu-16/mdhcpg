@@ -73,15 +73,10 @@ const SPECIALTY_ICONS: Record<string, LucideIcon> = {
 
 type Accent = { iconBox: string };
 
-/** Cohesive navy/blue palette derived from the site design tokens. */
-const ACCENTS: Accent[] = [
-  { iconBox: "bg-primary text-primary-foreground" },
-  { iconBox: "bg-accent text-accent-foreground" },
-  { iconBox: "bg-accent/15 text-accent" },
-  { iconBox: "bg-secondary text-primary" },
-];
+/** Uniform navy badge colour for all specialty icons. */
+const ACCENTS: Accent[] = [{ iconBox: "bg-primary text-primary-foreground" }];
 
-const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
+const acc = (): Accent => ACCENTS[0] as Accent;
 
 const NEWS: { date: string; title: string; body: string }[] = [
   {
@@ -142,9 +137,9 @@ function HomePage() {
         </h2>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {specialties.map((s, i) => {
+          {specialties.map((s) => {
             const Icon = SPECIALTY_ICONS[s.slug] || FolderOpen;
-            const accent = acc(i);
+            const accent = acc();
             return (
               <Link
                 key={s.id}
