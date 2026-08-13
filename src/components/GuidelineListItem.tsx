@@ -54,6 +54,14 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
     }
   }
 
+  const outdated = (() => {
+    if (!guideline.review_date) return false;
+    const review = new Date(guideline.review_date);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return review < today;
+  })();
+
   const PathwayIcon = (props: ComponentProps<typeof Zap>) => (
     <Zap
       {...props}
@@ -97,7 +105,14 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
           className="flex w-full items-start gap-3 text-left"
         >
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
+              {outdated && (
+                <span className="shrink-0 rounded-md bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">
+                  Outdated - Review Required
+                </span>
+              )}
+            </div>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {[
                 guideline.publisher,
@@ -141,7 +156,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
             )}
             {guideline.review_date && (
               <div>
-                <span className="font-medium text-foreground">Review date:</span>{" "}
+                <span className="font-medium text-foreground">To be reviewed by:</span>{" "}
                 {new Date(guideline.review_date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
               </div>
             )}
