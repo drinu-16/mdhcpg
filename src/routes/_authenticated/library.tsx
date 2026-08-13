@@ -111,7 +111,7 @@ function HomePage() {
           <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             Clinical Practice Guidelines
           </h1>
-          <p className="mt-2 max-w-xl text-sm opacity-80">
+          <p className="mt-2 text-sm opacity-80">
             Welcome to the Mater Dei Hospital Clinical Practice Guidelines Repository. All
             Guidelines and associated documents are curated by the MDH CPG Committee and aim
             to provide peer-reviewed evidence-based practice and do not in any way replace
