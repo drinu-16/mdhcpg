@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
-import { GuidelineCard } from "@/components/GuidelineCard";
+import { GuidelineListItem } from "@/components/GuidelineListItem";
 import { guidelinesQuery, specialtiesQuery } from "@/lib/repository";
 
 export const Route = createFileRoute("/_authenticated/specialty/$slug")({
@@ -28,7 +28,9 @@ function SpecialtyPage() {
   const { data: guidelines = [], isLoading } = useQuery(guidelinesQuery);
 
   const specialty = specialties.find((s) => s.slug === slug);
-  const items = guidelines.filter((g) => g.specialties?.slug === slug);
+  const items = guidelines
+    .filter((g) => g.specialties?.slug === slug)
+    .sort((a, b) => a.title.localeCompare(b.title));
 
   return (
     <div className="space-y-6">
@@ -53,9 +55,9 @@ function SpecialtyPage() {
       ) : items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No guidelines in this specialty yet.</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-col gap-3">
           {items.map((g) => (
-            <GuidelineCard key={g.id} guideline={g} />
+            <GuidelineListItem key={g.id} guideline={g} />
           ))}
         </div>
       )}
