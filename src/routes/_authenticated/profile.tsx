@@ -34,6 +34,7 @@ function ProfilePage() {
   const { data: profile } = useProfile();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -57,6 +58,7 @@ function ProfilePage() {
       return;
     }
     await queryClient.invalidateQueries({ queryKey: ["profile"] });
+    setIsEditing(false);
     toast.success("Name updated.");
   }
 
