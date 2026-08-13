@@ -150,7 +150,7 @@ function HomePage() {
                 key={s.id}
                 to="/specialty/$slug"
                 params={{ slug: s.slug }}
-                className="group flex items-center gap-4 rounded-xl border border-accent/20 bg-accent/15 p-4 transition-all hover:border-accent/35 hover:bg-accent/20 hover:shadow-[var(--shadow-lift)]"
+                className="group flex items-center gap-4 rounded-xl border border-accent/30 bg-accent/30 p-4 transition-all hover:border-accent/40 hover:bg-accent/40 hover:shadow-[var(--shadow-lift)]"
               >
                 <span
                   className={`flex size-12 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-105 ${accent.iconBox}`}
