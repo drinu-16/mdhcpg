@@ -129,12 +129,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
                 className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md bg-surface px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2">
-                  <Icon
-                    className={cn(
-                      "shrink-0 text-muted-foreground",
-                      doc.docType === "pathway" ? "w-3 h-4" : "size-4"
-                    )}
-                  />
+                  <Icon className="size-4 shrink-0 text-muted-foreground" />
                   <span className="truncate text-xs font-medium">{doc.label}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {hasFile ? formatSize(doc.size) : "PDF coming soon"}
