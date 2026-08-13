@@ -132,7 +132,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {outdated && (
-              <span className="shrink-0 rounded-md border border-amber-200 bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-900">
+              <span className="shrink-0 rounded-md border border-orange-500 bg-orange-500 px-2 py-0.5 text-xs font-semibold text-white">
                 Review Required
               </span>
             )}
