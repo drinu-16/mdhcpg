@@ -165,6 +165,29 @@ function ProfilePage() {
               ))}
             </select>
           </div>
+          {role === "Doctor" && (
+            <div className="space-y-2">
+              <Label htmlFor="doctor-grade">Grade</Label>
+              <select
+                id="doctor-grade"
+                value={doctorGrade}
+                onChange={(e) => setDoctorGrade(e.target.value)}
+                disabled={!isEditing}
+                className={`h-9 w-full rounded-md border px-3 text-sm ${
+                  isEditing
+                    ? "border-input bg-card"
+                    : "border-transparent bg-muted/50 text-foreground"
+                }`}
+              >
+                <option value="">Not set</option>
+                {DOCTOR_GRADES.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex gap-2">
             {isEditing ? (
               <>
