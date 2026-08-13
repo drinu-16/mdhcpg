@@ -44,7 +44,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
 
         <button
           onClick={onOpenSearch}
-          className="ml-auto flex h-9 flex-1 max-w-sm items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-ring"
+          className="ml-auto flex h-9 flex-1 max-w-xl items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-ring"
         >
           <Search className="size-4" />
           <span className="truncate">Search guidelines…</span>
