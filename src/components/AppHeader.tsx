@@ -3,10 +3,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, Search, Star, Stethoscope, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { useProfile } from "@/hooks/useProfile";
 
 export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { data: profile } = useProfile();
+  const displayName = profile?.full_name?.trim() || "Profile";
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -28,7 +31,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
         <Button asChild variant="ghost" size="sm" aria-label="User profile">
           <Link to="/profile">
             <User className="size-4" />
-            <span className="hidden md:inline">Profile</span>
+            <span className="hidden max-w-[14rem] truncate md:inline">{displayName}</span>
           </Link>
         </Button>
 

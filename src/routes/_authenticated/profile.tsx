@@ -1,8 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { ArrowLeft, LogOut, Mail, Shield, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { splitName, useProfile } from "@/hooks/useProfile";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -26,6 +31,34 @@ function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = Route.useRouteContext();
+  const { data: profile } = useProfile();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    const { firstName: f, lastName: l } = splitName(profile.full_name);
+    setFirstName(f);
+    setLastName(l);
+  }, [profile]);
+
+  const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
+
+  async function saveName(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    const { error } = await supabase
+      .from("profiles")
+      .upsert({ id: user.id, full_name: fullName || null }, { onConflict: "id" });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["profile"] });
+    toast.success("Name updated.");
+  }
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -56,10 +89,26 @@ function ProfilePage() {
             <User className="size-7" />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold">{user.email}</p>
-            <p className="text-xs text-muted-foreground">{user.id}</p>
+            <p className="text-sm font-semibold">{fullName || user.email}</p>
+            <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
         </div>
+
+        <form onSubmit={saveName} className="space-y-4 border-t pt-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="first-name">First name</Label>
+              <Input id="first-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="last-name">Last name</Label>
+              <Input id="last-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+            </div>
+          </div>
+          <Button type="submit" disabled={saving}>
+            Save name
+          </Button>
+        </form>
 
         <div className="space-y-3 border-t pt-4">
           <div className="flex items-start gap-3">
