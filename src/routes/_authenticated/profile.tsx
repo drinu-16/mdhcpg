@@ -47,6 +47,7 @@ function ProfilePage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [role, setRole] = useState("");
+  const [doctorGrade, setDoctorGrade] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -56,6 +57,7 @@ function ProfilePage() {
     setFirstName(f);
     setLastName(l);
     setRole(profile.profession ?? "");
+    setDoctorGrade(profile.doctor_grade ?? "");
   }, [profile]);
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
