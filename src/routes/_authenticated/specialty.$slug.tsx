@@ -42,7 +42,7 @@ function SpecialtyPage() {
       </Link>
 
       <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">
           {specialty?.name ?? "Specialty"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
