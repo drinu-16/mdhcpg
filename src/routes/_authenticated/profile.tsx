@@ -31,6 +31,34 @@ function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = Route.useRouteContext();
+  const { data: profile } = useProfile();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    const { firstName: f, lastName: l } = splitName(profile.full_name);
+    setFirstName(f);
+    setLastName(l);
+  }, [profile]);
+
+  const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
+
+  async function saveName(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    const { error } = await supabase
+      .from("profiles")
+      .upsert({ id: user.id, full_name: fullName || null }, { onConflict: "id" });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["profile"] });
+    toast.success("Name updated.");
+  }
 
   async function signOut() {
     await queryClient.cancelQueries();
