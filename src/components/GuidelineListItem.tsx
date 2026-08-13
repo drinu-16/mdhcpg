@@ -72,7 +72,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
   }[] = [
     {
       docType: "guideline",
-      label: "Guideline",
+      label: "Full Guideline",
       path: guideline.file_path,
       size: guideline.file_size,
       icon: FileText,
