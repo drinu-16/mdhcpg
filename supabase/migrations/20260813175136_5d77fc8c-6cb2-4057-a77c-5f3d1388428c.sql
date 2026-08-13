@@ -1,0 +1,1 @@
+UPDATE public.specialties SET description = 'Clinical Practice Guidelines' WHERE slug = 'accident-and-emergency';
