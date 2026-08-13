@@ -105,14 +105,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
           className="flex w-full items-start gap-3 text-left"
         >
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
-              {outdated && (
-                <span className="shrink-0 rounded-md bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">
-                  Outdated - Review Required
-                </span>
-              )}
-            </div>
+            <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {[
                 guideline.publisher,
@@ -137,12 +130,19 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
               </div>
             )}
           </div>
-          <ChevronDown
-            className={cn(
-              "mt-1 size-4 shrink-0 text-muted-foreground transition-transform",
-              expanded && "rotate-180",
+          <div className="flex shrink-0 items-center gap-2">
+            {outdated && (
+              <span className="shrink-0 rounded-md bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">
+                Review Required
+              </span>
             )}
-          />
+            <ChevronDown
+              className={cn(
+                "mt-1 size-4 shrink-0 text-muted-foreground transition-transform",
+                expanded && "rotate-180",
+              )}
+            />
+          </div>
         </button>
 
         {expanded && (
