@@ -37,6 +37,8 @@ const ROLES = [
   "Other",
 ];
 
+const DOCTOR_GRADES = ["FY", "BST", "HST", "RS", "Consultant", "Staff Grade"];
+
 function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -45,6 +47,7 @@ function ProfilePage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [role, setRole] = useState("");
+  const [doctorGrade, setDoctorGrade] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -54,6 +57,7 @@ function ProfilePage() {
     setFirstName(f);
     setLastName(l);
     setRole(profile.profession ?? "");
+    setDoctorGrade(profile.doctor_grade ?? "");
   }, [profile]);
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
@@ -63,7 +67,15 @@ function ProfilePage() {
     setSaving(true);
     const { error } = await supabase
       .from("profiles")
-      .upsert({ id: user.id, full_name: fullName || null, profession: role || null }, { onConflict: "id" });
+      .upsert(
+        {
+          id: user.id,
+          full_name: fullName || null,
+          profession: role || null,
+          doctor_grade: role === "Doctor" ? doctorGrade || null : null,
+        },
+        { onConflict: "id" }
+      );
     setSaving(false);
     if (error) {
       toast.error(error.message);
@@ -153,6 +165,29 @@ function ProfilePage() {
               ))}
             </select>
           </div>
+          {role === "Doctor" && (
+            <div className="space-y-2">
+              <Label htmlFor="doctor-grade">Grade</Label>
+              <select
+                id="doctor-grade"
+                value={doctorGrade}
+                onChange={(e) => setDoctorGrade(e.target.value)}
+                disabled={!isEditing}
+                className={`h-9 w-full rounded-md border px-3 text-sm ${
+                  isEditing
+                    ? "border-input bg-card"
+                    : "border-transparent bg-muted/50 text-foreground"
+                }`}
+              >
+                <option value="">Not set</option>
+                {DOCTOR_GRADES.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex gap-2">
             {isEditing ? (
               <>
