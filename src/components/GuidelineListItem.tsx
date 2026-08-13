@@ -181,6 +181,8 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
             );
           })}
         </div>
+        )}
+
       </article>
 
       <Dialog open={!!viewer} onOpenChange={(o) => !o && setViewer(null)}>
