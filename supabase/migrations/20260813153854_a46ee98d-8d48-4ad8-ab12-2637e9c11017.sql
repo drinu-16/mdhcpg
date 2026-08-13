@@ -1,0 +1,22 @@
+DELETE FROM public.specialties;
+INSERT INTO public.specialties (name, slug, description, icon, sort_order) VALUES
+('Accident and Emergency','accident-and-emergency','Emergency assessment and resuscitation guidance.','Siren',1),
+('Anaesthesia & Critical Care','anaesthesia-critical-care','Perioperative, anaesthetic and intensive care guidance.','Activity',2),
+('Antibiotic Team','antibiotic-team','Antimicrobial prescribing and stewardship guidance.','Syringe',3),
+('Cardiology','cardiology','Cardiac assessment and management guidance.','HeartPulse',4),
+('Cardiothoracic Surgery','cardiothoracic-surgery','Cardiac and thoracic surgical guidance.','Heart',5),
+('ENT, Head and Neck Surgery','ent-head-and-neck-surgery','Ear, nose, throat, head and neck guidance.','Ear',6),
+('Geriatrics','geriatrics','Care of the older person.','PersonStanding',7),
+('Haematology-Oncology','haematology-oncology','Blood disorders and cancer care guidance.','Ribbon',8),
+('Medicine','medicine','General internal medicine guidance.','Stethoscope',9),
+('Neurosciences','neurosciences','Neurology, stroke and neurosurgical guidance.','Brain',10),
+('Nursing & Midwifery','nursing-midwifery','Nursing and midwifery practice guidance.','HandHeart',11),
+('Obstetrics and Gynaecology','obstetrics-and-gynaecology','Maternity and gynaecology guidance.','Venus',12),
+('Orthopaedic Surgery','orthopaedic-surgery','Musculoskeletal and trauma surgery guidance.','Bone',13),
+('Paediatrics','paediatrics','Care of infants, children and young people.','Baby',14),
+('Palliative Care','palliative-care','Symptom control and end of life care guidance.','HeartHandshake',15),
+('Pathology','pathology','Laboratory medicine and diagnostics guidance.','Microscope',16),
+('Pharmacy','pharmacy','Medicines management and therapeutics guidance.','Pill',17),
+('Rehabilitation Medicine','rehabilitation-medicine','Rehabilitation and functional recovery guidance.','Accessibility',18),
+('Surgery','surgery','General surgical guidance.','Scissors',19),
+('Urology','urology','Renal tract and urological guidance.','Droplets',20);
