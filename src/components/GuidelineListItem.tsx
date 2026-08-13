@@ -88,8 +88,13 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
 
   return (
     <>
-      <article className="surface-card flex flex-col gap-3 p-4 transition-shadow hover:shadow-[var(--shadow-lift)]">
-        <div className="flex items-start gap-3">
+      <article className="surface-card flex flex-col p-4 transition-shadow hover:shadow-[var(--shadow-lift)]">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+          className="flex w-full items-start gap-3 text-left"
+        >
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -116,9 +121,17 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
               </div>
             )}
           </div>
-        </div>
+          <ChevronDown
+            className={cn(
+              "mt-1 size-4 shrink-0 text-muted-foreground transition-transform",
+              expanded && "rotate-180",
+            )}
+          />
+        </button>
 
-        <div className="flex flex-col gap-2 border-t border-border pt-3">
+        {expanded && (
+        <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+
           {docs.map((doc) => {
             const isFav = favourites.includes(favKey(guideline.id, doc.docType));
             const hasFile = !!doc.path;
