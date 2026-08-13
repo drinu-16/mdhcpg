@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { GuidelineCard } from "@/components/GuidelineCard";
+import { GuidelineListItem } from "@/components/GuidelineListItem";
 import { favKey, favouritesQuery, guidelinesQuery } from "@/lib/repository";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -47,9 +47,9 @@ function FavouritesPage() {
           Nothing saved yet. Tap the star on any guideline to keep it here.
         </p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-col gap-3">
           {items.map((g) => (
-            <GuidelineCard key={g.id} guideline={g} />
+            <GuidelineListItem key={g.id} guideline={g} showSpecialty />
           ))}
         </div>
       )}

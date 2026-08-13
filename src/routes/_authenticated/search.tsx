@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { GuidelineCard } from "@/components/GuidelineCard";
+import { GuidelineListItem } from "@/components/GuidelineListItem";
 import { guidelinesQuery, matchesQuery } from "@/lib/repository";
 import { z } from "zod";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
@@ -63,9 +63,9 @@ function SearchPage() {
       </div>
 
       {results.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-col gap-3">
           {results.map((g) => (
-            <GuidelineCard key={g.id} guideline={g} />
+            <GuidelineListItem key={g.id} guideline={g} showSpecialty />
           ))}
         </div>
       )}
