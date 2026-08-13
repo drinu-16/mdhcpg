@@ -57,7 +57,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
     label: string;
     path: string;
     size: number | null;
-    icon: typeof FileText;
+    icon: LucideIcon;
   }[] = [
     {
       docType: "guideline",
@@ -71,7 +71,7 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
       label: "Guideline Pathway",
       path: guideline.pathway_file_path,
       size: guideline.pathway_file_size,
-      icon: GitBranch,
+      icon: Zap,
     },
   ];
 
