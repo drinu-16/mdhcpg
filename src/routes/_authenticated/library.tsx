@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Accessibility,
   Activity,
+  Ambulance,
   Baby,
   Bone,
   Brain,
+  CircleDot,
   Droplets,
   Ear,
   FolderOpen,
@@ -15,15 +16,14 @@ import {
   HeartPulse,
   Megaphone,
   Microscope,
-  PersonStanding,
   Pill,
-  Ribbon,
   Scissors,
   Search,
-  Siren,
+  ShieldPlus,
   Stethoscope,
-  Syringe,
+  Users,
   Venus,
+  Wind,
   type LucideIcon,
 } from "lucide-react";
 import { specialtiesQuery } from "@/lib/repository";
@@ -48,46 +48,37 @@ export const Route = createFileRoute("/_authenticated/library")({
   component: HomePage,
 });
 
-const ICONS: Record<string, LucideIcon> = {
-  Accessibility,
-  Activity,
-  Baby,
-  Bone,
-  Brain,
-  Droplets,
-  Ear,
-  HandHeart,
-  Heart,
-  HeartHandshake,
-  HeartPulse,
-  Microscope,
-  PersonStanding,
-  Pill,
-  Ribbon,
-  Scissors,
-  Siren,
-  Stethoscope,
-  Syringe,
-  Venus,
+const SPECIALTY_ICONS: Record<string, LucideIcon> = {
+  "accident-and-emergency": Ambulance,
+  "anaesthesia-critical-care": Wind,
+  "antibiotic-team": ShieldPlus,
+  cardiology: HeartPulse,
+  "cardiothoracic-surgery": Heart,
+  "ent-head-and-neck-surgery": Ear,
+  geriatrics: Users,
+  "haematology-oncology": CircleDot,
+  medicine: Stethoscope,
+  neurosciences: Brain,
+  "nursing-midwifery": HandHeart,
+  "obstetrics-and-gynaecology": Venus,
+  "orthopaedic-surgery": Bone,
+  paediatrics: Baby,
+  "palliative-care": HeartHandshake,
+  pathology: Microscope,
+  pharmacy: Pill,
+  "rehabilitation-medicine": Activity,
+  surgery: Scissors,
+  urology: Droplets,
 };
 
-type Accent = { bg: string; text: string; ring: string };
+type Accent = { iconBox: string };
 
+/** Cohesive navy/blue palette derived from the site design tokens. */
 const ACCENTS: Accent[] = [
-  { bg: "bg-spec-1/12", text: "text-spec-1", ring: "hover:border-spec-1/40" },
-  { bg: "bg-spec-2/12", text: "text-spec-2", ring: "hover:border-spec-2/40" },
-  { bg: "bg-spec-3/12", text: "text-spec-3", ring: "hover:border-spec-3/40" },
-  { bg: "bg-spec-4/12", text: "text-spec-4", ring: "hover:border-spec-4/40" },
-  { bg: "bg-spec-5/12", text: "text-spec-5", ring: "hover:border-spec-5/40" },
-  { bg: "bg-spec-6/12", text: "text-spec-6", ring: "hover:border-spec-6/40" },
-  { bg: "bg-spec-7/12", text: "text-spec-7", ring: "hover:border-spec-7/40" },
-  { bg: "bg-spec-8/12", text: "text-spec-8", ring: "hover:border-spec-8/40" },
-  { bg: "bg-spec-9/12", text: "text-spec-9", ring: "hover:border-spec-9/40" },
-  { bg: "bg-spec-10/12", text: "text-spec-10", ring: "hover:border-spec-10/40" },
-  { bg: "bg-spec-11/12", text: "text-spec-11", ring: "hover:border-spec-11/40" },
-  { bg: "bg-spec-12/12", text: "text-spec-12", ring: "hover:border-spec-12/40" },
-  { bg: "bg-spec-13/12", text: "text-spec-13", ring: "hover:border-spec-13/40" },
-  { bg: "bg-spec-14/12", text: "text-spec-14", ring: "hover:border-spec-14/40" },
+  { iconBox: "bg-primary text-primary-foreground" },
+  { iconBox: "bg-accent text-accent-foreground" },
+  { iconBox: "bg-accent/15 text-accent" },
+  { iconBox: "bg-secondary text-primary" },
 ];
 
 const acc = (i: number): Accent => ACCENTS[i % ACCENTS.length] as Accent;
