@@ -37,6 +37,8 @@ const ROLES = [
   "Other",
 ];
 
+const DOCTOR_GRADES = ["FY", "BST", "HST", "RS", "Consultant", "Staff Grade"];
+
 function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
