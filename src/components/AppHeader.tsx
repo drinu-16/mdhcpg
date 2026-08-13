@@ -66,14 +66,6 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
               <span className="hidden md:inline">Favourites</span>
             </Link>
           </Button>
-          {isAdmin && (
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/manage">
-                <Upload className="size-4" />
-                <span className="hidden md:inline">Manage</span>
-              </Link>
-            </Button>
-          )}
           <Button variant="ghost" size="sm" onClick={signOut} aria-label="Sign out">
             <LogOut className="size-4" />
           </Button>
