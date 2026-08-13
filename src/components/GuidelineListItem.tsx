@@ -105,7 +105,14 @@ export function GuidelineListItem({ guideline }: { guideline: Guideline }) {
           className="flex w-full items-start gap-3 text-left"
         >
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
+              {outdated && (
+                <span className="shrink-0 rounded-md bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">
+                  Outdated - Review Required
+                </span>
+              )}
+            </div>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {[
                 guideline.publisher,
