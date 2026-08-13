@@ -31,7 +31,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
         <Button asChild variant="ghost" size="sm" aria-label="User profile">
           <Link to="/profile">
             <User className="size-4" />
-            <span className="hidden md:inline">Profile</span>
+            <span className="hidden max-w-[14rem] truncate md:inline">{displayName}</span>
           </Link>
         </Button>
 
