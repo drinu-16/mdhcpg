@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -9,6 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useQuery } from "@tanstack/react-query";
 import { specialtiesQuery } from "@/lib/repository";
 import { toast } from "sonner";
+import { Plus, Trash2 } from "lucide-react";
+
+const nameField = z
+  .string()
+  .trim()
+  .min(2, { message: "Name must be at least 2 characters" })
+  .max(100, { message: "Name must be less than 100 characters" });
 
 const registrationSchema = z.object({
   title: z
@@ -16,19 +23,9 @@ const registrationSchema = z.object({
     .trim()
     .min(3, { message: "Guideline title must be at least 3 characters" })
     .max(200, { message: "Guideline title must be less than 200 characters" }),
-  coordinator: z
-    .string()
-    .trim()
-    .min(2, { message: "Coordinator name must be at least 2 characters" })
-    .max(100, { message: "Coordinator name must be less than 100 characters" }),
-  developer: z
-    .string()
-    .trim()
-    .min(2, { message: "Developer name must be at least 2 characters" })
-    .max(100, { message: "Developer name must be less than 100 characters" }),
-  department: z
-    .string()
-    .min(1, { message: "Please select a department" }),
+  coordinators: z.array(nameField).min(1, { message: "At least one coordinator is required" }),
+  developers: z.array(nameField).min(1, { message: "At least one developer is required" }),
+  departments: z.array(z.string().min(1, { message: "Please select a department" })).min(1, { message: "At least one department is required" }),
 });
 
 type RegistrationForm = z.infer<typeof registrationSchema>;
@@ -60,11 +57,15 @@ function NewGuidelineRegistrationPage() {
     resolver: zodResolver(registrationSchema),
     defaultValues: {
       title: "",
-      coordinator: "",
-      developer: "",
-      department: "",
+      coordinators: [""],
+      developers: [""],
+      departments: [""],
     },
   });
+
+  const coordinatorsField = useFieldArray({ control: form.control, name: "coordinators" });
+  const developersField = useFieldArray({ control: form.control, name: "developers" });
+  const departmentsField = useFieldArray({ control: form.control, name: "departments" });
 
   function onSubmit(values: RegistrationForm) {
     toast.success("Registration submitted", {
@@ -106,58 +107,70 @@ function NewGuidelineRegistrationPage() {
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="coordinator"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Guideline Coordinator</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter the coordinator's name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+            <FormFieldArray
+              label="Guideline Coordinator(s)"
+              fields={coordinatorsField}
+              name="coordinators"
+              placeholder="Enter the coordinator's name"
             />
 
-            <FormField
-              control={form.control}
-              name="developer"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Guideline Developer</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter the developer's name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+            <FormFieldArray
+              label="Guideline Developer(s)"
+              fields={developersField}
+              name="developers"
+              placeholder="Enter the developer's name"
             />
 
-            <FormField
-              control={form.control}
-              name="department"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Department</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a department" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {specialties.map((specialty) => (
-                        <SelectItem key={specialty.id} value={specialty.id}>
-                          {specialty.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <FormItem>
+              <FormLabel>Department(s)</FormLabel>
+              <div className="space-y-2">
+                {departmentsField.fields.map((field, index) => (
+                  <FormField
+                    key={field.id}
+                    control={form.control}
+                    name={`departments.${index}`}
+                    render={({ field }) => (
+                      <FormItem className="flex items-start gap-2">
+                        <FormControl>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <SelectTrigger className="flex-1">
+                              <SelectValue placeholder="Select a department" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {specialties.map((specialty) => (
+                                <SelectItem key={specialty.id} value={specialty.id}>
+                                  {specialty.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => departmentsField.remove(index)}
+                          disabled={departmentsField.fields.length <= 1}
+                          aria-label="Remove department"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </FormItem>
+                    )}
+                  />
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => departmentsField.append("")}
+                >
+                  <Plus className="mr-2 size-4" />
+                  Add Department
+                </Button>
+              </div>
+              <FormMessage />
+            </FormItem>
 
             <div className="flex gap-3 pt-2">
               <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90">
@@ -171,5 +184,58 @@ function NewGuidelineRegistrationPage() {
         </Form>
       </section>
     </div>
+  );
+}
+
+function FormFieldArray({
+  label,
+  fields,
+  placeholder,
+}: {
+  label: string;
+  fields: ReturnType<typeof useFieldArray>;
+  name: string;
+  placeholder: string;
+}) {
+  return (
+    <FormItem>
+      <FormLabel>{label}</FormLabel>
+      <div className="space-y-2">
+        {fields.fields.map((field, index) => (
+          <FormField
+            key={field.id}
+            control={fields.control}
+            name={`${fields.name}.${index}` as never}
+            render={({ field }) => (
+              <FormItem className="flex items-start gap-2">
+                <FormControl>
+                  <Input placeholder={placeholder} {...field} className="flex-1" />
+                </FormControl>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => fields.remove(index)}
+                  disabled={fields.fields.length <= 1}
+                  aria-label={`Remove ${label.toLowerCase()}`}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </FormItem>
+            )}
+          />
+        ))}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => fields.append("")}
+        >
+          <Plus className="mr-2 size-4" />
+          Add {label.replace(/\(s\)/g, "")}
+        </Button>
+      </div>
+      <FormMessage />
+    </FormItem>
   );
 }
