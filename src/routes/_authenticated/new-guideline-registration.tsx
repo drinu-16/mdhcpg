@@ -227,7 +227,7 @@ function ArrayTextField({
   onChange: (values: string[]) => void;
   placeholder: string;
   addLabel: string;
-  error?: string;
+  error?: string | undefined;
 }) {
   return (
     <div className="space-y-2">
