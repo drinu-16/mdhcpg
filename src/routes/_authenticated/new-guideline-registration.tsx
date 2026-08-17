@@ -26,7 +26,9 @@ const registrationSchema = z.object({
     .trim()
     .min(2, { message: "Developer name must be at least 2 characters" })
     .max(100, { message: "Developer name must be less than 100 characters" }),
-  department: z.string({ required_error: "Please select a department" }).min(1, { message: "Please select a department" }),
+  department: z
+    .string()
+    .min(1, { message: "Please select a department" }),
 });
 
 type RegistrationForm = z.infer<typeof registrationSchema>;
