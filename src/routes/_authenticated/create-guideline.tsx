@@ -65,7 +65,7 @@ function CreateGuidelinePage() {
       </section>
 
       <section>
-        <h2 className="font-display text-lg font-semibold tracking-tight">How it works</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight">Guideline Development Process</h2>
         <ol className="mt-4 space-y-3">
           {STEPS.map((step, i) => (
             <li key={step.title} className="surface-card flex gap-3 p-4">
