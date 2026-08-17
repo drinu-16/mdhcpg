@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useForm, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { z } from "zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
 import { specialtiesQuery } from "@/lib/repository";
@@ -52,25 +51,49 @@ export const Route = createFileRoute("/_authenticated/new-guideline-registration
 function NewGuidelineRegistrationPage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
 
-  const form = useForm<RegistrationForm>({
-    resolver: zodResolver(registrationSchema),
-    defaultValues: {
-      title: "",
-      coordinators: [""],
-      developers: [""],
-      departments: [""],
-    },
-  });
+  const [title, setTitle] = useState("");
+  const [coordinators, setCoordinators] = useState<string[]>([""]);
+  const [developers, setDevelopers] = useState<string[]>([""]);
+  const [departments, setDepartments] = useState<string[]>([""]);
+  const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
 
-  const coordinatorsField = useFieldArray({ control: form.control, name: "coordinators" });
-  const developersField = useFieldArray({ control: form.control, name: "developers" });
-  const departmentsField = useFieldArray({ control: form.control, name: "departments" });
+  function updateArrayItem<T>(array: T[], index: number, value: T): T[] {
+    return array.map((item, i) => (i === index ? value : item));
+  }
 
-  function onSubmit(values: RegistrationForm) {
-    toast.success("Registration submitted", {
-      description: `"${values.title}" has been registered with the CPG Committee.`,
+  function removeArrayItem<T>(array: T[], index: number): T[] {
+    return array.filter((_, i) => i !== index);
+  }
+
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    const result = registrationSchema.safeParse({
+      title: title.trim(),
+      coordinators: coordinators.map((c) => c.trim()),
+      developers: developers.map((d) => d.trim()),
+      departments,
     });
-    form.reset();
+
+    if (!result.success) {
+      const fieldErrors: Partial<Record<keyof RegistrationForm, string>> = {};
+      for (const issue of result.error.issues) {
+        const key = issue.path[0] as keyof RegistrationForm;
+        if (!fieldErrors[key]) {
+          fieldErrors[key] = issue.message;
+        }
+      }
+      setErrors(fieldErrors);
+      return;
+    }
+
+    setErrors({});
+    toast.success("Registration submitted", {
+      description: `"${result.data.title}" has been registered with the CPG Committee.`,
+    });
+    setTitle("");
+    setCoordinators([""]);
+    setDevelopers([""]);
+    setDepartments([""]);
   }
 
   return (
@@ -90,164 +113,154 @@ function NewGuidelineRegistrationPage() {
       </section>
 
       <section className="surface-card p-6">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="title"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Guideline Title</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter the guideline title" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="title">Guideline Title</Label>
+            <Input
+              id="title"
+              placeholder="Enter the guideline title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
             />
+            {errors.title && <p className="text-sm text-red-600">{errors.title}</p>}
+          </div>
 
-            <FormItem>
-              <FormLabel>Guideline Coordinator(s)</FormLabel>
-              <div className="space-y-2">
-                {coordinatorsField.fields.map((field, index) => (
-                  <FormField
-                    key={field.id}
-                    control={form.control}
-                    name={`coordinators.${index}` as const}
-                    render={({ field }) => (
-                      <FormItem className="flex items-start gap-2">
-                        <FormControl>
-                          <Input placeholder="Enter the coordinator's name" {...field} className="flex-1" />
-                        </FormControl>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          onClick={() => coordinatorsField.remove(index)}
-                          disabled={coordinatorsField.fields.length <= 1}
-                          aria-label="Remove coordinator"
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      </FormItem>
-                    )}
-                  />
-                ))}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => coordinatorsField.append("")}
-                >
-                  <Plus className="mr-2 size-4" />
-                  Add Coordinator
-                </Button>
-              </div>
-              <FormMessage />
-            </FormItem>
+          <ArrayTextField
+            label="Guideline Coordinator(s)"
+            values={coordinators}
+            onChange={setCoordinators}
+            placeholder="Enter the coordinator's name"
+            addLabel="Add Coordinator"
+            error={errors.coordinators}
+          />
 
-            <FormItem>
-              <FormLabel>Guideline Developer(s)</FormLabel>
-              <div className="space-y-2">
-                {developersField.fields.map((field, index) => (
-                  <FormField
-                    key={field.id}
-                    control={form.control}
-                    name={`developers.${index}` as const}
-                    render={({ field }) => (
-                      <FormItem className="flex items-start gap-2">
-                        <FormControl>
-                          <Input placeholder="Enter the developer's name" {...field} className="flex-1" />
-                        </FormControl>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          onClick={() => developersField.remove(index)}
-                          disabled={developersField.fields.length <= 1}
-                          aria-label="Remove developer"
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      </FormItem>
-                    )}
-                  />
-                ))}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => developersField.append("")}
-                >
-                  <Plus className="mr-2 size-4" />
-                  Add Developer
-                </Button>
-              </div>
-              <FormMessage />
-            </FormItem>
+          <ArrayTextField
+            label="Guideline Developer(s)"
+            values={developers}
+            onChange={setDevelopers}
+            placeholder="Enter the developer's name"
+            addLabel="Add Developer"
+            error={errors.developers}
+          />
 
-            <FormItem>
-              <FormLabel>Department(s)</FormLabel>
-              <div className="space-y-2">
-                {departmentsField.fields.map((field, index) => (
-                  <FormField
-                    key={field.id}
-                    control={form.control}
-                    name={`departments.${index}` as const}
-                    render={({ field }) => (
-                      <FormItem className="flex items-start gap-2">
-                        <FormControl>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <SelectTrigger className="flex-1">
-                              <SelectValue placeholder="Select a department" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {specialties.map((specialty) => (
-                                <SelectItem key={specialty.id} value={specialty.id}>
-                                  {specialty.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          onClick={() => departmentsField.remove(index)}
-                          disabled={departmentsField.fields.length <= 1}
-                          aria-label="Remove department"
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      </FormItem>
-                    )}
-                  />
-                ))}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => departmentsField.append("")}
-                >
-                  <Plus className="mr-2 size-4" />
-                  Add Department
-                </Button>
-              </div>
-              <FormMessage />
-            </FormItem>
-
-            <div className="flex gap-3 pt-2">
-              <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                Submit Registration
-              </Button>
-              <Button type="button" variant="outline" onClick={() => form.reset()}>
-                Clear
+          <div className="space-y-2">
+            <Label>Department(s)</Label>
+            <div className="space-y-2">
+              {departments.map((value, index) => (
+                <div key={index} className="flex items-start gap-2">
+                  <Select
+                    value={value}
+                    onValueChange={(newValue) =>
+                      setDepartments(updateArrayItem(departments, index, newValue))
+                    }
+                  >
+                    <SelectTrigger className="flex-1">
+                      <SelectValue placeholder="Select a department" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {specialties.map((specialty) => (
+                        <SelectItem key={specialty.id} value={specialty.id}>
+                          {specialty.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => setDepartments(removeArrayItem(departments, index))}
+                    disabled={departments.length <= 1}
+                    aria-label="Remove department"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setDepartments([...departments, ""])}
+              >
+                <Plus className="mr-2 size-4" />
+                Add Department
               </Button>
             </div>
-          </form>
-        </Form>
+            {errors.departments && <p className="text-sm text-red-600">{errors.departments}</p>}
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90">
+              Submit Registration
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setTitle("");
+                setCoordinators([""]);
+                setDevelopers([""]);
+                setDepartments([""]);
+                setErrors({});
+              }}
+            >
+              Clear
+            </Button>
+          </div>
+        </form>
       </section>
+    </div>
+  );
+}
+
+function ArrayTextField({
+  label,
+  values,
+  onChange,
+  placeholder,
+  addLabel,
+  error,
+}: {
+  label: string;
+  values: string[];
+  onChange: (values: string[]) => void;
+  placeholder: string;
+  addLabel: string;
+  error?: string;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      <div className="space-y-2">
+        {values.map((value, index) => (
+          <div key={index} className="flex items-start gap-2">
+            <Input
+              placeholder={placeholder}
+              value={value}
+              onChange={(e) =>
+                onChange(values.map((v, i) => (i === index ? e.target.value : v)))
+              }
+              className="flex-1"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => onChange(values.filter((_, i) => i !== index))}
+              disabled={values.length <= 1}
+              aria-label={`Remove ${label.toLowerCase()}`}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          </div>
+        ))}
+        <Button type="button" variant="outline" size="sm" onClick={() => onChange([...values, ""])}>
+          <Plus className="mr-2 size-4" />
+          {addLabel}
+        </Button>
+      </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   );
 }
