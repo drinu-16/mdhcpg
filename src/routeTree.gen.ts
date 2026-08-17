@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedCreateGuidelineRouteImport } from './routes/_authenticated/create-guideline'
 import { Route as AuthenticatedFavouritesRouteImport } from './routes/_authenticated/favourites'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedManageRouteImport } from './routes/_authenticated/manage'
@@ -33,6 +34,12 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCreateGuidelineRoute =
+  AuthenticatedCreateGuidelineRouteImport.update({
+    id: '/create-guideline',
+    path: '/create-guideline',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFavouritesRoute = AuthenticatedFavouritesRouteImport.update({
   id: '/favourites',
   path: '/favourites',
@@ -68,6 +75,7 @@ const AuthenticatedSpecialtySlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/create-guideline': typeof AuthenticatedCreateGuidelineRoute
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/manage': typeof AuthenticatedManageRoute
@@ -78,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/create-guideline': typeof AuthenticatedCreateGuidelineRoute
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/manage': typeof AuthenticatedManageRoute
@@ -90,6 +99,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/create-guideline': typeof AuthenticatedCreateGuidelineRoute
   '/_authenticated/favourites': typeof AuthenticatedFavouritesRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/manage': typeof AuthenticatedManageRoute
@@ -102,6 +112,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/create-guideline'
     | '/favourites'
     | '/library'
     | '/manage'
@@ -112,6 +123,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/create-guideline'
     | '/favourites'
     | '/library'
     | '/manage'
@@ -123,6 +135,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/create-guideline'
     | '/_authenticated/favourites'
     | '/_authenticated/library'
     | '/_authenticated/manage'
@@ -159,6 +172,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/create-guideline': {
+      id: '/_authenticated/create-guideline'
+      path: '/create-guideline'
+      fullPath: '/create-guideline'
+      preLoaderRoute: typeof AuthenticatedCreateGuidelineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/favourites': {
       id: '/_authenticated/favourites'
@@ -206,6 +226,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCreateGuidelineRoute: typeof AuthenticatedCreateGuidelineRoute
   AuthenticatedFavouritesRoute: typeof AuthenticatedFavouritesRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedManageRoute: typeof AuthenticatedManageRoute
@@ -215,6 +236,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCreateGuidelineRoute: AuthenticatedCreateGuidelineRoute,
   AuthenticatedFavouritesRoute: AuthenticatedFavouritesRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedManageRoute: AuthenticatedManageRoute,
