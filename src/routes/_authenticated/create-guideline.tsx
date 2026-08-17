@@ -30,7 +30,7 @@ const STEPS = [
   },
   {
     icon: GitBranch,
-    title: "Add a guideline pathway",
+    title: "Formulate the Guideline Development Group (GDG)",
     body: "Provide a one-page pathway PDF summarising the practical steps clinicians follow at the bedside.",
   },
   {
