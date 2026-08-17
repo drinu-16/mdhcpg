@@ -89,7 +89,7 @@ function CreateGuidelinePage() {
         <h2 className="font-display text-lg font-semibold tracking-tight">Guideline Development Process</h2>
         <p className="mt-1 text-sm font-medium text-primary">Phase I - Pre-Development & Approval</p>
         <ol className="mt-4 space-y-3">
-          {STEPS.map((step, i) => (
+          {STEPS.slice(0, 3).map((step, i) => (
             <li key={step.title} className="surface-card flex gap-3 p-4">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <step.icon className="size-4" />
@@ -97,6 +97,29 @@ function CreateGuidelinePage() {
               <div className="min-w-0">
                 <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
                   Step {i + 1}
+                </p>
+                <h3 className="mt-1 text-sm font-semibold">{step.title}</h3>
+                {typeof step.body === "string" ? (
+                  <p className="mt-1 text-sm text-muted-foreground">{step.body}</p>
+                ) : (
+                  <div className="mt-1">{step.body}</div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 text-sm font-medium text-primary">
+          Phase II - Guideline Development and Registration with the CPG Committee
+        </p>
+        <ol className="mt-4 space-y-3">
+          {STEPS.slice(3).map((step, i) => (
+            <li key={step.title} className="surface-card flex gap-3 p-4">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <step.icon className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                  Step {i + 4}
                 </p>
                 <h3 className="mt-1 text-sm font-semibold">{step.title}</h3>
                 {typeof step.body === "string" ? (
