@@ -98,7 +98,11 @@ function CreateGuidelinePage() {
                   Step {i + 1}
                 </p>
                 <h3 className="mt-1 text-sm font-semibold">{step.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{step.body}</p>
+                {typeof step.body === "string" ? (
+                  <p className="mt-1 text-sm text-muted-foreground">{step.body}</p>
+                ) : (
+                  <div className="mt-1">{step.body}</div>
+                )}
               </div>
             </li>
           ))}
