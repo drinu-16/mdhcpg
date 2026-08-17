@@ -10,6 +10,7 @@ import {
   CircleDot,
   Droplets,
   Ear,
+  FilePlus2,
   FolderOpen,
   HandHeart,
   Heart,
