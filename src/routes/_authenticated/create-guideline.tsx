@@ -31,7 +31,7 @@ const STEPS = [
   {
     icon: GitBranch,
     title: "Formulate the Guideline Development Group (GDG)",
-    body: "Provide a one-page pathway PDF summarising the practical steps clinicians follow at the bedside.",
+    body: "The Guideline Development Group (GDG) is the collective name given to the medical professionals who create the Guideline and all related documentation. They are the official authors and are responsible of maintaining the Guideline after it is published. The following roles need to be filled in order for the GDG to be set up:\n\nGuideline Coordinator: The most senior and experienced member of the GDG. Usually the Consultant or most senior practitioner. The Coordinator acts as the GDG lead, coordinates the Guideline Development Process, outlines roles to other GDG members, and acts as liaison with other specialties and experts contributing the Guideline.\n\nGuideline Developer: Any medical professional that is eligible to create a Guideline under the supervision of the Guideline Coordinator.\n\nGuideline Contributor: Any medical professional whose expertise is required for one or more aspects of the Guideline, however is not directly involved in the Guideline Development Process.",
   },
   {
     icon: ListChecks,
