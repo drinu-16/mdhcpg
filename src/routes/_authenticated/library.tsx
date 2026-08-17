@@ -124,26 +124,6 @@ function HomePage() {
       </section>
 
       <section>
-        <h2 className="font-display text-lg font-semibold tracking-tight">Create a Guideline</h2>
-        <Link
-          to="/create-guideline"
-          className="surface-card group mt-4 flex items-center gap-4 p-5 transition-all hover:border-primary/30 hover:shadow-[var(--shadow-lift)]"
-        >
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:scale-105">
-            <FilePlus2 className="size-6" />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">Submit a new clinical guideline</span>
-            <span className="mt-1 block text-sm text-muted-foreground">
-              Prepare your guideline and pathway documents and send them to the MDH CPG
-              Committee for review.
-            </span>
-          </span>
-        </Link>
-      </section>
-
-
-      <section>
         <h2 className="font-display text-lg font-semibold tracking-tight">
           Browse Guidelines by Specialty
         </h2>
@@ -194,7 +174,25 @@ function HomePage() {
         </div>
 
       </section>
+
+      <section>
+        <h2 className="font-display text-lg font-semibold tracking-tight">Create a Guideline</h2>
+        <Link
+          to="/create-guideline"
+          className="surface-card group mt-4 flex items-center gap-4 p-5 transition-all hover:border-primary/30 hover:shadow-[var(--shadow-lift)]"
+        >
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:scale-105">
+            <FilePlus2 className="size-6" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">Submit a new clinical guideline</span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              Prepare your guideline and pathway documents and send them to the MDH CPG
+              Committee for review.
+            </span>
+          </span>
+        </Link>
+      </section>
     </div>
   );
 }
-
