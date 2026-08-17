@@ -212,8 +212,12 @@ function NewGuidelineRegistrationPage() {
           </div>
 
           <div className="flex gap-3 pt-2">
-            <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90">
-              Submit Registration
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              {submitting ? "Submitting…" : "Submit Registration"}
             </Button>
             <Button
               type="button"
