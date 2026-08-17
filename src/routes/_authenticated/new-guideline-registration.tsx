@@ -65,7 +65,7 @@ function NewGuidelineRegistrationPage() {
     return array.filter((_, i) => i !== index);
   }
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const result = registrationSchema.safeParse({
       title: title.trim(),
@@ -83,17 +83,33 @@ function NewGuidelineRegistrationPage() {
         }
       }
       setErrors(fieldErrors);
+      toast.error("Please complete all required fields before submitting.");
       return;
     }
 
     setErrors({});
+    setSubmitting(true);
+    const { error } = await supabase.from("guideline_registrations").insert({
+      user_id: user.id,
+      title: result.data.title,
+      coordinators: result.data.coordinators,
+      developers: result.data.developers,
+      department_ids: result.data.departments,
+    });
+    setSubmitting(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
     toast.success("Registration submitted", {
-      description: `"${result.data.title}" has been registered with the CPG Committee.`,
+      description: `"${result.data.title}" has been registered with the CPG Committee. You can review it in your profile.`,
     });
     setTitle("");
     setCoordinators([""]);
     setDevelopers([""]);
     setDepartments([""]);
+    navigate({ to: "/profile" });
   }
 
   return (
