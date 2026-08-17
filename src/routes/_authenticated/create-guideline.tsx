@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/create-guideline")({
 const STEPS = [
   {
     icon: FileText,
-    title: "Prepare the full guideline",
+    title: "Establish Guideline Title, Scope, and Target Audience",
     body: "Draft the guideline as a single PDF, following the MDH CPG template and referencing the evidence used.",
   },
   {
