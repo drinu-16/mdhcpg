@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useForm, useFieldArray, type Control, type FieldArrayPath, type FieldArrayWithId } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -109,27 +109,85 @@ function NewGuidelineRegistrationPage() {
               )}
             />
 
-            <TextArrayField
-              label="Guideline Coordinator(s)"
-              fields={coordinatorsField.fields}
-              control={form.control}
-              name="coordinators"
-              placeholder="Enter the coordinator's name"
-              onAdd={() => coordinatorsField.append("")}
-              onRemove={(index) => coordinatorsField.remove(index)}
-              canRemove={coordinatorsField.fields.length > 1}
-            />
+            <FormItem>
+              <FormLabel>Guideline Coordinator(s)</FormLabel>
+              <div className="space-y-2">
+                {coordinatorsField.fields.map((field, index) => (
+                  <FormField
+                    key={field.id}
+                    control={form.control}
+                    name={`coordinators.${index}` as const}
+                    render={({ field }) => (
+                      <FormItem className="flex items-start gap-2">
+                        <FormControl>
+                          <Input placeholder="Enter the coordinator's name" {...field} className="flex-1" />
+                        </FormControl>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => coordinatorsField.remove(index)}
+                          disabled={coordinatorsField.fields.length <= 1}
+                          aria-label="Remove coordinator"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </FormItem>
+                    )}
+                  />
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => coordinatorsField.append("")}
+                >
+                  <Plus className="mr-2 size-4" />
+                  Add Coordinator
+                </Button>
+              </div>
+              <FormMessage />
+            </FormItem>
 
-            <TextArrayField
-              label="Guideline Developer(s)"
-              fields={developersField.fields}
-              control={form.control}
-              name="developers"
-              placeholder="Enter the developer's name"
-              onAdd={() => developersField.append("")}
-              onRemove={(index) => developersField.remove(index)}
-              canRemove={developersField.fields.length > 1}
-            />
+            <FormItem>
+              <FormLabel>Guideline Developer(s)</FormLabel>
+              <div className="space-y-2">
+                {developersField.fields.map((field, index) => (
+                  <FormField
+                    key={field.id}
+                    control={form.control}
+                    name={`developers.${index}` as const}
+                    render={({ field }) => (
+                      <FormItem className="flex items-start gap-2">
+                        <FormControl>
+                          <Input placeholder="Enter the developer's name" {...field} className="flex-1" />
+                        </FormControl>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => developersField.remove(index)}
+                          disabled={developersField.fields.length <= 1}
+                          aria-label="Remove developer"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </FormItem>
+                    )}
+                  />
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => developersField.append("")}
+                >
+                  <Plus className="mr-2 size-4" />
+                  Add Developer
+                </Button>
+              </div>
+              <FormMessage />
+            </FormItem>
 
             <FormItem>
               <FormLabel>Department(s)</FormLabel>
@@ -194,62 +252,5 @@ function NewGuidelineRegistrationPage() {
         </Form>
       </section>
     </div>
-  );
-}
-
-function TextArrayField<TName extends FieldArrayPath<RegistrationForm>>({
-  label,
-  fields,
-  control,
-  name,
-  placeholder,
-  onAdd,
-  onRemove,
-  canRemove,
-}: {
-  label: string;
-  fields: FieldArrayWithId<RegistrationForm, TName, "id">[];
-  control: Control<RegistrationForm>;
-  name: TName;
-  placeholder: string;
-  onAdd: () => void;
-  onRemove: (index: number) => void;
-  canRemove: boolean;
-}) {
-  return (
-    <FormItem>
-      <FormLabel>{label}</FormLabel>
-      <div className="space-y-2">
-        {fields.map((field, index) => (
-          <FormField
-            key={field.id}
-            control={control}
-            name={`${name}.${index}` as const}
-            render={({ field }) => (
-              <FormItem className="flex items-start gap-2">
-                <FormControl>
-                  <Input placeholder={placeholder} {...field} className="flex-1" />
-                </FormControl>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  onClick={() => onRemove(index)}
-                  disabled={!canRemove}
-                  aria-label={`Remove ${label.toLowerCase()}`}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </FormItem>
-            )}
-          />
-        ))}
-        <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-          <Plus className="mr-2 size-4" />
-          Add {label.replace(/\(s\)/g, "")}
-        </Button>
-      </div>
-      <FormMessage />
-    </FormItem>
   );
 }
