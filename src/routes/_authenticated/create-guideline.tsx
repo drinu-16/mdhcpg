@@ -64,7 +64,7 @@ const STEPS: {
   {
     icon: Send,
     title: "Submit Application for CPG Committee Approval",
-    body: "Your submission goes to the CPG Committee. Once approved it is published in the specialty folder.",
+    body: "In order to start formally developing a Guideline, approval from the CPG Committee needs to be sought and permission given for the GDG to develop the Guideline according to the established rules and parameters instituted by the CPG Committee. Register your intended Guideline with the CPG Committee by completing the form below:",
   },
 ];
 
