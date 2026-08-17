@@ -11,20 +11,17 @@ import { specialtiesQuery } from "@/lib/repository";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
-const nameField = z
-  .string()
-  .trim()
-  .min(2, { message: "Name must be at least 2 characters" })
-  .max(100, { message: "Name must be less than 100 characters" });
-
 const registrationSchema = z.object({
   title: z
     .string()
-    .trim()
     .min(3, { message: "Guideline title must be at least 3 characters" })
     .max(200, { message: "Guideline title must be less than 200 characters" }),
-  coordinators: z.array(nameField).min(1, { message: "At least one coordinator is required" }),
-  developers: z.array(nameField).min(1, { message: "At least one developer is required" }),
+  coordinators: z
+    .array(z.string().min(2, { message: "Name must be at least 2 characters" }).max(100, { message: "Name must be less than 100 characters" }))
+    .min(1, { message: "At least one coordinator is required" }),
+  developers: z
+    .array(z.string().min(2, { message: "Name must be at least 2 characters" }).max(100, { message: "Name must be less than 100 characters" }))
+    .min(1, { message: "At least one developer is required" }),
   departments: z
     .array(z.string().min(1, { message: "Please select a department" }))
     .min(1, { message: "At least one department is required" }),
