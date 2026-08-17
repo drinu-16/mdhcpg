@@ -1,4 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useQuery } from "@tanstack/react-query";
+import { specialtiesQuery } from "@/lib/repository";
+import { toast } from "sonner";
+
+const registrationSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(3, { message: "Guideline title must be at least 3 characters" })
+    .max(200, { message: "Guideline title must be less than 200 characters" }),
+  coordinator: z
+    .string()
+    .trim()
+    .min(2, { message: "Coordinator name must be at least 2 characters" })
+    .max(100, { message: "Coordinator name must be less than 100 characters" }),
+  developer: z
+    .string()
+    .trim()
+    .min(2, { message: "Developer name must be at least 2 characters" })
+    .max(100, { message: "Developer name must be less than 100 characters" }),
+  department: z.string({ required_error: "Please select a department" }).min(1, { message: "Please select a department" }),
+});
+
+type RegistrationForm = z.infer<typeof registrationSchema>;
 
 export const Route = createFileRoute("/_authenticated/new-guideline-registration")({
   head: () => ({
@@ -21,6 +52,25 @@ export const Route = createFileRoute("/_authenticated/new-guideline-registration
 });
 
 function NewGuidelineRegistrationPage() {
+  const { data: specialties = [] } = useQuery(specialtiesQuery);
+
+  const form = useForm<RegistrationForm>({
+    resolver: zodResolver(registrationSchema),
+    defaultValues: {
+      title: "",
+      coordinator: "",
+      developer: "",
+      department: "",
+    },
+  });
+
+  function onSubmit(values: RegistrationForm) {
+    toast.success("Registration submitted", {
+      description: `"${values.title}" has been registered with the CPG Committee.`,
+    });
+    form.reset();
+  }
+
   return (
     <div className="space-y-8">
       <section className="surface-card overflow-hidden">
@@ -38,9 +88,85 @@ function NewGuidelineRegistrationPage() {
       </section>
 
       <section className="surface-card p-6">
-        <p className="text-sm text-muted-foreground">
-          The registration form will be available here soon. Please check back for updates.
-        </p>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Guideline Title</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter the guideline title" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="coordinator"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Guideline Coordinator</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter the coordinator's name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="developer"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Guideline Developer</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter the developer's name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="department"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Department</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a department" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {specialties.map((specialty) => (
+                        <SelectItem key={specialty.id} value={specialty.id}>
+                          {specialty.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex gap-3 pt-2">
+              <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90">
+                Submit Registration
+              </Button>
+              <Button type="button" variant="outline" onClick={() => form.reset()}>
+                Clear
+              </Button>
+            </div>
+          </form>
+        </Form>
       </section>
     </div>
   );
