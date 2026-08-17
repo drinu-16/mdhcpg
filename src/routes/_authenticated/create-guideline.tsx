@@ -59,7 +59,7 @@ const STEPS: {
   {
     icon: ListChecks,
     title: "Seek approval from relevant Head of Department",
-    body: "Specialty, publication date, coordinators and developers. The review date is set automatically three years after publication.",
+    body: "Contact the relevant Head(s) of Department and request approval. The intended Guideline and its proposed contents need to be discussed and vetted with the relevant Head of Department(s) prior to developing the intended Guideline.",
   },
   {
     icon: Send,
