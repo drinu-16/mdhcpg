@@ -16,6 +16,7 @@ import { Route as AuthenticatedCreateGuidelineRouteImport } from './routes/_auth
 import { Route as AuthenticatedFavouritesRouteImport } from './routes/_authenticated/favourites'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedManageRouteImport } from './routes/_authenticated/manage'
+import { Route as AuthenticatedNewGuidelineRegistrationRouteImport } from './routes/_authenticated/new-guideline-registration'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSpecialtySlugRouteImport } from './routes/_authenticated/specialty.$slug'
@@ -55,6 +56,12 @@ const AuthenticatedManageRoute = AuthenticatedManageRouteImport.update({
   path: '/manage',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNewGuidelineRegistrationRoute =
+  AuthenticatedNewGuidelineRegistrationRouteImport.update({
+    id: '/new-guideline-registration',
+    path: '/new-guideline-registration',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/manage': typeof AuthenticatedManageRoute
+  '/new-guideline-registration': typeof AuthenticatedNewGuidelineRegistrationRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
@@ -90,6 +98,7 @@ export interface FileRoutesByTo {
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/manage': typeof AuthenticatedManageRoute
+  '/new-guideline-registration': typeof AuthenticatedNewGuidelineRegistrationRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
@@ -103,6 +112,7 @@ export interface FileRoutesById {
   '/_authenticated/favourites': typeof AuthenticatedFavouritesRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/manage': typeof AuthenticatedManageRoute
+  '/_authenticated/new-guideline-registration': typeof AuthenticatedNewGuidelineRegistrationRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/favourites'
     | '/library'
     | '/manage'
+    | '/new-guideline-registration'
     | '/profile'
     | '/search'
     | '/specialty/$slug'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/favourites'
     | '/library'
     | '/manage'
+    | '/new-guideline-registration'
     | '/profile'
     | '/search'
     | '/specialty/$slug'
@@ -139,6 +151,7 @@ export interface FileRouteTypes {
     | '/_authenticated/favourites'
     | '/_authenticated/library'
     | '/_authenticated/manage'
+    | '/_authenticated/new-guideline-registration'
     | '/_authenticated/profile'
     | '/_authenticated/search'
     | '/_authenticated/specialty/$slug'
@@ -201,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedManageRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/new-guideline-registration': {
+      id: '/_authenticated/new-guideline-registration'
+      path: '/new-guideline-registration'
+      fullPath: '/new-guideline-registration'
+      preLoaderRoute: typeof AuthenticatedNewGuidelineRegistrationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profile': {
       id: '/_authenticated/profile'
       path: '/profile'
@@ -230,6 +250,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFavouritesRoute: typeof AuthenticatedFavouritesRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedManageRoute: typeof AuthenticatedManageRoute
+  AuthenticatedNewGuidelineRegistrationRoute: typeof AuthenticatedNewGuidelineRegistrationRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSpecialtySlugRoute: typeof AuthenticatedSpecialtySlugRoute
@@ -240,6 +261,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFavouritesRoute: AuthenticatedFavouritesRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedManageRoute: AuthenticatedManageRoute,
+  AuthenticatedNewGuidelineRegistrationRoute:
+    AuthenticatedNewGuidelineRegistrationRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSpecialtySlugRoute: AuthenticatedSpecialtySlugRoute,
