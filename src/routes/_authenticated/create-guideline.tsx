@@ -57,9 +57,7 @@ function CreateGuidelinePage() {
             Clinical Practice Guidelines
           </h1>
           <p className="mt-2 max-w-2xl text-sm opacity-80">
-            Contribute a new clinical practice guideline to the repository. Prepare your
-            documents, complete the guideline details and submit them to the MDH CPG Committee
-            for peer review before publication.
+            Contribute a new Clinical Practice Guideline to the CPG Repository.
           </p>
         </div>
       </section>
