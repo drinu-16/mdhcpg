@@ -1,12 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { specialtiesQuery } from "@/lib/repository";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
@@ -50,11 +51,15 @@ export const Route = createFileRoute("/_authenticated/new-guideline-registration
 
 function NewGuidelineRegistrationPage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
+  const { user } = Route.useRouteContext();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
   const [coordinators, setCoordinators] = useState<string[]>([""]);
   const [developers, setDevelopers] = useState<string[]>([""]);
   const [departments, setDepartments] = useState<string[]>([""]);
+  const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
 
   function updateArrayItem<T>(array: T[], index: number, value: T): T[] {
@@ -65,7 +70,7 @@ function NewGuidelineRegistrationPage() {
     return array.filter((_, i) => i !== index);
   }
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const result = registrationSchema.safeParse({
       title: title.trim(),
@@ -83,17 +88,33 @@ function NewGuidelineRegistrationPage() {
         }
       }
       setErrors(fieldErrors);
+      toast.error("Please complete all required fields before submitting.");
       return;
     }
 
     setErrors({});
+    setSubmitting(true);
+    const { error } = await supabase.from("guideline_registrations").insert({
+      user_id: user.id,
+      title: result.data.title,
+      coordinators: result.data.coordinators,
+      developers: result.data.developers,
+      department_ids: result.data.departments,
+    });
+    setSubmitting(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
     toast.success("Registration submitted", {
-      description: `"${result.data.title}" has been registered with the CPG Committee.`,
+      description: `"${result.data.title}" has been registered with the CPG Committee. You can review it in your profile.`,
     });
     setTitle("");
     setCoordinators([""]);
     setDevelopers([""]);
     setDepartments([""]);
+    navigate({ to: "/profile" });
   }
 
   return (
@@ -191,8 +212,12 @@ function NewGuidelineRegistrationPage() {
           </div>
 
           <div className="flex gap-3 pt-2">
-            <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90">
-              Submit Registration
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              {submitting ? "Submitting…" : "Submit Registration"}
             </Button>
             <Button
               type="button"

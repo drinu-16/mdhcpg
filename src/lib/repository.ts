@@ -125,3 +125,26 @@ export function formatSize(bytes: number | null) {
   if (mb >= 1) return `${mb.toFixed(1)} MB`;
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
+
+export type GuidelineRegistration = {
+  id: string;
+  title: string;
+  coordinators: string[];
+  developers: string[];
+  department_ids: string[];
+  status: string;
+  created_at: string;
+};
+
+export const myRegistrationsQuery = (userId: string | undefined) => ({
+  queryKey: ["guideline-registrations", userId],
+  enabled: !!userId,
+  queryFn: async (): Promise<GuidelineRegistration[]> => {
+    const { data, error } = await supabase
+      .from("guideline_registrations")
+      .select("id,title,coordinators,developers,department_ids,status,created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return (data ?? []) as GuidelineRegistration[];
+  },
+});

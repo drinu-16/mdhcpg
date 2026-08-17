@@ -46,6 +46,42 @@ export type Database = {
           },
         ]
       }
+      guideline_registrations: {
+        Row: {
+          coordinators: string[]
+          created_at: string
+          department_ids: string[]
+          developers: string[]
+          id: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          coordinators?: string[]
+          created_at?: string
+          department_ids?: string[]
+          developers?: string[]
+          id?: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          coordinators?: string[]
+          created_at?: string
+          department_ids?: string[]
+          developers?: string[]
+          id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       guidelines: {
         Row: {
           coordinators: string | null

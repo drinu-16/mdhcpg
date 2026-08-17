@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { myRegistrationsQuery, specialtiesQuery } from "@/lib/repository";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, LogOut, Mail, Shield, User } from "lucide-react";
@@ -44,6 +45,9 @@ function ProfilePage() {
   const queryClient = useQueryClient();
   const { user } = Route.useRouteContext();
   const { data: profile } = useProfile();
+  const { data: registrations = [] } = useQuery(myRegistrationsQuery(user.id));
+  const { data: specialties = [] } = useQuery(specialtiesQuery);
+  const specialtyNames = new Map(specialties.map((s) => [s.id, s.name]));
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [role, setRole] = useState("");
@@ -212,6 +216,53 @@ function ProfilePage() {
           </div>
         </div>
       </div>
+
+      <section className="surface-card space-y-4 p-5">
+        <div>
+          <h2 className="font-display text-xl font-semibold tracking-tight">My guideline registrations</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Applications you have submitted to the MDH CPG Committee.
+          </p>
+        </div>
+
+        {registrations.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            You have not submitted any guideline registrations yet.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {registrations.map((r) => (
+              <li key={r.id} className="rounded-lg border p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium">{r.title}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Submitted {new Date(r.created_at).toLocaleDateString("en-GB")}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold capitalize text-secondary-foreground">
+                    {r.status}
+                  </span>
+                </div>
+                <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-muted-foreground">Coordinator(s)</dt>
+                    <dd>{r.coordinators.join(", ")}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-muted-foreground">Developer(s)</dt>
+                    <dd>{r.developers.join(", ")}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-muted-foreground">Department(s)</dt>
+                    <dd>{r.department_ids.map((id) => specialtyNames.get(id) ?? "—").join(", ")}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <Button variant="outline" onClick={signOut} className="gap-2">
         <LogOut className="size-4" />
