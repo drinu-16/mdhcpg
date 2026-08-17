@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { myRegistrationsQuery, specialtiesQuery } from "@/lib/repository";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, LogOut, Mail, Shield, User } from "lucide-react";
@@ -44,6 +45,9 @@ function ProfilePage() {
   const queryClient = useQueryClient();
   const { user } = Route.useRouteContext();
   const { data: profile } = useProfile();
+  const { data: registrations = [] } = useQuery(myRegistrationsQuery(user.id));
+  const { data: specialties = [] } = useQuery(specialtiesQuery);
+  const specialtyNames = new Map(specialties.map((s) => [s.id, s.name]));
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [role, setRole] = useState("");
