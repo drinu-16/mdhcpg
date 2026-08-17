@@ -58,7 +58,7 @@ const STEPS: {
   },
   {
     icon: ListChecks,
-    title: "Complete the details",
+    title: "Seek approval from relevant Head of Department",
     body: "Specialty, publication date, coordinators and developers. The review date is set automatically three years after publication.",
   },
   {
