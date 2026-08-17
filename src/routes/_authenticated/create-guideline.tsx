@@ -64,7 +64,19 @@ const STEPS: {
   {
     icon: Send,
     title: "Submit Application for CPG Committee Approval",
-    body: "In order to start formally developing a Guideline, approval from the CPG Committee needs to be sought and permission given for the GDG to develop the Guideline according to the established rules and parameters instituted by the CPG Committee. Register your intended Guideline with the CPG Committee by completing the form below:",
+    body: (
+      <div className="space-y-3 text-sm text-muted-foreground">
+        <p>
+          In order to start formally developing a Guideline, approval from the CPG Committee needs to be sought and permission given for the GDG to develop the Guideline according to the established rules and parameters instituted by the CPG Committee. Register your intended Guideline with the CPG Committee by completing the form below:
+        </p>
+        <Link
+          to="/new-guideline-registration"
+          className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
+        >
+          New Guideline Registration Form
+        </Link>
+      </div>
+    ),
   },
 ];
 
