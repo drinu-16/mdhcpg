@@ -57,7 +57,7 @@ function CreateGuidelinePage() {
             Clinical Practice Guidelines
           </h1>
           <p className="mt-2 max-w-2xl text-sm opacity-80">
-            Contribute a new Clinical Practice Guideline to the CPG Repository.
+            Contribute a new Clinical Practice Guideline to the CPG Repository
           </p>
         </div>
       </section>
