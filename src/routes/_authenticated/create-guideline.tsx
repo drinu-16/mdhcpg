@@ -63,7 +63,7 @@ const STEPS: {
   },
   {
     icon: Send,
-    title: "Submit for review",
+    title: "Submit Application for CPG Committee Approval",
     body: "Your submission goes to the CPG Committee. Once approved it is published in the specialty folder.",
   },
 ];
