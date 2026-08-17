@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, type Control, type FieldArrayPath, type FieldArrayWithId } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -25,7 +25,9 @@ const registrationSchema = z.object({
     .max(200, { message: "Guideline title must be less than 200 characters" }),
   coordinators: z.array(nameField).min(1, { message: "At least one coordinator is required" }),
   developers: z.array(nameField).min(1, { message: "At least one developer is required" }),
-  departments: z.array(z.string().min(1, { message: "Please select a department" })).min(1, { message: "At least one department is required" }),
+  departments: z
+    .array(z.string().min(1, { message: "Please select a department" }))
+    .min(1, { message: "At least one department is required" }),
 });
 
 type RegistrationForm = z.infer<typeof registrationSchema>;
@@ -107,18 +109,26 @@ function NewGuidelineRegistrationPage() {
               )}
             />
 
-            <FormFieldArray
+            <TextArrayField
               label="Guideline Coordinator(s)"
-              fields={coordinatorsField}
+              fields={coordinatorsField.fields}
+              control={form.control}
               name="coordinators"
               placeholder="Enter the coordinator's name"
+              onAdd={() => coordinatorsField.append("")}
+              onRemove={(index) => coordinatorsField.remove(index)}
+              canRemove={coordinatorsField.fields.length > 1}
             />
 
-            <FormFieldArray
+            <TextArrayField
               label="Guideline Developer(s)"
-              fields={developersField}
+              fields={developersField.fields}
+              control={form.control}
               name="developers"
               placeholder="Enter the developer's name"
+              onAdd={() => developersField.append("")}
+              onRemove={(index) => developersField.remove(index)}
+              canRemove={developersField.fields.length > 1}
             />
 
             <FormItem>
@@ -128,7 +138,7 @@ function NewGuidelineRegistrationPage() {
                   <FormField
                     key={field.id}
                     control={form.control}
-                    name={`departments.${index}`}
+                    name={`departments.${index}` as const}
                     render={({ field }) => (
                       <FormItem className="flex items-start gap-2">
                         <FormControl>
@@ -187,25 +197,34 @@ function NewGuidelineRegistrationPage() {
   );
 }
 
-function FormFieldArray({
+function TextArrayField<TName extends FieldArrayPath<RegistrationForm>>({
   label,
   fields,
+  control,
+  name,
   placeholder,
+  onAdd,
+  onRemove,
+  canRemove,
 }: {
   label: string;
-  fields: ReturnType<typeof useFieldArray>;
-  name: string;
+  fields: FieldArrayWithId<RegistrationForm, TName, "id">[];
+  control: Control<RegistrationForm>;
+  name: TName;
   placeholder: string;
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+  canRemove: boolean;
 }) {
   return (
     <FormItem>
       <FormLabel>{label}</FormLabel>
       <div className="space-y-2">
-        {fields.fields.map((field, index) => (
+        {fields.map((field, index) => (
           <FormField
             key={field.id}
-            control={fields.control}
-            name={`${fields.name}.${index}` as never}
+            control={control}
+            name={`${name}.${index}` as const}
             render={({ field }) => (
               <FormItem className="flex items-start gap-2">
                 <FormControl>
@@ -215,8 +234,8 @@ function FormFieldArray({
                   type="button"
                   variant="outline"
                   size="icon"
-                  onClick={() => fields.remove(index)}
-                  disabled={fields.fields.length <= 1}
+                  onClick={() => onRemove(index)}
+                  disabled={!canRemove}
                   aria-label={`Remove ${label.toLowerCase()}`}
                 >
                   <Trash2 className="size-4" />
@@ -225,12 +244,7 @@ function FormFieldArray({
             )}
           />
         ))}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => fields.append("")}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={onAdd}>
           <Plus className="mr-2 size-4" />
           Add {label.replace(/\(s\)/g, "")}
         </Button>
