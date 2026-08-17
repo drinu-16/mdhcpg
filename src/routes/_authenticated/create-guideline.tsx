@@ -26,7 +26,7 @@ const STEPS = [
   {
     icon: FileText,
     title: "Establish Guideline Title, Scope, and Target Audience",
-    body: "Draft the guideline as a single PDF, following the MDH CPG template and referencing the evidence used.",
+    body: "Formalise ideas in a document with an overview on how the guideline should be compiled, which expert medical professionals need to be consulted, which departments should be involved, which medical professionals need to be recruited in the development process, research pre-existing international guidelines and establish the confines of local standards or guidance.",
   },
   {
     icon: GitBranch,
