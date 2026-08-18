@@ -221,7 +221,8 @@ function ProfilePage() {
         <div>
           <h2 className="font-display text-xl font-semibold tracking-tight">My guideline registrations</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Applications you have submitted to the MDH CPG Committee.
+            Applications you have submitted to the MDH CPG Committee. These are read-only; track the
+            approval status of each application below.
           </p>
         </div>
 
@@ -232,51 +233,7 @@ function ProfilePage() {
         ) : (
           <ul className="space-y-3">
             {registrations.map((r) => (
-              <li key={r.id} className="rounded-lg border p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-medium">{r.title}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Submitted {new Date(r.created_at).toLocaleDateString("en-GB")}
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold capitalize text-secondary-foreground">
-                    {r.status}
-                  </span>
-                </div>
-                <dl className="mt-3 grid gap-3 text-sm">
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-muted-foreground">Coordinator(s)</dt>
-                    <dd className="mt-1 space-y-1">
-                      {r.coordinators.map((name, i) => (
-                        <p key={i}>
-                          {name}
-                          {r.coordinator_emails[i] && (
-                            <span className="text-muted-foreground"> — {r.coordinator_emails[i]}</span>
-                          )}
-                        </p>
-                      ))}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-muted-foreground">Developer(s)</dt>
-                    <dd className="mt-1 space-y-1">
-                      {r.developers.map((name, i) => (
-                        <p key={i}>
-                          {name}
-                          {r.developer_emails[i] && (
-                            <span className="text-muted-foreground"> — {r.developer_emails[i]}</span>
-                          )}
-                        </p>
-                      ))}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs uppercase tracking-wide text-muted-foreground">Department(s)</dt>
-                    <dd>{r.department_ids.map((id) => specialtyNames.get(id) ?? "—").join(", ")}</dd>
-                  </div>
-                </dl>
-              </li>
+              <RegistrationCard key={r.id} registration={r} specialties={specialties} />
             ))}
           </ul>
         )}
