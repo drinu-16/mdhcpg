@@ -83,6 +83,61 @@ function NewGuidelineRegistrationPage() {
   const [departments, setDepartments] = useState<string[]>([""]);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as Draft;
+      setTitle(draft.title ?? "");
+      setCoordinators(draft.coordinators?.length ? draft.coordinators : [{ ...EMPTY_PERSON }]);
+      setDevelopers(draft.developers?.length ? draft.developers : [{ ...EMPTY_PERSON }]);
+      setDepartments(draft.departments?.length ? draft.departments : [""]);
+      setSavedAt(draft.savedAt ?? null);
+    } catch {
+      /* ignore malformed drafts */
+    }
+  }, []);
+
+  function resetForm() {
+    setTitle("");
+    setCoordinators([{ ...EMPTY_PERSON }]);
+    setDevelopers([{ ...EMPTY_PERSON }]);
+    setDepartments([""]);
+    setErrors({});
+  }
+
+  function saveDraft() {
+    const draft: Draft = {
+      title,
+      coordinators,
+      developers,
+      departments,
+      savedAt: new Date().toISOString(),
+    };
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      setSavedAt(draft.savedAt);
+      toast.success("Registration saved", {
+        description: "Your progress is saved on this device. You can return and submit it later.",
+      });
+    } catch {
+      toast.error("Could not save your registration on this device.");
+    }
+  }
+
+  function discardDraft() {
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+    setSavedAt(null);
+    resetForm();
+    toast.success("Saved registration discarded");
+  }
+
 
   function updatePerson(array: Person[], index: number, field: keyof Person, value: string): Person[] {
     return array.map((item, i) => (i === index ? { ...item, [field]: value } : item));
