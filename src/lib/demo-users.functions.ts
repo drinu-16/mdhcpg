@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { DEMO_PASSWORD, DEMO_PERSONAS } from "./demo-users";
+import { HEADS_OF_DEPARTMENT } from "./heads-of-department";
 
 /**
  * Provisions the fixed set of demonstration accounts (idempotent).
@@ -54,7 +55,8 @@ export const ensureDemoUsers = createServerFn({ method: "POST" }).handler(async 
 
     for (const slug of persona.headOf ?? []) {
       const specialtyId = specialtyBySlug.get(slug);
-      if (!specialtyId) continue;
+      const preset = HEADS_OF_DEPARTMENT[slug];
+      if (!specialtyId || !preset) continue;
       const { data: head } = await supabaseAdmin
         .from("department_heads")
         .select("id")
@@ -63,12 +65,12 @@ export const ensureDemoUsers = createServerFn({ method: "POST" }).handler(async 
       if (head) {
         await supabaseAdmin
           .from("department_heads")
-          .update({ name: `Dr ${persona.fullName}`, email: persona.email })
+          .update({ name: preset.name, email: preset.email })
           .eq("id", head.id);
       } else {
         await supabaseAdmin
           .from("department_heads")
-          .insert({ specialty_id: specialtyId, name: persona.fullName, email: persona.email });
+          .insert({ specialty_id: specialtyId, name: preset.name, email: preset.email });
       }
     }
   }
