@@ -1,5 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { specialtiesQuery } from "@/lib/repository";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Save, Trash2 } from "lucide-react";
 
 const personSchema = z.object({
   name: z
@@ -61,6 +61,16 @@ export const Route = createFileRoute("/_authenticated/new-guideline-registration
 
 const EMPTY_PERSON: Person = { name: "", email: "" };
 
+const DRAFT_KEY = "mdh-cpg-registration-draft";
+
+type Draft = {
+  title: string;
+  coordinators: Person[];
+  developers: Person[];
+  departments: string[];
+  savedAt: string;
+};
+
 function NewGuidelineRegistrationPage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { user } = Route.useRouteContext();
@@ -73,6 +83,61 @@ function NewGuidelineRegistrationPage() {
   const [departments, setDepartments] = useState<string[]>([""]);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as Draft;
+      setTitle(draft.title ?? "");
+      setCoordinators(draft.coordinators?.length ? draft.coordinators : [{ ...EMPTY_PERSON }]);
+      setDevelopers(draft.developers?.length ? draft.developers : [{ ...EMPTY_PERSON }]);
+      setDepartments(draft.departments?.length ? draft.departments : [""]);
+      setSavedAt(draft.savedAt ?? null);
+    } catch {
+      /* ignore malformed drafts */
+    }
+  }, []);
+
+  function resetForm() {
+    setTitle("");
+    setCoordinators([{ ...EMPTY_PERSON }]);
+    setDevelopers([{ ...EMPTY_PERSON }]);
+    setDepartments([""]);
+    setErrors({});
+  }
+
+  function saveDraft() {
+    const draft: Draft = {
+      title,
+      coordinators,
+      developers,
+      departments,
+      savedAt: new Date().toISOString(),
+    };
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      setSavedAt(draft.savedAt);
+      toast.success("Registration saved", {
+        description: "Your progress is saved on this device. You can return and submit it later.",
+      });
+    } catch {
+      toast.error("Could not save your registration on this device.");
+    }
+  }
+
+  function discardDraft() {
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+    setSavedAt(null);
+    resetForm();
+    toast.success("Saved registration discarded");
+  }
+
 
   function updatePerson(array: Person[], index: number, field: keyof Person, value: string): Person[] {
     return array.map((item, i) => (i === index ? { ...item, [field]: value } : item));
@@ -133,15 +198,27 @@ function NewGuidelineRegistrationPage() {
     toast.success("Registration submitted", {
       description: `"${result.data.title}" has been registered with the CPG Committee. You can review it in your profile.`,
     });
-    setTitle("");
-    setCoordinators([{ ...EMPTY_PERSON }]);
-    setDevelopers([{ ...EMPTY_PERSON }]);
-    setDepartments([""]);
+    resetForm();
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+    setSavedAt(null);
     navigate({ to: "/profile" });
   }
 
   return (
     <div className="space-y-8">
+      <div>
+        <Button asChild variant="ghost" size="sm" className="-ml-2">
+          <Link to="/create-guideline">
+            <ArrowLeft className="mr-2 size-4" />
+            Back to Guideline Development Process
+          </Link>
+        </Button>
+      </div>
+
       <section className="surface-card overflow-hidden">
         <div className="bg-primary px-6 py-8 text-primary-foreground sm:px-8 sm:py-10">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] opacity-70">
@@ -236,27 +313,40 @@ function NewGuidelineRegistrationPage() {
             {errors.departments && <p className="text-sm text-red-600">{errors.departments}</p>}
           </div>
 
-          <div className="flex gap-3 pt-2">
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              {submitting ? "Submitting…" : "Submit Registration"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setTitle("");
-                setCoordinators([{ ...EMPTY_PERSON }]);
-                setDevelopers([{ ...EMPTY_PERSON }]);
-                setDepartments([""]);
-                setErrors({});
-              }}
-            >
-              Clear
-            </Button>
+          <div className="space-y-3 pt-2">
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                {submitting ? "Submitting…" : "Submit Registration"}
+              </Button>
+              <Button type="button" variant="outline" onClick={saveDraft}>
+                <Save className="mr-2 size-4" />
+                Save for later
+              </Button>
+              <Button type="button" variant="outline" onClick={resetForm}>
+                Clear
+              </Button>
+            </div>
+            {savedAt && (
+              <p className="text-sm text-muted-foreground">
+                Saved on this device on{" "}
+                {new Date(savedAt).toLocaleString(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+                .{" "}
+                <button
+                  type="button"
+                  onClick={discardDraft}
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  Discard saved registration
+                </button>
+              </p>
+            )}
           </div>
         </form>
       </section>
