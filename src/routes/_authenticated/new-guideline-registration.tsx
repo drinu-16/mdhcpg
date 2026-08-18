@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { specialtiesQuery } from "@/lib/repository";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/_authenticated/new-guideline-registration
 
 function NewGuidelineRegistrationPage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
-  const { user } = Route.useRouteContext();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -95,7 +96,7 @@ function NewGuidelineRegistrationPage() {
     setErrors({});
     setSubmitting(true);
     const { error } = await supabase.from("guideline_registrations").insert({
-      user_id: user.id,
+      user_id: user!.id,
       title: result.data.title,
       coordinators: result.data.coordinators,
       developers: result.data.developers,
