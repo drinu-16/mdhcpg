@@ -139,13 +139,6 @@ function NewGuidelineRegistrationPage() {
   }
 
 
-  function updatePerson(array: Person[], index: number, field: keyof Person, value: string): Person[] {
-    return array.map((item, i) => (i === index ? { ...item, [field]: value } : item));
-  }
-
-  function removePerson(array: Person[], index: number): Person[] {
-    return array.filter((_, i) => i !== index);
-  }
 
   function updateArrayItem<T>(array: T[], index: number, value: T): T[] {
     return array.map((item, i) => (i === index ? value : item));
