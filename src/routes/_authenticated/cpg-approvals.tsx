@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Undo2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { EditRegistrationDialog } from "@/components/EditRegistrationDialog";
 import {
@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   deleteRegistration,
   registerWithCpgCommittee,
+  revertCpgRegistration,
   specialtiesQuery,
   visibleRegistrationsQuery,
   type GuidelineRegistration,
@@ -134,6 +135,18 @@ function CpgApprovalsPage() {
     }
   }
 
+  async function revert(id: string) {
+    try {
+      await revertCpgRegistration(id);
+      await refresh();
+      toast.success("Registration reverted", {
+        description: "The application is back in Approved Applications, awaiting CPG registration.",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not revert this registration.");
+    }
+  }
+
   if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
 
   if (!isAdmin) {
@@ -210,6 +223,27 @@ function CpgApprovalsPage() {
             <ul className="space-y-3">
               {registeredApplications.map((r) => (
                 <RegistrationCard key={r.id} registration={r} specialties={specialties} showStatusTag={false}>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="outline">
+                        <Undo2 className="mr-1.5 size-4" />
+                        Revert approval
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Revert CPG registration?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          “{r.title}” will return to Approved Applications, awaiting registration with the
+                          CPG Committee. The Head of Department approval is kept.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => revert(r.id)}>Revert approval</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                   <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
