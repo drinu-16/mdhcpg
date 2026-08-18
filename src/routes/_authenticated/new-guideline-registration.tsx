@@ -61,6 +61,16 @@ export const Route = createFileRoute("/_authenticated/new-guideline-registration
 
 const EMPTY_PERSON: Person = { name: "", email: "" };
 
+const DRAFT_KEY = "mdh-cpg-registration-draft";
+
+type Draft = {
+  title: string;
+  coordinators: Person[];
+  developers: Person[];
+  departments: string[];
+  savedAt: string;
+};
+
 function NewGuidelineRegistrationPage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { user } = Route.useRouteContext();
