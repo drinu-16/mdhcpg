@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileText, GitBranch, ListChecks, Send } from "lucide-react";
+import { ClipboardCheck, FileText, GitBranch, ListChecks, Send } from "lucide-react";
 import type { ReactNode } from "react";
 
 export const Route = createFileRoute("/_authenticated/create-guideline")({
@@ -78,7 +78,33 @@ const STEPS: {
       </div>
     ),
   },
+  {
+    icon: ClipboardCheck,
+    title: "Guideline Registration Process",
+    body: (
+      <div className="space-y-3 text-sm text-muted-foreground">
+        <p>
+          Once submitted, the application is reviewed by the relevant Head(s) of Department and then by the CPG Committee. The status of your application progresses as follows:
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Pending Approval by Head of Department:</strong> the application awaits vetting by the Head(s) of Department listed in the form.
+          </li>
+          <li>
+            <strong>Approved by Head of Department, Pending Registration with CPG Committee:</strong> departmental approval is granted and the CPG Committee reviews the application.
+          </li>
+          <li>
+            <strong>Guideline Approved and Registered with CPG Committee:</strong> the GDG may formally begin developing the Guideline.
+          </li>
+        </ul>
+        <p>
+          The Guideline Coordinator, Developers and Head(s) of Department are notified at each stage, and progress can be followed at any time from your profile page.
+        </p>
+      </div>
+    ),
+  },
 ];
+
 
 function CreateGuidelinePage() {
   return (
