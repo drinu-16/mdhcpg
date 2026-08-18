@@ -115,7 +115,7 @@ function CreateGuidelinePage() {
             Mater Dei Hospital
           </p>
           <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            Clinical Practice Guidelines
+            A step-by-step guide to publishing a new CPG Guideline
           </h1>
           <p className="mt-2 max-w-2xl text-sm opacity-80">
             Contribute a new Clinical Practice Guideline to the CPG Repository
