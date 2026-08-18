@@ -1,0 +1,2 @@
+GRANT DELETE ON public.guideline_registrations TO authenticated;
+CREATE POLICY "Admins can delete registrations" ON public.guideline_registrations FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'::app_role));
