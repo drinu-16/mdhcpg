@@ -30,10 +30,12 @@ export function RegistrationCard({
   registration: r,
   specialties,
   children,
+  showStatusTag = true,
 }: {
   registration: GuidelineRegistration;
   specialties: Specialty[];
   children?: React.ReactNode;
+  showStatusTag?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const byId = new Map(specialties.map((s) => [s.id, s]));
@@ -49,12 +51,14 @@ export function RegistrationCard({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusTone(r.status)}`}
-            >
-              <StatusIcon status={r.status} />
-              {registrationStatusLabel(r.status)}
-            </span>
+            {showStatusTag && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusTone(r.status)}`}
+              >
+                <StatusIcon status={r.status} />
+                {registrationStatusLabel(r.status)}
+              </span>
+            )}
             <CollapsibleTrigger asChild>
               <Button variant="ghost" size="icon" className="size-8">
                 <ChevronDown
