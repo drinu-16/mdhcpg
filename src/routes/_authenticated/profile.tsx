@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { splitName, useProfile } from "@/hooks/useProfile";
+import { RegistrationCard } from "@/components/RegistrationCard";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -47,7 +48,7 @@ function ProfilePage() {
   const { data: profile } = useProfile();
   const { data: registrations = [] } = useQuery(myRegistrationsQuery(user.id));
   const { data: specialties = [] } = useQuery(specialtiesQuery);
-  const specialtyNames = new Map(specialties.map((s) => [s.id, s.name]));
+  
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [role, setRole] = useState("");
