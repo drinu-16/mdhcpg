@@ -154,12 +154,13 @@ function CpgApprovalsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">CPG Committee Approvals</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">New Guideline Applications</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Applications approved by their Head of Department, awaiting registration with the CPG
           Committee.
         </p>
       </div>
+
 
       <section className="surface-card space-y-4 p-5">
         <h2 className="font-display text-xl font-semibold tracking-tight">Awaiting registration</h2>
