@@ -48,9 +48,11 @@ export type Database = {
       }
       guideline_registrations: {
         Row: {
+          coordinator_emails: string[]
           coordinators: string[]
           created_at: string
           department_ids: string[]
+          developer_emails: string[]
           developers: string[]
           id: string
           status: string
@@ -59,9 +61,11 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          coordinator_emails?: string[]
           coordinators?: string[]
           created_at?: string
           department_ids?: string[]
+          developer_emails?: string[]
           developers?: string[]
           id?: string
           status?: string
@@ -70,9 +74,11 @@ export type Database = {
           user_id: string
         }
         Update: {
+          coordinator_emails?: string[]
           coordinators?: string[]
           created_at?: string
           department_ids?: string[]
+          developer_emails?: string[]
           developers?: string[]
           id?: string
           status?: string
