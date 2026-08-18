@@ -29,21 +29,22 @@ import {
 export const Route = createFileRoute("/_authenticated/cpg-approvals")({
   head: () => ({
     meta: [
-      { title: "CPG Committee Approvals — MDH CPG" },
+      { title: "New Guideline Applications — MDH CPG" },
       {
         name: "description",
         content:
-          "CPG Committee page to register Clinical Practice Guidelines approved by their Head of Department.",
+          "Review and register new Clinical Practice Guideline applications submitted by development groups.",
       },
-      { property: "og:title", content: "CPG Committee Approvals — MDH CPG" },
+      { property: "og:title", content: "New Guideline Applications — MDH CPG" },
       {
         property: "og:description",
-        content: "Register guidelines approved by their Head of Department.",
+        content: "Review and register new Clinical Practice Guideline applications.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
+
   component: CpgApprovalsPage,
 });
 
@@ -138,7 +139,7 @@ function CpgApprovalsPage() {
   if (!isAdmin) {
     return (
       <div className="surface-card p-6">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">CPG Committee Approvals</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">New Guideline Applications</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           This page is available only to members of the MDH CPG Committee.
         </p>
@@ -146,18 +147,20 @@ function CpgApprovalsPage() {
     );
   }
 
+
   const awaiting = registrations.filter((r) => r.status === "pending_cpg");
   const others = registrations.filter((r) => r.status !== "pending_cpg");
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">CPG Committee Approvals</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">New Guideline Applications</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Applications approved by their Head of Department, awaiting registration with the CPG
           Committee.
         </p>
       </div>
+
 
       <section className="surface-card space-y-4 p-5">
         <h2 className="font-display text-xl font-semibold tracking-tight">Awaiting registration</h2>
