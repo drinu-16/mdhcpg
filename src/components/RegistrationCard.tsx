@@ -42,27 +42,27 @@ export function RegistrationCard({
     <li className="rounded-lg border p-4">
       <Collapsible open={open} onOpenChange={setOpen}>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-medium">{r.title}</p>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusTone(r.status)}`}
-              >
-                <StatusIcon status={r.status} />
-                {registrationStatusLabel(r.status)}
-              </span>
-            </div>
+          <div className="min-w-0">
+            <p className="font-medium">{r.title}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Submitted {new Date(r.created_at).toLocaleDateString("en-GB")}
             </p>
           </div>
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="icon" className="size-8">
-              <ChevronDown
-                className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
-              />
-            </Button>
-          </CollapsibleTrigger>
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusTone(r.status)}`}
+            >
+              <StatusIcon status={r.status} />
+              {registrationStatusLabel(r.status)}
+            </span>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" size="icon" className="size-8">
+                <ChevronDown
+                  className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+                />
+              </Button>
+            </CollapsibleTrigger>
+          </div>
         </div>
 
         <CollapsibleContent>
