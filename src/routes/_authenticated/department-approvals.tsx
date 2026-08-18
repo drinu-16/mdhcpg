@@ -1,0 +1,107 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { RegistrationCard } from "@/components/RegistrationCard";
+import { useDepartmentHead } from "@/hooks/useDepartmentHead";
+import {
+  approveByHeadOfDepartment,
+  specialtiesQuery,
+  visibleRegistrationsQuery,
+} from "@/lib/repository";
+
+export const Route = createFileRoute("/_authenticated/department-approvals")({
+  head: () => ({
+    meta: [
+      { title: "Department Approvals — MDH CPG" },
+      {
+        name: "description",
+        content:
+          "Heads of Department review and approve Clinical Practice Guidelines being developed within their department.",
+      },
+      { property: "og:title", content: "Department Approvals — MDH CPG" },
+      {
+        property: "og:description",
+        content: "Review and approve guidelines under development in your department.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: DepartmentApprovalsPage,
+});
+
+function DepartmentApprovalsPage() {
+  const queryClient = useQueryClient();
+  const { departments, isHead, loading } = useDepartmentHead();
+  const { data: specialties = [] } = useQuery(specialtiesQuery);
+  const { data: registrations = [] } = useQuery(visibleRegistrationsQuery);
+
+  const headIds = new Set(departments.map((d) => d.specialty_id));
+  const mine = registrations.filter((r) => r.department_ids.some((id) => headIds.has(id)));
+  const headName = departments[0]?.name ?? "Head of Department";
+
+  async function approve(id: string) {
+    try {
+      await approveByHeadOfDepartment(id, headName);
+      await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
+      toast.success("Approved", {
+        description:
+          "The coordinators, developers and the CPG Committee have been notified. The application now awaits registration by the CPG Committee.",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not approve this application.");
+    }
+  }
+
+  if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+
+  if (!isHead) {
+    return (
+      <div className="surface-card p-6">
+        <h1 className="font-display text-2xl font-semibold tracking-tight">Department Approvals</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          This page is available only to Heads of Department listed with the MDH CPG Committee.
+        </p>
+      </div>
+    );
+  }
+
+  const departmentNames = departments
+    .map((d) => specialties.find((s) => s.id === d.specialty_id)?.name)
+    .filter(Boolean)
+    .join(", ");
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Department Approvals</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Guidelines being developed within your department{departmentNames ? `: ${departmentNames}` : ""}.
+        </p>
+      </div>
+
+      <section className="surface-card space-y-4 p-5">
+        {mine.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            There are no guideline registrations for your department at the moment.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {mine.map((r) => (
+              <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                {r.status === "pending_hod" || r.status === "pending" ? (
+                  <Button onClick={() => approve(r.id)}>Approve for development</Button>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    You have already approved this application.
+                  </p>
+                )}
+              </RegistrationCard>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
