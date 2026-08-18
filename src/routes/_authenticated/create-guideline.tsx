@@ -109,19 +109,6 @@ const STEPS: {
 function CreateGuidelinePage() {
   return (
     <div className="space-y-8">
-      <section className="surface-card overflow-hidden">
-        <div className="bg-primary px-6 py-8 text-primary-foreground sm:px-8 sm:py-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] opacity-70">
-            Mater Dei Hospital
-          </p>
-          <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            A step-by-step guide to publishing a new CPG Guideline
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm opacity-80">
-            Contribute a new Clinical Practice Guideline to the CPG Repository
-          </p>
-        </div>
-      </section>
 
       <section>
         <h2 className="font-display text-lg font-semibold tracking-tight">Guideline Development Process</h2>
