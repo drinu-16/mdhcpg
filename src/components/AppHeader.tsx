@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ClipboardCheck, LogOut, Search, ShieldCheck, Star, Stethoscope, User } from "lucide-react";
+import { ClipboardCheck, LogOut, Search, ShieldCheck, Star, Stethoscope, User, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/useProfile";
@@ -64,6 +64,12 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
               </Link>
             </Button>
           )}
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/demo">
+              <Users className="size-4" />
+              <span className="hidden lg:inline">Demo users</span>
+            </Link>
+          </Button>
           <Button asChild variant="ghost" size="sm">
             <Link to="/favourites">
               <Star className="size-4" />
