@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedCpgApprovalsRouteImport } from './routes/_authenticated/cpg-approvals'
 import { Route as AuthenticatedCreateGuidelineRouteImport } from './routes/_authenticated/create-guideline'
+import { Route as AuthenticatedDepartmentApprovalsRouteImport } from './routes/_authenticated/department-approvals'
 import { Route as AuthenticatedFavouritesRouteImport } from './routes/_authenticated/favourites'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedManageRouteImport } from './routes/_authenticated/manage'
@@ -35,10 +37,22 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCpgApprovalsRoute =
+  AuthenticatedCpgApprovalsRouteImport.update({
+    id: '/cpg-approvals',
+    path: '/cpg-approvals',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCreateGuidelineRoute =
   AuthenticatedCreateGuidelineRouteImport.update({
     id: '/create-guideline',
     path: '/create-guideline',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDepartmentApprovalsRoute =
+  AuthenticatedDepartmentApprovalsRouteImport.update({
+    id: '/department-approvals',
+    path: '/department-approvals',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedFavouritesRoute = AuthenticatedFavouritesRouteImport.update({
@@ -82,7 +96,9 @@ const AuthenticatedSpecialtySlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cpg-approvals': typeof AuthenticatedCpgApprovalsRoute
   '/create-guideline': typeof AuthenticatedCreateGuidelineRoute
+  '/department-approvals': typeof AuthenticatedDepartmentApprovalsRoute
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/manage': typeof AuthenticatedManageRoute
@@ -94,7 +110,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cpg-approvals': typeof AuthenticatedCpgApprovalsRoute
   '/create-guideline': typeof AuthenticatedCreateGuidelineRoute
+  '/department-approvals': typeof AuthenticatedDepartmentApprovalsRoute
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/manage': typeof AuthenticatedManageRoute
@@ -108,7 +126,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/cpg-approvals': typeof AuthenticatedCpgApprovalsRoute
   '/_authenticated/create-guideline': typeof AuthenticatedCreateGuidelineRoute
+  '/_authenticated/department-approvals': typeof AuthenticatedDepartmentApprovalsRoute
   '/_authenticated/favourites': typeof AuthenticatedFavouritesRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/manage': typeof AuthenticatedManageRoute
@@ -122,7 +142,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/cpg-approvals'
     | '/create-guideline'
+    | '/department-approvals'
     | '/favourites'
     | '/library'
     | '/manage'
@@ -134,7 +156,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/cpg-approvals'
     | '/create-guideline'
+    | '/department-approvals'
     | '/favourites'
     | '/library'
     | '/manage'
@@ -147,7 +171,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/cpg-approvals'
     | '/_authenticated/create-guideline'
+    | '/_authenticated/department-approvals'
     | '/_authenticated/favourites'
     | '/_authenticated/library'
     | '/_authenticated/manage'
@@ -186,11 +212,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/cpg-approvals': {
+      id: '/_authenticated/cpg-approvals'
+      path: '/cpg-approvals'
+      fullPath: '/cpg-approvals'
+      preLoaderRoute: typeof AuthenticatedCpgApprovalsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/create-guideline': {
       id: '/_authenticated/create-guideline'
       path: '/create-guideline'
       fullPath: '/create-guideline'
       preLoaderRoute: typeof AuthenticatedCreateGuidelineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/department-approvals': {
+      id: '/_authenticated/department-approvals'
+      path: '/department-approvals'
+      fullPath: '/department-approvals'
+      preLoaderRoute: typeof AuthenticatedDepartmentApprovalsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/favourites': {
@@ -246,7 +286,9 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCpgApprovalsRoute: typeof AuthenticatedCpgApprovalsRoute
   AuthenticatedCreateGuidelineRoute: typeof AuthenticatedCreateGuidelineRoute
+  AuthenticatedDepartmentApprovalsRoute: typeof AuthenticatedDepartmentApprovalsRoute
   AuthenticatedFavouritesRoute: typeof AuthenticatedFavouritesRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedManageRoute: typeof AuthenticatedManageRoute
@@ -257,7 +299,9 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCpgApprovalsRoute: AuthenticatedCpgApprovalsRoute,
   AuthenticatedCreateGuidelineRoute: AuthenticatedCreateGuidelineRoute,
+  AuthenticatedDepartmentApprovalsRoute: AuthenticatedDepartmentApprovalsRoute,
   AuthenticatedFavouritesRoute: AuthenticatedFavouritesRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedManageRoute: AuthenticatedManageRoute,
