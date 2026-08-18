@@ -293,6 +293,7 @@ function NewGuidelineRegistrationPage() {
                   </Button>
                 </div>
               ))}
+
               <Button
                 type="button"
                 variant="outline"
