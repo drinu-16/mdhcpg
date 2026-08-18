@@ -217,6 +217,12 @@ function AuthPage() {
           </>
         )}
       </div>
+      <p className="text-center text-xs text-muted-foreground">
+        Showcasing the app?{" "}
+        <Link to="/demo" className="font-medium text-primary underline-offset-4 hover:underline">
+          Use a demonstration account
+        </Link>
+      </p>
     </div>
   );
 }
