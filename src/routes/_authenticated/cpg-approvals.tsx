@@ -172,7 +172,7 @@ function CpgApprovalsPage() {
           ) : (
             <ul className="space-y-3">
               {newApplications.map((r) => (
-                <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                <RegistrationCard key={r.id} registration={r} specialties={specialties} showStatusTag={false}>
                   <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
@@ -190,7 +190,7 @@ function CpgApprovalsPage() {
           ) : (
             <ul className="space-y-3">
               {approvedApplications.map((r) => (
-                <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                <RegistrationCard key={r.id} registration={r} specialties={specialties} showStatusTag={false}>
                   <Button onClick={() => register(r.id)}>Approve and register</Button>
                   <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
@@ -209,7 +209,7 @@ function CpgApprovalsPage() {
           ) : (
             <ul className="space-y-3">
               {registeredApplications.map((r) => (
-                <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                <RegistrationCard key={r.id} registration={r} specialties={specialties} showStatusTag={false}>
                   <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
