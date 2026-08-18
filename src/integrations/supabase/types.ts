@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      department_heads: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          name: string
+          specialty_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          specialty_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          specialty_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "department_heads_specialty_id_fkey"
+            columns: ["specialty_id"]
+            isOneToOne: true
+            referencedRelation: "specialties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favourites: {
         Row: {
           created_at: string
@@ -50,10 +82,14 @@ export type Database = {
         Row: {
           coordinator_emails: string[]
           coordinators: string[]
+          cpg_approved_at: string | null
+          cpg_approved_by: string | null
           created_at: string
           department_ids: string[]
           developer_emails: string[]
           developers: string[]
+          hod_approved_at: string | null
+          hod_approved_by: string | null
           id: string
           status: string
           title: string
@@ -63,10 +99,14 @@ export type Database = {
         Insert: {
           coordinator_emails?: string[]
           coordinators?: string[]
+          cpg_approved_at?: string | null
+          cpg_approved_by?: string | null
           created_at?: string
           department_ids?: string[]
           developer_emails?: string[]
           developers?: string[]
+          hod_approved_at?: string | null
+          hod_approved_by?: string | null
           id?: string
           status?: string
           title: string
@@ -76,10 +116,14 @@ export type Database = {
         Update: {
           coordinator_emails?: string[]
           coordinators?: string[]
+          cpg_approved_at?: string | null
+          cpg_approved_by?: string | null
           created_at?: string
           department_ids?: string[]
           developer_emails?: string[]
           developers?: string[]
+          hod_approved_at?: string | null
+          hod_approved_by?: string | null
           id?: string
           status?: string
           title?: string
@@ -252,6 +296,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_head_of_any: { Args: { _departments: string[] }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
