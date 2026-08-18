@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileText, GitBranch, ListChecks, Send, Upload } from "lucide-react";
+import { FileText, GitBranch, ListChecks, Send } from "lucide-react";
 import type { ReactNode } from "react";
 
 export const Route = createFileRoute("/_authenticated/create-guideline")({
@@ -145,21 +145,6 @@ function CreateGuidelinePage() {
         </ol>
       </section>
 
-      <section className="surface-card flex flex-wrap items-center gap-3 p-5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-surface text-surface-foreground">
-          <Upload className="size-4" />
-        </span>
-        <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-          The submission form is coming next. In the meantime, you can browse existing
-          guidelines to match the house style.
-        </p>
-        <Link
-          to="/library"
-          className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        >
-          Back to home
-        </Link>
-      </section>
     </div>
   );
 }
