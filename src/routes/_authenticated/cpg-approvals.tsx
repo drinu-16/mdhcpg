@@ -139,13 +139,14 @@ function CpgApprovalsPage() {
   if (!isAdmin) {
     return (
       <div className="surface-card p-6">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">CPG Committee Approvals</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">New Guideline Applications</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           This page is available only to members of the MDH CPG Committee.
         </p>
       </div>
     );
   }
+
 
   const awaiting = registrations.filter((r) => r.status === "pending_cpg");
   const others = registrations.filter((r) => r.status !== "pending_cpg");
