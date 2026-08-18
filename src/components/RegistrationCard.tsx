@@ -39,37 +39,37 @@ export function RegistrationCard({
   const byId = new Map(specialties.map((s) => [s.id, s]));
 
   return (
-    <li className="rounded-lg border p-4">
+    <li className="rounded-lg border p-3">
       <Collapsible open={open} onOpenChange={setOpen}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
           <div className="min-w-0">
-            <p className="font-medium">{r.title}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-medium text-sm leading-tight">{r.title}</p>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusTone(r.status)}`}
+              >
+                <StatusIcon status={r.status} />
+                {registrationStatusLabel(r.status)}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
               Submitted {new Date(r.created_at).toLocaleDateString("en-GB")}
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusTone(r.status)}`}
-            >
-              <StatusIcon status={r.status} />
-              {registrationStatusLabel(r.status)}
-            </span>
-            <CollapsibleTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8">
-                <ChevronDown
-                  className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
-                />
-              </Button>
-            </CollapsibleTrigger>
-          </div>
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" size="icon" className="size-7">
+              <ChevronDown
+                className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+              />
+            </Button>
+          </CollapsibleTrigger>
         </div>
 
         <CollapsibleContent>
-          <dl className="mt-3 grid gap-3 text-sm">
+          <dl className="mt-2 grid gap-2 text-sm">
             <div>
               <dt className="text-xs uppercase tracking-wide text-muted-foreground">Coordinator(s)</dt>
-              <dd className="mt-1 space-y-1">
+              <dd className="mt-0.5 space-y-0.5">
                 {r.coordinators.map((name, i) => (
                   <p key={i}>
                     {name}
@@ -82,7 +82,7 @@ export function RegistrationCard({
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-muted-foreground">Developer(s)</dt>
-              <dd className="mt-1 space-y-1">
+              <dd className="mt-0.5 space-y-0.5">
                 {r.developers.map((name, i) => (
                   <p key={i}>
                     {name}
@@ -95,7 +95,7 @@ export function RegistrationCard({
             </div>
             <div>
               <dt className="text-xs uppercase tracking-wide text-muted-foreground">Department(s)</dt>
-              <dd className="mt-1 space-y-1">
+              <dd className="mt-0.5 space-y-0.5">
                 {r.department_ids.map((id) => {
                   const s = byId.get(id);
                   const head = getHeadOfDepartment(s?.slug);
@@ -111,7 +111,7 @@ export function RegistrationCard({
           </dl>
 
           {(r.hod_approved_at || r.cpg_approved_at) && (
-            <ul className="mt-3 space-y-1 border-t pt-3 text-xs text-muted-foreground">
+            <ul className="mt-2 space-y-1 border-t pt-2 text-xs text-muted-foreground">
               {r.hod_approved_at && (
                 <li>
                   Approved by Head of Department{r.hod_approved_by ? ` (${r.hod_approved_by})` : ""} on{" "}
@@ -128,7 +128,7 @@ export function RegistrationCard({
           )}
 
           {children && (
-            <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">{children}</div>
+            <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">{children}</div>
           )}
         </CollapsibleContent>
       </Collapsible>
