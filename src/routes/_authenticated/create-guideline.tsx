@@ -111,7 +111,7 @@ function CreateGuidelinePage() {
     <div className="space-y-8">
 
       <section>
-        <h2 className="font-display text-lg font-semibold tracking-tight">Guideline Development Process</h2>
+        <h2 className="font-display text-3xl font-semibold tracking-tight">Guideline Development Process</h2>
         <p className="mt-1 text-sm font-medium text-primary">Phase I - Pre-Development & Approval</p>
         <ol className="mt-4 space-y-3">
           {STEPS.slice(0, 3).map((step, i) => (
