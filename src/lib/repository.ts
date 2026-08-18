@@ -205,3 +205,25 @@ export async function registerWithCpgCommittee(id: string, userId: string) {
     .eq("id", id);
   if (error) throw error;
 }
+
+export type RegistrationEdit = {
+  title: string;
+  coordinators: string[];
+  coordinator_emails: string[];
+  developers: string[];
+  developer_emails: string[];
+  department_ids: string[];
+};
+
+export async function updateRegistration(id: string, patch: RegistrationEdit) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update(patch as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteRegistration(id: string) {
+  const { error } = await supabase.from("guideline_registrations").delete().eq("id", id);
+  if (error) throw error;
+}
