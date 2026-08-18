@@ -60,10 +60,11 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             <Button asChild variant="ghost" size="sm">
               <Link to="/cpg-approvals">
                 <ShieldCheck className="size-4" />
-                <span className="hidden lg:inline">CPG approvals</span>
+                <span className="hidden lg:inline">New guideline applications</span>
               </Link>
             </Button>
           )}
+
           <Button asChild variant="ghost" size="sm">
             <Link to="/demo">
               <Users className="size-4" />
