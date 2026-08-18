@@ -44,6 +44,22 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
         </button>
 
         <nav className="flex items-center gap-1">
+          {isHead && (
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/department-approvals">
+                <ClipboardCheck className="size-4" />
+                <span className="hidden lg:inline">Department approvals</span>
+              </Link>
+            </Button>
+          )}
+          {isAdmin && (
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/cpg-approvals">
+                <ShieldCheck className="size-4" />
+                <span className="hidden lg:inline">CPG approvals</span>
+              </Link>
+            </Button>
+          )}
           <Button asChild variant="ghost" size="sm">
             <Link to="/favourites">
               <Star className="size-4" />
