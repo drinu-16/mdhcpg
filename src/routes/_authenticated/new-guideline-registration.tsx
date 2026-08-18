@@ -198,15 +198,27 @@ function NewGuidelineRegistrationPage() {
     toast.success("Registration submitted", {
       description: `"${result.data.title}" has been registered with the CPG Committee. You can review it in your profile.`,
     });
-    setTitle("");
-    setCoordinators([{ ...EMPTY_PERSON }]);
-    setDevelopers([{ ...EMPTY_PERSON }]);
-    setDepartments([""]);
+    resetForm();
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+    setSavedAt(null);
     navigate({ to: "/profile" });
   }
 
   return (
     <div className="space-y-8">
+      <div>
+        <Button asChild variant="ghost" size="sm" className="-ml-2">
+          <Link to="/create-guideline">
+            <ArrowLeft className="mr-2 size-4" />
+            Back to Guideline Development Process
+          </Link>
+        </Button>
+      </div>
+
       <section className="surface-card overflow-hidden">
         <div className="bg-primary px-6 py-8 text-primary-foreground sm:px-8 sm:py-10">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] opacity-70">
