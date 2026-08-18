@@ -66,6 +66,8 @@ function ProfilePage() {
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
 
+  if (!user) return null;
+
   function resetForm() {
     if (!profile) return;
     const { firstName: f, lastName: l } = splitName(profile.full_name);
