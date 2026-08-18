@@ -313,27 +313,40 @@ function NewGuidelineRegistrationPage() {
             {errors.departments && <p className="text-sm text-red-600">{errors.departments}</p>}
           </div>
 
-          <div className="flex gap-3 pt-2">
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              {submitting ? "Submitting…" : "Submit Registration"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setTitle("");
-                setCoordinators([{ ...EMPTY_PERSON }]);
-                setDevelopers([{ ...EMPTY_PERSON }]);
-                setDepartments([""]);
-                setErrors({});
-              }}
-            >
-              Clear
-            </Button>
+          <div className="space-y-3 pt-2">
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                {submitting ? "Submitting…" : "Submit Registration"}
+              </Button>
+              <Button type="button" variant="outline" onClick={saveDraft}>
+                <Save className="mr-2 size-4" />
+                Save for later
+              </Button>
+              <Button type="button" variant="outline" onClick={resetForm}>
+                Clear
+              </Button>
+            </div>
+            {savedAt && (
+              <p className="text-sm text-muted-foreground">
+                Saved on this device on{" "}
+                {new Date(savedAt).toLocaleString(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+                .{" "}
+                <button
+                  type="button"
+                  onClick={discardDraft}
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  Discard saved registration
+                </button>
+              </p>
+            )}
           </div>
         </form>
       </section>
