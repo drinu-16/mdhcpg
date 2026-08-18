@@ -148,8 +148,11 @@ function CpgApprovalsPage() {
   }
 
 
-  const awaiting = registrations.filter((r) => r.status === "pending_cpg");
-  const others = registrations.filter((r) => r.status !== "pending_cpg");
+  const newApplications = registrations.filter(
+    (r) => r.status === "pending_hod" || r.status === "pending",
+  );
+  const approvedApplications = registrations.filter((r) => r.status === "pending_cpg");
+  const registeredApplications = registrations.filter((r) => r.status === "registered");
 
   return (
     <div className="space-y-6">
@@ -160,37 +163,60 @@ function CpgApprovalsPage() {
         </p>
       </div>
 
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section className="surface-card space-y-4 p-5">
+          <h2 className="font-display text-xl font-semibold tracking-tight">New Applications</h2>
+          <p className="text-xs text-muted-foreground">Pending approval from Head of Department.</p>
+          {newApplications.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No new applications.</p>
+          ) : (
+            <ul className="space-y-3">
+              {newApplications.map((r) => (
+                <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                  <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
+                </RegistrationCard>
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <section className="surface-card space-y-4 p-5">
-        <h2 className="font-display text-xl font-semibold tracking-tight">Awaiting registration</h2>
-        {awaiting.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing is awaiting registration.</p>
-        ) : (
-          <ul className="space-y-3">
-            {awaiting.map((r) => (
-              <RegistrationCard key={r.id} registration={r} specialties={specialties}>
-                <Button onClick={() => register(r.id)}>Approve and register</Button>
-                <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
-              </RegistrationCard>
-            ))}
-          </ul>
-        )}
-      </section>
+        <section className="surface-card space-y-4 p-5">
+          <h2 className="font-display text-xl font-semibold tracking-tight">Approved Applications</h2>
+          <p className="text-xs text-muted-foreground">
+            Approved by Head of Department and awaiting registration with the CPG Committee.
+          </p>
+          {approvedApplications.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No approved applications awaiting CPG registration.</p>
+          ) : (
+            <ul className="space-y-3">
+              {approvedApplications.map((r) => (
+                <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                  <Button onClick={() => register(r.id)}>Approve and register</Button>
+                  <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
+                </RegistrationCard>
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <section className="surface-card space-y-4 p-5">
-        <h2 className="font-display text-xl font-semibold tracking-tight">All other applications</h2>
-        {others.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No other applications.</p>
-        ) : (
-          <ul className="space-y-3">
-            {others.map((r) => (
-              <RegistrationCard key={r.id} registration={r} specialties={specialties}>
-                <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
-              </RegistrationCard>
-            ))}
-          </ul>
-        )}
-      </section>
+        <section className="surface-card space-y-4 p-5">
+          <h2 className="font-display text-xl font-semibold tracking-tight">Registered Applications</h2>
+          <p className="text-xs text-muted-foreground">
+            Approved by the Head of Department and registered with the CPG Committee.
+          </p>
+          {registeredApplications.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No registered applications.</p>
+          ) : (
+            <ul className="space-y-3">
+              {registeredApplications.map((r) => (
+                <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                  <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
+                </RegistrationCard>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
