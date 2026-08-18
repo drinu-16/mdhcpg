@@ -129,8 +129,8 @@ export function formatSize(bytes: number | null) {
 export type RegistrationStatus = "pending_hod" | "pending_cpg" | "registered";
 
 export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
-  pending: "Pending Approval by HOD",
-  pending_hod: "Pending Approval by HOD",
+  pending: "Pending Approval by Head of Department",
+  pending_hod: "Pending Approval by Head of Department",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
