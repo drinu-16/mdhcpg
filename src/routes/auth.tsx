@@ -10,6 +10,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
+  // Rendered client-only: the session lives in browser storage, so SSR would
+  // always emit the signed-out shell and mismatch on hydration.
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Sign in — Mater Dei Hospital Clinical Practice Guidelines Repository" },
