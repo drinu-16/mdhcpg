@@ -84,7 +84,7 @@ function ProfilePage() {
       .from("profiles")
       .upsert(
         {
-          id: user.id,
+          id: user!.id,
           full_name: fullName || null,
           profession: role || null,
           doctor_grade: role === "Doctor" ? doctorGrade || null : null,
