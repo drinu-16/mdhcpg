@@ -44,7 +44,7 @@ function CpgApprovalsPage() {
       await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
       toast.success("Guideline approved and registered", {
         description:
-          "The coordinators and developers have been notified, with the Head of Department in copy.",
+          "Coordinators, developers and the Head of Department now see this guideline as approved and registered.",
       });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not register this guideline.");

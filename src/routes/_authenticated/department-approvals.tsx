@@ -47,7 +47,7 @@ function DepartmentApprovalsPage() {
       await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
       toast.success("Approved", {
         description:
-          "The coordinators, developers and the CPG Committee have been notified. The application now awaits registration by the CPG Committee.",
+          "The application now awaits registration by the CPG Committee. Coordinators, developers and the CPG team see the updated status immediately.",
       });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not approve this application.");
