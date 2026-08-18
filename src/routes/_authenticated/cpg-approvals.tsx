@@ -1,13 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Pencil, Trash2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
+import { EditRegistrationDialog } from "@/components/EditRegistrationDialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
 import {
+  deleteRegistration,
   registerWithCpgCommittee,
   specialtiesQuery,
   visibleRegistrationsQuery,
+  type GuidelineRegistration,
 } from "@/lib/repository";
 
 export const Route = createFileRoute("/_authenticated/cpg-approvals")({
@@ -31,11 +47,77 @@ export const Route = createFileRoute("/_authenticated/cpg-approvals")({
   component: CpgApprovalsPage,
 });
 
+type Specialty = { id: string; name: string; slug: string };
+
+function CommitteeActions({
+  registration,
+  specialties,
+  refresh,
+}: {
+  registration: GuidelineRegistration;
+  specialties: Specialty[];
+  refresh: () => Promise<unknown>;
+}) {
+  const [editing, setEditing] = useState(false);
+
+  async function remove() {
+    try {
+      await deleteRegistration(registration.id);
+      await refresh();
+      toast.success("Application deleted");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete this application.");
+    }
+  }
+
+  return (
+    <>
+      <Button variant="outline" onClick={() => setEditing(true)}>
+        <Pencil className="mr-1.5 size-4" />
+        Edit
+      </Button>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button variant="outline" className="text-destructive hover:text-destructive">
+            <Trash2 className="mr-1.5 size-4" />
+            Delete
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this application?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{registration.title}” will be permanently removed from the CPG Committee register. This
+              cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={remove}>Delete application</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {editing && (
+        <EditRegistrationDialog
+          registration={registration}
+          specialties={specialties}
+          open={editing}
+          onOpenChange={setEditing}
+          onSaved={refresh}
+        />
+      )}
+    </>
+  );
+}
+
 function CpgApprovalsPage() {
   const queryClient = useQueryClient();
   const { isAdmin, loading, user } = useAuth();
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: registrations = [] } = useQuery(visibleRegistrationsQuery);
+
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
 
   async function register(id: string) {
     if (!user) return;
@@ -86,6 +168,7 @@ function CpgApprovalsPage() {
             {awaiting.map((r) => (
               <RegistrationCard key={r.id} registration={r} specialties={specialties}>
                 <Button onClick={() => register(r.id)}>Approve and register</Button>
+                <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
               </RegistrationCard>
             ))}
           </ul>
@@ -99,7 +182,9 @@ function CpgApprovalsPage() {
         ) : (
           <ul className="space-y-3">
             {others.map((r) => (
-              <RegistrationCard key={r.id} registration={r} specialties={specialties} />
+              <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
+              </RegistrationCard>
             ))}
           </ul>
         )}
