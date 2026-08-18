@@ -48,7 +48,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
   {
     email: "cpg.secretary@mdh-cpg.org",
     fullName: "Louisa Camilleri",
-    profession: "Allied health professional",
+    profession: "Allied Health Professional",
     roleLabel: "CPG Committee Secretary",
     blurb: "Committee access: tracks every registration through the approval stages.",
     admin: true,
