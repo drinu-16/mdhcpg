@@ -103,6 +103,40 @@ const STEPS: {
       </div>
     ),
   },
+  {
+    icon: PenTool,
+    title: "First Draft",
+    body: (
+      <div className="space-y-3 text-sm text-muted-foreground">
+        <p>
+          With CPG Committee approval and the GDG in place, the Guideline Coordinator leads the development of the first draft. The initial draft should set out the scope, target population, clinical questions, evidence sources, and proposed recommendations.
+        </p>
+        <p>
+          Key tasks at this stage include:
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Define the clinical question and objectives:</strong> be precise about what the guideline will cover and for whom it is intended.
+          </li>
+          <li>
+            <strong>Conduct a systematic literature review:</strong> identify relevant international and national guidance, appraise the evidence and document levels of evidence.
+          </li>
+          <li>
+            <strong>Draft recommendations:</strong> formulate clear, actionable recommendations supported by the best available evidence and local consensus.
+          </li>
+          <li>
+            <strong>Prepare the guideline pathway:</strong> produce a concise visual or algorithmic summary of the main care pathway where appropriate.
+          </li>
+          <li>
+            <strong>Internal review:</strong> circulate the first draft within the GDG and with relevant stakeholders for comment before formal submission.
+          </li>
+        </ul>
+        <p>
+          Once the first draft is complete, it is submitted to the CPG Committee for review and, following any amendments, can be uploaded to the repository for publication.
+        </p>
+      </div>
+    ),
+  },
 ];
 
 
