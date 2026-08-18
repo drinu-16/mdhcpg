@@ -130,7 +130,9 @@ export type GuidelineRegistration = {
   id: string;
   title: string;
   coordinators: string[];
+  coordinator_emails: string[];
   developers: string[];
+  developer_emails: string[];
   department_ids: string[];
   status: string;
   created_at: string;
@@ -142,7 +144,7 @@ export const myRegistrationsQuery = (userId: string | undefined) => ({
   queryFn: async (): Promise<GuidelineRegistration[]> => {
     const { data, error } = await supabase
       .from("guideline_registrations")
-      .select("id,title,coordinators,developers,department_ids,status,created_at")
+      .select("id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,created_at")
       .order("created_at", { ascending: false });
     if (error) throw error;
     return (data ?? []) as GuidelineRegistration[];

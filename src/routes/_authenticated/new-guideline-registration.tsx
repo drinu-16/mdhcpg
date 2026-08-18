@@ -11,23 +11,33 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
+const personSchema = z.object({
+  name: z
+    .string()
+    .min(2, { message: "Name must be at least 2 characters" })
+    .max(100, { message: "Name must be less than 100 characters" }),
+  email: z
+    .string()
+    .min(1, { message: "Email address is required" })
+    .email({ message: "Please enter a valid email address" })
+    .max(255, { message: "Email must be less than 255 characters" }),
+});
+
 const registrationSchema = z.object({
   title: z
     .string()
     .min(3, { message: "Guideline title must be at least 3 characters" })
     .max(200, { message: "Guideline title must be less than 200 characters" }),
-  coordinators: z
-    .array(z.string().min(2, { message: "Name must be at least 2 characters" }).max(100, { message: "Name must be less than 100 characters" }))
-    .min(1, { message: "At least one coordinator is required" }),
-  developers: z
-    .array(z.string().min(2, { message: "Name must be at least 2 characters" }).max(100, { message: "Name must be less than 100 characters" }))
-    .min(1, { message: "At least one developer is required" }),
+  coordinators: z.array(personSchema).min(1, { message: "At least one coordinator is required" }),
+  developers: z.array(personSchema).min(1, { message: "At least one developer is required" }),
   departments: z
     .array(z.string().min(1, { message: "Please select a department" }))
     .min(1, { message: "At least one department is required" }),
 });
 
 type RegistrationForm = z.infer<typeof registrationSchema>;
+
+type Person = { name: string; email: string };
 
 export const Route = createFileRoute("/_authenticated/new-guideline-registration")({
   head: () => ({
@@ -49,6 +59,8 @@ export const Route = createFileRoute("/_authenticated/new-guideline-registration
   component: NewGuidelineRegistrationPage,
 });
 
+const EMPTY_PERSON: Person = { name: "", email: "" };
+
 function NewGuidelineRegistrationPage() {
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { user } = Route.useRouteContext();
@@ -56,11 +68,19 @@ function NewGuidelineRegistrationPage() {
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
-  const [coordinators, setCoordinators] = useState<string[]>([""]);
-  const [developers, setDevelopers] = useState<string[]>([""]);
+  const [coordinators, setCoordinators] = useState<Person[]>([{ ...EMPTY_PERSON }]);
+  const [developers, setDevelopers] = useState<Person[]>([{ ...EMPTY_PERSON }]);
   const [departments, setDepartments] = useState<string[]>([""]);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
+
+  function updatePerson(array: Person[], index: number, field: keyof Person, value: string): Person[] {
+    return array.map((item, i) => (i === index ? { ...item, [field]: value } : item));
+  }
+
+  function removePerson(array: Person[], index: number): Person[] {
+    return array.filter((_, i) => i !== index);
+  }
 
   function updateArrayItem<T>(array: T[], index: number, value: T): T[] {
     return array.map((item, i) => (i === index ? value : item));
@@ -72,12 +92,13 @@ function NewGuidelineRegistrationPage() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    const result = registrationSchema.safeParse({
+    const payload = {
       title: title.trim(),
-      coordinators: coordinators.map((c) => c.trim()),
-      developers: developers.map((d) => d.trim()),
+      coordinators: coordinators.map((p) => ({ name: p.name.trim(), email: p.email.trim() })),
+      developers: developers.map((p) => ({ name: p.name.trim(), email: p.email.trim() })),
       departments,
-    });
+    };
+    const result = registrationSchema.safeParse(payload);
 
     if (!result.success) {
       const fieldErrors: Partial<Record<keyof RegistrationForm, string>> = {};
@@ -97,10 +118,12 @@ function NewGuidelineRegistrationPage() {
     const { error } = await supabase.from("guideline_registrations").insert({
       user_id: user.id,
       title: result.data.title,
-      coordinators: result.data.coordinators,
-      developers: result.data.developers,
+      coordinators: result.data.coordinators.map((p) => p.name),
+      coordinator_emails: result.data.coordinators.map((p) => p.email),
+      developers: result.data.developers.map((p) => p.name),
+      developer_emails: result.data.developers.map((p) => p.email),
       department_ids: result.data.departments,
-    });
+    } as any);
     setSubmitting(false);
     if (error) {
       toast.error(error.message);
@@ -111,8 +134,8 @@ function NewGuidelineRegistrationPage() {
       description: `"${result.data.title}" has been registered with the CPG Committee. You can review it in your profile.`,
     });
     setTitle("");
-    setCoordinators([""]);
-    setDevelopers([""]);
+    setCoordinators([{ ...EMPTY_PERSON }]);
+    setDevelopers([{ ...EMPTY_PERSON }]);
     setDepartments([""]);
     navigate({ to: "/profile" });
   }
@@ -146,20 +169,22 @@ function NewGuidelineRegistrationPage() {
             {errors.title && <p className="text-sm text-red-600">{errors.title}</p>}
           </div>
 
-          <ArrayTextField
+          <PersonArrayField
             label="Guideline Coordinator(s)"
             values={coordinators}
             onChange={setCoordinators}
-            placeholder="Enter the coordinator's name"
+            namePlaceholder="Enter the coordinator's name"
+            emailPlaceholder="Enter the coordinator's email address"
             addLabel="Add Coordinator"
             error={errors.coordinators}
           />
 
-          <ArrayTextField
+          <PersonArrayField
             label="Guideline Developer(s)"
             values={developers}
             onChange={setDevelopers}
-            placeholder="Enter the developer's name"
+            namePlaceholder="Enter the developer's name"
+            emailPlaceholder="Enter the developer's email address"
             addLabel="Add Developer"
             error={errors.developers}
           />
@@ -224,8 +249,8 @@ function NewGuidelineRegistrationPage() {
               variant="outline"
               onClick={() => {
                 setTitle("");
-                setCoordinators([""]);
-                setDevelopers([""]);
+                setCoordinators([{ ...EMPTY_PERSON }]);
+                setDevelopers([{ ...EMPTY_PERSON }]);
                 setDepartments([""]);
                 setErrors({});
               }}
@@ -239,39 +264,59 @@ function NewGuidelineRegistrationPage() {
   );
 }
 
-function ArrayTextField({
+function PersonArrayField({
   label,
   values,
   onChange,
-  placeholder,
+  namePlaceholder,
+  emailPlaceholder,
   addLabel,
   error,
 }: {
   label: string;
-  values: string[];
-  onChange: (values: string[]) => void;
-  placeholder: string;
+  values: Person[];
+  onChange: (values: Person[]) => void;
+  namePlaceholder: string;
+  emailPlaceholder: string;
   addLabel: string;
   error?: string | undefined;
 }) {
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
-      <div className="space-y-2">
-        {values.map((value, index) => (
+      <div className="space-y-3">
+        {values.map((person, index) => (
           <div key={index} className="flex items-start gap-2">
-            <Input
-              placeholder={placeholder}
-              value={value}
-              onChange={(e) =>
-                onChange(values.map((v, i) => (i === index ? e.target.value : v)))
-              }
-              className="flex-1"
-            />
+            <div className="flex flex-1 flex-col gap-2">
+              <Input
+                placeholder={namePlaceholder}
+                value={person.name}
+                onChange={(e) =>
+                  onChange(
+                    values.map((p, i) =>
+                      i === index ? { ...p, name: e.target.value } : p
+                    )
+                  )
+                }
+              />
+              <Input
+                type="email"
+                placeholder={emailPlaceholder}
+                value={person.email}
+                onChange={(e) =>
+                  onChange(
+                    values.map((p, i) =>
+                      i === index ? { ...p, email: e.target.value } : p
+                    )
+                  )
+                }
+              />
+            </div>
             <Button
               type="button"
               variant="outline"
               size="icon"
+              className="mt-0 shrink-0"
               onClick={() => onChange(values.filter((_, i) => i !== index))}
               disabled={values.length <= 1}
               aria-label={`Remove ${label.toLowerCase()}`}
@@ -280,7 +325,12 @@ function ArrayTextField({
             </Button>
           </div>
         ))}
-        <Button type="button" variant="outline" size="sm" onClick={() => onChange([...values, ""])}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onChange([...values, { ...EMPTY_PERSON }])}
+        >
           <Plus className="mr-2 size-4" />
           {addLabel}
         </Button>

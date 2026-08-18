@@ -244,14 +244,32 @@ function ProfilePage() {
                     {r.status}
                   </span>
                 </div>
-                <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+                <dl className="mt-3 grid gap-3 text-sm">
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted-foreground">Coordinator(s)</dt>
-                    <dd>{r.coordinators.join(", ")}</dd>
+                    <dd className="mt-1 space-y-1">
+                      {r.coordinators.map((name, i) => (
+                        <p key={i}>
+                          {name}
+                          {r.coordinator_emails[i] && (
+                            <span className="text-muted-foreground"> — {r.coordinator_emails[i]}</span>
+                          )}
+                        </p>
+                      ))}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted-foreground">Developer(s)</dt>
-                    <dd>{r.developers.join(", ")}</dd>
+                    <dd className="mt-1 space-y-1">
+                      {r.developers.map((name, i) => (
+                        <p key={i}>
+                          {name}
+                          {r.developer_emails[i] && (
+                            <span className="text-muted-foreground"> — {r.developer_emails[i]}</span>
+                          )}
+                        </p>
+                      ))}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-xs uppercase tracking-wide text-muted-foreground">Department(s)</dt>
