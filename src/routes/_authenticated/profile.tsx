@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { splitName, useProfile } from "@/hooks/useProfile";
-import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -44,9 +43,9 @@ const DOCTOR_GRADES = ["FY", "BST", "HST", "RS", "Consultant", "Staff Grade"];
 function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user } = Route.useRouteContext();
   const { data: profile } = useProfile();
-  const { data: registrations = [] } = useQuery(myRegistrationsQuery(user?.id ?? ""));
+  const { data: registrations = [] } = useQuery(myRegistrationsQuery(user.id));
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const specialtyNames = new Map(specialties.map((s) => [s.id, s.name]));
   const [firstName, setFirstName] = useState("");
@@ -66,8 +65,6 @@ function ProfilePage() {
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
 
-  if (!user) return null;
-
   function resetForm() {
     if (!profile) return;
     const { firstName: f, lastName: l } = splitName(profile.full_name);
@@ -84,7 +81,7 @@ function ProfilePage() {
       .from("profiles")
       .upsert(
         {
-          id: user!.id,
+          id: user.id,
           full_name: fullName || null,
           profession: role || null,
           doctor_grade: role === "Doctor" ? doctorGrade || null : null,
