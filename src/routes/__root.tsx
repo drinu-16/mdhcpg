@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { clearChunkReloadFlag, recoverFromChunkError } from "../lib/chunk-reload";
 import { Toaster } from "@/components/ui/sonner";
 
 
@@ -40,6 +41,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
+    // A stale lazy-chunk URL after a deploy is recoverable with one reload.
+    if (recoverFromChunkError(error)) return;
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
@@ -130,6 +133,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  // The app mounted successfully, so allow a future recovery reload.
+  useEffect(() => {
+    clearChunkReloadFlag();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
