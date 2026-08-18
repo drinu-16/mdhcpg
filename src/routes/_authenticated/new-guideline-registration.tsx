@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { specialtiesQuery } from "@/lib/repository";
+import { getHeadOfDepartment } from "@/lib/heads-of-department";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Plus, Save, Trash2 } from "lucide-react";
@@ -262,37 +263,51 @@ function NewGuidelineRegistrationPage() {
           <div className="space-y-2">
             <Label>Department(s)</Label>
             <div className="space-y-2">
-              {departments.map((value, index) => (
-                <div key={index} className="flex items-start gap-2">
-                  <Select
-                    value={value}
-                    onValueChange={(newValue) =>
-                      setDepartments(updateArrayItem(departments, index, newValue))
-                    }
-                  >
-                    <SelectTrigger className="flex-1">
-                      <SelectValue placeholder="Select a department" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {specialties.map((specialty) => (
-                        <SelectItem key={specialty.id} value={specialty.id}>
-                          {specialty.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setDepartments(removeArrayItem(departments, index))}
-                    disabled={departments.length <= 1}
-                    aria-label="Remove department"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-              ))}
+              {departments.map((value, index) => {
+                const selected = specialties.find((s) => s.id === value);
+                const head = getHeadOfDepartment(selected?.slug);
+                return (
+                  <div key={index} className="space-y-2">
+                    <div className="flex items-start gap-2">
+                      <Select
+                        value={value}
+                        onValueChange={(newValue) =>
+                          setDepartments(updateArrayItem(departments, index, newValue))
+                        }
+                      >
+                        <SelectTrigger className="flex-1">
+                          <SelectValue placeholder="Select a department" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {specialties.map((specialty) => (
+                            <SelectItem key={specialty.id} value={specialty.id}>
+                              {specialty.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setDepartments(removeArrayItem(departments, index))}
+                        disabled={departments.length <= 1}
+                        aria-label="Remove department"
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </div>
+                    {head && (
+                      <p className="rounded-md border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+                        {head} will be automatically notified for approval following submission of
+                        this application.
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+
+
               <Button
                 type="button"
                 variant="outline"
