@@ -1,14 +1,18 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Search, Star, Stethoscope, User } from "lucide-react";
+import { ClipboardCheck, LogOut, Search, ShieldCheck, Star, Stethoscope, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/useProfile";
+import { useAuth } from "@/hooks/useAuth";
+import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 
 export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: profile } = useProfile();
+  const { isAdmin } = useAuth();
+  const { isHead } = useDepartmentHead();
   const displayName = profile?.full_name?.trim() || "Profile";
 
   async function signOut() {
@@ -44,6 +48,22 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
         </button>
 
         <nav className="flex items-center gap-1">
+          {isHead && (
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/department-approvals">
+                <ClipboardCheck className="size-4" />
+                <span className="hidden lg:inline">Department approvals</span>
+              </Link>
+            </Button>
+          )}
+          {isAdmin && (
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/cpg-approvals">
+                <ShieldCheck className="size-4" />
+                <span className="hidden lg:inline">CPG approvals</span>
+              </Link>
+            </Button>
+          )}
           <Button asChild variant="ghost" size="sm">
             <Link to="/favourites">
               <Star className="size-4" />

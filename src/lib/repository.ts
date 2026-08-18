@@ -126,8 +126,22 @@ export function formatSize(bytes: number | null) {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+export type RegistrationStatus = "pending_hod" | "pending_cpg" | "registered";
+
+export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
+  pending: "Pending Approval by Head of Department",
+  pending_hod: "Pending Approval by Head of Department",
+  pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
+  registered: "Guideline Approved and Registered with CPG Committee",
+};
+
+export function registrationStatusLabel(status: string) {
+  return REGISTRATION_STATUS_LABELS[status] ?? status;
+}
+
 export type GuidelineRegistration = {
   id: string;
+  user_id: string;
   title: string;
   coordinators: string[];
   coordinator_emails: string[];
@@ -135,18 +149,59 @@ export type GuidelineRegistration = {
   developer_emails: string[];
   department_ids: string[];
   status: string;
+  hod_approved_at: string | null;
+  hod_approved_by: string | null;
+  cpg_approved_at: string | null;
   created_at: string;
 };
+
+const REGISTRATION_COLUMNS =
+  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,created_at";
+
+async function fetchRegistrations(): Promise<GuidelineRegistration[]> {
+  const { data, error } = await supabase
+    .from("guideline_registrations")
+    .select(REGISTRATION_COLUMNS)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as unknown as GuidelineRegistration[];
+}
 
 export const myRegistrationsQuery = (userId: string | undefined) => ({
   queryKey: ["guideline-registrations", userId],
   enabled: !!userId,
   queryFn: async (): Promise<GuidelineRegistration[]> => {
-    const { data, error } = await supabase
-      .from("guideline_registrations")
-      .select("id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,created_at")
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return (data ?? []) as GuidelineRegistration[];
+    const rows = await fetchRegistrations();
+    return rows.filter((r) => r.user_id === userId);
   },
 });
+
+/** All registrations the signed-in user may see (own + departments they head + all for admins). */
+export const visibleRegistrationsQuery = {
+  queryKey: ["guideline-registrations", "visible"],
+  queryFn: fetchRegistrations,
+};
+
+export async function approveByHeadOfDepartment(id: string, headName: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "pending_cpg",
+      hod_approved_at: new Date().toISOString(),
+      hod_approved_by: headName,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+export async function registerWithCpgCommittee(id: string, userId: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "registered",
+      cpg_approved_at: new Date().toISOString(),
+      cpg_approved_by: userId,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}

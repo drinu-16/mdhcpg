@@ -1,0 +1,112 @@
+import { CheckCircle2, Clock, ShieldCheck } from "lucide-react";
+import type { GuidelineRegistration } from "@/lib/repository";
+import { registrationStatusLabel } from "@/lib/repository";
+import { getHeadOfDepartment } from "@/lib/heads-of-department";
+
+type Specialty = { id: string; name: string; slug: string };
+
+function statusTone(status: string) {
+  if (status === "registered") return "bg-primary text-primary-foreground";
+  if (status === "pending_cpg") return "bg-blue-100 text-blue-900";
+  return "bg-orange-700 text-white";
+}
+
+function StatusIcon({ status }: { status: string }) {
+  if (status === "registered") return <ShieldCheck className="size-3.5" />;
+  if (status === "pending_cpg") return <CheckCircle2 className="size-3.5" />;
+  return <Clock className="size-3.5" />;
+}
+
+export function RegistrationCard({
+  registration: r,
+  specialties,
+  children,
+}: {
+  registration: GuidelineRegistration;
+  specialties: Specialty[];
+  children?: React.ReactNode;
+}) {
+  const byId = new Map(specialties.map((s) => [s.id, s]));
+
+  return (
+    <li className="rounded-lg border p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium">{r.title}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Submitted {new Date(r.created_at).toLocaleDateString("en-GB")}
+          </p>
+        </div>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusTone(r.status)}`}
+        >
+          <StatusIcon status={r.status} />
+          {registrationStatusLabel(r.status)}
+        </span>
+      </div>
+
+      <dl className="mt-3 grid gap-3 text-sm">
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Coordinator(s)</dt>
+          <dd className="mt-1 space-y-1">
+            {r.coordinators.map((name, i) => (
+              <p key={i}>
+                {name}
+                {r.coordinator_emails[i] && (
+                  <span className="text-muted-foreground"> — {r.coordinator_emails[i]}</span>
+                )}
+              </p>
+            ))}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Developer(s)</dt>
+          <dd className="mt-1 space-y-1">
+            {r.developers.map((name, i) => (
+              <p key={i}>
+                {name}
+                {r.developer_emails[i] && (
+                  <span className="text-muted-foreground"> — {r.developer_emails[i]}</span>
+                )}
+              </p>
+            ))}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Department(s)</dt>
+          <dd className="mt-1 space-y-1">
+            {r.department_ids.map((id) => {
+              const s = byId.get(id);
+              const head = getHeadOfDepartment(s?.slug);
+              return (
+                <p key={id}>
+                  {s?.name ?? "—"}
+                  {head && <span className="text-muted-foreground"> — Head: {head}</span>}
+                </p>
+              );
+            })}
+          </dd>
+        </div>
+      </dl>
+
+      {(r.hod_approved_at || r.cpg_approved_at) && (
+        <ul className="mt-3 space-y-1 border-t pt-3 text-xs text-muted-foreground">
+          {r.hod_approved_at && (
+            <li>
+              Approved by Head of Department{r.hod_approved_by ? ` (${r.hod_approved_by})` : ""} on{" "}
+              {new Date(r.hod_approved_at).toLocaleDateString("en-GB")}
+            </li>
+          )}
+          {r.cpg_approved_at && (
+            <li>
+              Registered with the CPG Committee on{" "}
+              {new Date(r.cpg_approved_at).toLocaleDateString("en-GB")}
+            </li>
+          )}
+        </ul>
+      )}
+
+      {children && <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">{children}</div>}
+    </li>
+  );
+}
