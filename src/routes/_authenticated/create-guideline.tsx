@@ -105,34 +105,28 @@ const STEPS: {
   },
   {
     icon: PenTool,
-    title: "First Draft",
+    title: "Templates & Drafting",
     body: (
       <div className="space-y-3 text-sm text-muted-foreground">
         <p>
-          With CPG Committee approval and the GDG in place, the Guideline Coordinator leads the development of the first draft. The initial draft should set out the scope, target population, clinical questions, evidence sources, and proposed recommendations.
+          The GDG members should familiarise themselves with the preset guideline template and start working on a first draft of the guideline with the option of an additional Guideline Pathway (depending on the intended scope and target audience).
         </p>
         <p>
-          Key tasks at this stage include:
+          The 2026 CPG Committee Consensus on Guidance Standards aim to streamline the process of developing a new guideline by providing a list of standards that all authors should abide with and provides guidance on using preset templates to streamline the development process. The key points include the following:
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong>Define the clinical question and objectives:</strong> be precise about what the guideline will cover and for whom it is intended.
+            <strong>One main document (the actual guideline):</strong> Previous CPG guidelines were based on Guidelines and Annexes, however this has been superseded with one main document that has no page limit restriction and incorporates the old Guideline and Annex into one complete document. This document becomes the de facto Guideline and is named and listed as such.
           </li>
           <li>
-            <strong>Conduct a systematic literature review:</strong> identify relevant international and national guidance, appraise the evidence and document levels of evidence.
+            <strong>Introduction of Guideline Pathways: Conduct a systematic literature review:</strong> eAll Guidelines should have (although not mandatory) a dedicated Guideline Pathway. This acts as a quick reference guide to professionals who require on-the-go access to guidance without the need to sift through several pages. This is especially relevant in guidelines that are intended for the acute setting, guidelines that feature algorithms or a sequence of intended steps, and in detailing procedures. The Pathway is not intended to replace the Guideline, but is there to steer and streamline the intended user's decision-making process.
           </li>
           <li>
-            <strong>Draft recommendations:</strong> formulate clear, actionable recommendations supported by the best available evidence and local consensus.
-          </li>
-          <li>
-            <strong>Prepare the guideline pathway:</strong> produce a concise visual or algorithmic summary of the main care pathway where appropriate.
-          </li>
-          <li>
-            <strong>Internal review:</strong> circulate the first draft within the GDG and with relevant stakeholders for comment before formal submission.
+            <strong>Additional Documents:</strong> Authors that wish to create additional documents (e.g. forms) need to discuss with the CPG Committee first to ensure standards.
           </li>
         </ul>
         <p>
-          Once the first draft is complete, it is submitted to the CPG Committee for review and, following any amendments, can be uploaded to the repository for publication.
+          Once the Guideline and Pathway
         </p>
       </div>
     ),
