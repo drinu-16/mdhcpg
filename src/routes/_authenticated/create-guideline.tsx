@@ -105,7 +105,7 @@ const STEPS: {
   },
   {
     icon: PenTool,
-    title: "Templates & Drafting",
+    title: "Drafting the Guideline",
     body: (
       <div className="space-y-3 text-sm text-muted-foreground">
         <p>
@@ -119,14 +119,16 @@ const STEPS: {
             <strong>One main document (the actual guideline):</strong> Previous CPG guidelines were based on Guidelines and Annexes, however this has been superseded with one main document that has no page limit restriction and incorporates the old Guideline and Annex into one complete document. This document becomes the de facto Guideline and is named and listed as such.
           </li>
           <li>
-            <strong>Introduction of Guideline Pathways: Conduct a systematic literature review:</strong> eAll Guidelines should have (although not mandatory) a dedicated Guideline Pathway. This acts as a quick reference guide to professionals who require on-the-go access to guidance without the need to sift through several pages. This is especially relevant in guidelines that are intended for the acute setting, guidelines that feature algorithms or a sequence of intended steps, and in detailing procedures. The Pathway is not intended to replace the Guideline, but is there to steer and streamline the intended user's decision-making process.
+            <strong>Introduction of Guideline Pathways:</strong> All Guidelines should have (although not mandatory) a dedicated Guideline Pathway. This acts as a quick reference guide to professionals who require on-the-go access to guidance without the need to sift through several pages. This is especially relevant in guidelines that are intended for the acute setting, guidelines that feature algorithms or a sequence of intended steps, and in detailing procedures. The Pathway is not intended to replace the Guideline, but is there to steer and streamline the intended user's decision-making process.
           </li>
           <li>
             <strong>Additional Documents:</strong> Authors that wish to create additional documents (e.g. forms) need to discuss with the CPG Committee first to ensure standards.
+            <br />
+            As such, the GDG members should familiarise themselves with the 2026 CPG Committee Consensus on Guideline Standards document which is accessible by clicking the link below:
           </li>
         </ul>
         <p>
-          Once the Guideline and Pathway
+          {"\n"}
         </p>
       </div>
     ),
