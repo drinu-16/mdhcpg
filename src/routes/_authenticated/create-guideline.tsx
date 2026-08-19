@@ -131,7 +131,7 @@ const STEPS: {
         <p>
           <a
             href="/documents/2026-cpg-consensus-guideline-standards.pdf"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
           >
             2026 CPG Committee Consensus on Guideline Standards (PDF)
           </a>
