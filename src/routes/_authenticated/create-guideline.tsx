@@ -123,12 +123,18 @@ const STEPS: {
           </li>
           <li>
             <strong>Additional Documents:</strong> Authors that wish to create additional documents (e.g. forms) need to discuss with the CPG Committee first to ensure standards.
-            <br />
-            As such, the GDG members should familiarise themselves with the 2026 CPG Committee Consensus on Guideline Standards document which is accessible by clicking the link below:
           </li>
         </ul>
         <p>
-          {"\n"}
+          As such, the GDG members should familiarise themselves with the 2026 CPG Committee Consensus on Guideline Standards document which is accessible by clicking the link below:
+        </p>
+        <p>
+          <a
+            href="/documents/2026-cpg-consensus-guideline-standards.pdf"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            2026 CPG Committee Consensus on Guideline Standards (PDF)
+          </a>
         </p>
       </div>
     ),
