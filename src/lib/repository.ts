@@ -130,6 +130,7 @@ export type RegistrationStatus =
   | "pending_hod"
   | "changes_requested"
   | "revised_pending_hod"
+  | "draft_sent_to_hod"
   | "pending_cpg"
   | "registered";
 
@@ -138,6 +139,7 @@ export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   pending_hod: "Pending Approval by Head of Department",
   changes_requested: "Changes Requested",
   revised_pending_hod: "Revised Submission Pending Approval",
+  draft_sent_to_hod: "Draft sent to Head of Department for Review",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
@@ -259,6 +261,15 @@ export async function revertCpgRegistration(id: string) {
       cpg_approved_at: null,
       cpg_approved_by: null,
     } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Mark a registration as having its draft sent to the Head(s) of Department for review. */
+export async function submitDraftForHodReview(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({ status: "draft_sent_to_hod" } as never)
     .eq("id", id);
   if (error) throw error;
 }

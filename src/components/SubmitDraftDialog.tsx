@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouteContext } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CPG_TEAM, HEADS_OF_DEPARTMENT } from "@/lib/heads-of-department";
-import { myRegistrationsQuery, specialtiesQuery } from "@/lib/repository";
+import { myRegistrationsQuery, specialtiesQuery, submitDraftForHodReview } from "@/lib/repository";
 
 const SUBMISSION_KEY = "mdh-cpg-draft-submissions";
 
@@ -50,11 +50,13 @@ export function SubmitDraftDialog() {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const { data: registrations = [] } = useQuery(myRegistrationsQuery(user?.id));
   const { data: specialties = [] } = useQuery(specialtiesQuery);
+  const queryClient = useQueryClient();
 
   const [open, setOpen] = useState(false);
   const [registrationId, setRegistrationId] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
 
   const registration = registrations.find((r) => r.id === registrationId);
 
@@ -82,17 +84,28 @@ export function SubmitDraftDialog() {
 
   const ready = !!registration && !!file && recipients.to.length > 0;
 
-  function send() {
+  async function send() {
     if (!registration || !file) return;
-    writeSubmission(registration.id, file.name);
-    setOpen(false);
-    setFile(null);
-    setNote("");
-    setRegistrationId("");
-    toast.success(`Draft sent to ${recipients.headNames.join(", ")}`, {
-      description:
-        "Demonstration mode: no live emails are sent yet. CPG Committee members and the other authors were copied in.",
-    });
+    setSending(true);
+    try {
+      writeSubmission(registration.id, file.name);
+      await submitDraftForHodReview(registration.id);
+      await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
+      setOpen(false);
+      setFile(null);
+      setNote("");
+      setRegistrationId("");
+      toast.success(`Draft sent to ${recipients.headNames.join(", ")}`, {
+        description:
+          "The guideline status is now “Draft sent to Head of Department for Review”. Demonstration mode: no live emails are sent yet.",
+      });
+    } catch (err) {
+      toast.error("Could not update the guideline status", {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -178,7 +191,7 @@ export function SubmitDraftDialog() {
             Cancel
           </Button>
           <ConfirmDialog
-            trigger={<Button disabled={!ready}>Send for review</Button>}
+            trigger={<Button disabled={!ready || sending}>{sending ? "Sending…" : "Send for review"}</Button>}
             title="Send draft for review?"
             description={
               registration && file

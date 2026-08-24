@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Authors can submit draft for HoD review" ON public.guideline_registrations; CREATE POLICY "Authors can submit draft for HoD review" ON public.guideline_registrations FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK ((auth.uid() = user_id) AND (status = 'draft_sent_to_hod'));
