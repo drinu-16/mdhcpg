@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RequestChangesDialog } from "@/components/RequestChangesDialog";
@@ -8,6 +9,7 @@ import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 import {
   approveByHeadOfDepartment,
   isAwaitingHod,
+  revertHeadOfDepartmentApproval,
   specialtiesQuery,
   visibleRegistrationsQuery,
 } from "@/lib/repository";
