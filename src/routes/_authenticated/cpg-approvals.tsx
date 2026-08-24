@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2, Undo2 } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
-import { EditRegistrationDialog } from "@/components/EditRegistrationDialog";
 import { RemindHeadDialog } from "@/components/RemindHeadDialog";
 import {
   AlertDialog,
