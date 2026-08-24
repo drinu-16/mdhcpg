@@ -1,0 +1,1 @@
+UPDATE public.guideline_registrations SET draft_sent_at = now() WHERE status = 'draft_sent_to_hod' AND draft_sent_at IS NULL;
