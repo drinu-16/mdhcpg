@@ -175,11 +175,12 @@ export type GuidelineRegistration = {
   hod_approved_at: string | null;
   hod_approved_by: string | null;
   cpg_approved_at: string | null;
+  draft_sent_at: string | null;
   created_at: string;
 };
 
 const REGISTRATION_COLUMNS =
-  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,created_at";
+  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,draft_sent_at,created_at";
 
 async function fetchRegistrations(): Promise<GuidelineRegistration[]> {
   const { data, error } = await supabase
@@ -269,7 +270,7 @@ export async function revertCpgRegistration(id: string) {
 export async function submitDraftForHodReview(id: string) {
   const { error } = await supabase
     .from("guideline_registrations")
-    .update({ status: "draft_sent_to_hod" } as never)
+    .update({ status: "draft_sent_to_hod", draft_sent_at: new Date().toISOString() } as never)
     .eq("id", id);
   if (error) throw error;
 }

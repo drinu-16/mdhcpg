@@ -127,7 +127,7 @@ export function RegistrationCard({
             </div>
           </dl>
 
-          {(r.hod_approved_at || r.cpg_approved_at) && (
+          {(r.hod_approved_at || r.cpg_approved_at || r.draft_sent_at) && (
             <ul className="mt-3 space-y-1 border-t pt-3 text-xs text-muted-foreground">
               {r.hod_approved_at && (
                 <li>
@@ -139,6 +139,12 @@ export function RegistrationCard({
                 <li>
                   Registered with the CPG Committee on{" "}
                   {new Date(r.cpg_approved_at).toLocaleDateString("en-GB")}
+                </li>
+              )}
+              {r.draft_sent_at && (
+                <li>
+                  Draft sent to Head of Department for review on{" "}
+                  {new Date(r.draft_sent_at).toLocaleDateString("en-GB")}
                 </li>
               )}
             </ul>
