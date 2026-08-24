@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2, Undo2 } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
-import { EditRegistrationDialog } from "@/components/EditRegistrationDialog";
 import { RemindHeadDialog } from "@/components/RemindHeadDialog";
 import {
   AlertDialog,
@@ -20,7 +18,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  deleteRegistration,
   isAwaitingHod,
   registerWithCpgCommittee,
   revertCpgRegistration,
@@ -53,67 +50,6 @@ export const Route = createFileRoute("/_authenticated/cpg-approvals")({
 });
 
 type Specialty = { id: string; name: string; slug: string };
-
-function CommitteeActions({
-  registration,
-  specialties,
-  refresh,
-}: {
-  registration: GuidelineRegistration;
-  specialties: Specialty[];
-  refresh: () => Promise<unknown>;
-}) {
-  const [editing, setEditing] = useState(false);
-
-  async function remove() {
-    try {
-      await deleteRegistration(registration.id);
-      await refresh();
-      toast.success("Application deleted");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not delete this application.");
-    }
-  }
-
-  return (
-    <>
-      <Button variant="outline" onClick={() => setEditing(true)}>
-        <Pencil className="mr-1.5 size-4" />
-        Edit
-      </Button>
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="outline" className="text-destructive hover:text-destructive">
-            <Trash2 className="mr-1.5 size-4" />
-            Delete
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this application?</AlertDialogTitle>
-            <AlertDialogDescription>
-              “{registration.title}” will be permanently removed from the CPG Committee register. This
-              cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={remove}>Delete application</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      {editing && (
-        <EditRegistrationDialog
-          registration={registration}
-          specialties={specialties}
-          open={editing}
-          onOpenChange={setEditing}
-          onSaved={refresh}
-        />
-      )}
-    </>
-  );
-}
 
 function CpgApprovalsPage() {
   const queryClient = useQueryClient();
@@ -200,7 +136,6 @@ function CpgApprovalsPage() {
                 >
 
                   <RemindHeadDialog registration={r} specialties={specialties} />
-                  <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
             </ul>
@@ -219,7 +154,6 @@ function CpgApprovalsPage() {
               {approvedApplications.map((r) => (
                 <RegistrationCard key={r.id} registration={r} specialties={specialties} showStatusTag={false}>
                   <Button onClick={() => register(r.id)}>Approve and register</Button>
-                  <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
             </ul>
@@ -258,7 +192,6 @@ function CpgApprovalsPage() {
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
-                  <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
             </ul>
@@ -282,7 +215,6 @@ function CpgApprovalsPage() {
                 specialties={specialties}
                 showStatusTag={false}
               >
-                <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
               </RegistrationCard>
             ))}
           </ul>
