@@ -126,11 +126,16 @@ export function formatSize(bytes: number | null) {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-export type RegistrationStatus = "pending_hod" | "pending_cpg" | "registered";
+export type RegistrationStatus =
+  | "pending_hod"
+  | "changes_requested"
+  | "pending_cpg"
+  | "registered";
 
 export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   pending: "Pending Approval by Head of Department",
   pending_hod: "Pending Approval by Head of Department",
+  changes_requested: "Changes Requested",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
