@@ -157,7 +157,9 @@ const STEPS: {
           </li>
           <li>
             <strong>Departmental review:</strong> the relevant Head(s) of Department review the draft to confirm it reflects agreed departmental practice. The GDG members can submit the finished draft for review by the Head of Department by clicking on the button below:
+            <SubmitDraftDialog />
           </li>
+
           <li>
             <strong>CPG Committee peer review:</strong> the Committee assesses the draft against the 2026 CPG Committee Consensus on Guideline Standards, checking structure, referencing, clarity of recommendations and the accompanying Pathway.
           </li>
