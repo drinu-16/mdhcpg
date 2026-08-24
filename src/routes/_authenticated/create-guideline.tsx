@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClipboardCheck, FileText, GitBranch, ListChecks, PenTool, Send, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { TemplateDownloads } from "@/components/TemplateDownloads";
+import { SubmitDraftDialog } from "@/components/SubmitDraftDialog";
+
 
 
 export const Route = createFileRoute("/_authenticated/create-guideline")({
