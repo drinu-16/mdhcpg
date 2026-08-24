@@ -136,7 +136,6 @@ function CpgApprovalsPage() {
                 >
 
                   <RemindHeadDialog registration={r} specialties={specialties} />
-                  <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
             </ul>
@@ -155,7 +154,6 @@ function CpgApprovalsPage() {
               {approvedApplications.map((r) => (
                 <RegistrationCard key={r.id} registration={r} specialties={specialties} showStatusTag={false}>
                   <Button onClick={() => register(r.id)}>Approve and register</Button>
-                  <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
             </ul>
@@ -194,7 +192,6 @@ function CpgApprovalsPage() {
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
-                  <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
             </ul>
@@ -218,7 +215,6 @@ function CpgApprovalsPage() {
                 specialties={specialties}
                 showStatusTag={false}
               >
-                <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
               </RegistrationCard>
             ))}
           </ul>
