@@ -73,7 +73,7 @@ export function RemindHeadDialog({
       <DialogTrigger asChild>
         <Button variant="outline">
           <Mail className="mr-1.5 size-4" />
-          {sentAt ? "Send reminder again" : "Remind Head of Department"}
+          {sentAt ? "Send reminder again" : "Send Reminder"}
         </Button>
       </DialogTrigger>
       <DialogContent>
