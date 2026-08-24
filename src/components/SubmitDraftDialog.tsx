@@ -58,7 +58,8 @@ export function SubmitDraftDialog() {
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
 
-  const registration = registrations.find((r) => r.id === registrationId);
+  const registeredGuidelines = registrations.filter((r) => r.status === "registered");
+  const registration = registeredGuidelines.find((r) => r.id === registrationId);
 
   const recipients = useMemo(() => {
     if (!registration) return { to: [] as string[], cc: [] as string[], headNames: [] as string[] };
@@ -133,12 +134,12 @@ export function SubmitDraftDialog() {
                 <SelectValue placeholder="Select a guideline registered under your name" />
               </SelectTrigger>
               <SelectContent>
-                {registrations.length === 0 ? (
+                {registeredGuidelines.length === 0 ? (
                   <SelectItem value="none" disabled>
-                    No guideline registrations found
+                    No guidelines registered with the CPG Committee yet
                   </SelectItem>
                 ) : (
-                  registrations.map((r) => (
+                  registeredGuidelines.map((r) => (
                     <SelectItem key={r.id} value={r.id}>
                       {r.title}
                     </SelectItem>
