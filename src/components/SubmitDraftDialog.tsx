@@ -58,7 +58,8 @@ export function SubmitDraftDialog() {
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
 
-  const registration = registrations.find((r) => r.id === registrationId);
+  const registeredGuidelines = registrations.filter((r) => r.status === "registered");
+  const registration = registeredGuidelines.find((r) => r.id === registrationId);
 
   const recipients = useMemo(() => {
     if (!registration) return { to: [] as string[], cc: [] as string[], headNames: [] as string[] };
