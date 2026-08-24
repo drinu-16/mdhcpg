@@ -129,6 +129,7 @@ export function formatSize(bytes: number | null) {
 export type RegistrationStatus =
   | "pending_hod"
   | "changes_requested"
+  | "revised_pending_hod"
   | "pending_cpg"
   | "registered";
 
@@ -136,9 +137,24 @@ export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   pending: "Pending Approval by Head of Department",
   pending_hod: "Pending Approval by Head of Department",
   changes_requested: "Changes Requested",
+  revised_pending_hod: "Revised Submission Pending Approval",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
+
+/** Statuses that are still awaiting a decision from the Head of Department. */
+export const AWAITING_HOD_STATUSES = [
+  "pending",
+  "pending_hod",
+  "changes_requested",
+  "revised_pending_hod",
+];
+
+export const isAwaitingHod = (status: string) => AWAITING_HOD_STATUSES.includes(status);
+
+/** An author may still edit or withdraw their own application at these stages. */
+export const isAuthorEditable = (status: string) => isAwaitingHod(status);
+
 
 export function registrationStatusLabel(status: string) {
   return REGISTRATION_STATUS_LABELS[status] ?? status;
@@ -244,13 +260,21 @@ export type RegistrationEdit = {
   department_ids: string[];
 };
 
-export async function updateRegistration(id: string, patch: RegistrationEdit) {
+export async function updateRegistration(
+  id: string,
+  patch: RegistrationEdit,
+  options?: { markRevised?: boolean },
+) {
+  const body = options?.markRevised
+    ? { ...patch, status: "revised_pending_hod", hod_approved_at: null }
+    : patch;
   const { error } = await supabase
     .from("guideline_registrations")
-    .update(patch as never)
+    .update(body as never)
     .eq("id", id);
   if (error) throw error;
 }
+
 
 export async function deleteRegistration(id: string) {
   const { error } = await supabase.from("guideline_registrations").delete().eq("id", id);

@@ -6,8 +6,10 @@ import {
   ChevronDown,
   Clock,
   MessageSquareWarning,
+  RefreshCw,
   ShieldCheck,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -24,6 +26,7 @@ function statusTone(status: string) {
   if (status === "registered") return "bg-primary text-primary-foreground";
   if (status === "pending_cpg") return "bg-blue-100 text-blue-900";
   if (status === "changes_requested") return "bg-amber-500 text-white";
+  if (status === "revised_pending_hod") return "bg-sky-700 text-white";
   return "bg-orange-700 text-white";
 }
 
@@ -31,8 +34,10 @@ function StatusIcon({ status }: { status: string }) {
   if (status === "registered") return <ShieldCheck className="size-3.5" />;
   if (status === "pending_cpg") return <CheckCircle2 className="size-3.5" />;
   if (status === "changes_requested") return <MessageSquareWarning className="size-3.5" />;
+  if (status === "revised_pending_hod") return <RefreshCw className="size-3.5" />;
   return <Clock className="size-3.5" />;
 }
+
 
 export function RegistrationCard({
   registration: r,
