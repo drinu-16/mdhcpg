@@ -130,6 +130,7 @@ export type RegistrationStatus =
   | "pending_hod"
   | "changes_requested"
   | "revised_pending_hod"
+  | "draft_sent_to_hod"
   | "pending_cpg"
   | "registered";
 
@@ -138,6 +139,7 @@ export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   pending_hod: "Pending Approval by Head of Department",
   changes_requested: "Changes Requested",
   revised_pending_hod: "Revised Submission Pending Approval",
+  draft_sent_to_hod: "Draft sent to Head of Department for Review",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
