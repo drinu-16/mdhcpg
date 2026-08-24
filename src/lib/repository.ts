@@ -260,13 +260,21 @@ export type RegistrationEdit = {
   department_ids: string[];
 };
 
-export async function updateRegistration(id: string, patch: RegistrationEdit) {
+export async function updateRegistration(
+  id: string,
+  patch: RegistrationEdit,
+  options?: { markRevised?: boolean },
+) {
+  const body = options?.markRevised
+    ? { ...patch, status: "revised_pending_hod", hod_approved_at: null }
+    : patch;
   const { error } = await supabase
     .from("guideline_registrations")
-    .update(patch as never)
+    .update(body as never)
     .eq("id", id);
   if (error) throw error;
 }
+
 
 export async function deleteRegistration(id: string) {
   const { error } = await supabase.from("guideline_registrations").delete().eq("id", id);
