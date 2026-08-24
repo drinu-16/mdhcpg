@@ -265,6 +265,15 @@ export async function revertCpgRegistration(id: string) {
   if (error) throw error;
 }
 
+/** Mark a registration as having its draft sent to the Head(s) of Department for review. */
+export async function submitDraftForHodReview(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({ status: "draft_sent_to_hod" } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
 export type RegistrationEdit = {
   title: string;
   coordinators: string[];
