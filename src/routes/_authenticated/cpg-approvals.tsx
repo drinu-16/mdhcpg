@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  deleteRegistration,
   isAwaitingHod,
   registerWithCpgCommittee,
   revertCpgRegistration,
@@ -51,67 +50,6 @@ export const Route = createFileRoute("/_authenticated/cpg-approvals")({
 });
 
 type Specialty = { id: string; name: string; slug: string };
-
-function CommitteeActions({
-  registration,
-  specialties,
-  refresh,
-}: {
-  registration: GuidelineRegistration;
-  specialties: Specialty[];
-  refresh: () => Promise<unknown>;
-}) {
-  const [editing, setEditing] = useState(false);
-
-  async function remove() {
-    try {
-      await deleteRegistration(registration.id);
-      await refresh();
-      toast.success("Application deleted");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not delete this application.");
-    }
-  }
-
-  return (
-    <>
-      <Button variant="outline" onClick={() => setEditing(true)}>
-        <Pencil className="mr-1.5 size-4" />
-        Edit
-      </Button>
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="outline" className="text-destructive hover:text-destructive">
-            <Trash2 className="mr-1.5 size-4" />
-            Delete
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this application?</AlertDialogTitle>
-            <AlertDialogDescription>
-              “{registration.title}” will be permanently removed from the CPG Committee register. This
-              cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={remove}>Delete application</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      {editing && (
-        <EditRegistrationDialog
-          registration={registration}
-          specialties={specialties}
-          open={editing}
-          onOpenChange={setEditing}
-          onSaved={refresh}
-        />
-      )}
-    </>
-  );
-}
 
 function CpgApprovalsPage() {
   const queryClient = useQueryClient();
