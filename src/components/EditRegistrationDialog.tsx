@@ -154,11 +154,10 @@ export function EditRegistrationDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Edit application</DialogTitle>
-          <DialogDescription>
-            CPG Committee members may correct the details of an outstanding application.
-          </DialogDescription>
+          <DialogTitle>{dialogTitle}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+
 
         <div className="space-y-5">
           <div className="space-y-2">
