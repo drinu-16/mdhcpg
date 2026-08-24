@@ -84,17 +84,28 @@ export function SubmitDraftDialog() {
 
   const ready = !!registration && !!file && recipients.to.length > 0;
 
-  function send() {
+  async function send() {
     if (!registration || !file) return;
-    writeSubmission(registration.id, file.name);
-    setOpen(false);
-    setFile(null);
-    setNote("");
-    setRegistrationId("");
-    toast.success(`Draft sent to ${recipients.headNames.join(", ")}`, {
-      description:
-        "Demonstration mode: no live emails are sent yet. CPG Committee members and the other authors were copied in.",
-    });
+    setSending(true);
+    try {
+      writeSubmission(registration.id, file.name);
+      await submitDraftForHodReview(registration.id);
+      await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
+      setOpen(false);
+      setFile(null);
+      setNote("");
+      setRegistrationId("");
+      toast.success(`Draft sent to ${recipients.headNames.join(", ")}`, {
+        description:
+          "The guideline status is now “Draft sent to Head of Department for Review”. Demonstration mode: no live emails are sent yet.",
+      });
+    } catch (err) {
+      toast.error("Could not update the guideline status", {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
