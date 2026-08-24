@@ -59,6 +59,20 @@ function DepartmentApprovalsPage() {
     }
   }
 
+  async function revertApproval(id: string) {
+    try {
+      await revertHeadOfDepartmentApproval(id);
+      await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
+      toast.success("Approval reverted", {
+        description: "The application is pending your approval again.",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not revert this approval.");
+    }
+  }
+
+
+
   if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
 
   if (!isHead) {
