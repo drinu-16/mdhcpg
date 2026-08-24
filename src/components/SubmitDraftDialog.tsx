@@ -27,7 +27,12 @@ import {
 } from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CPG_TEAM, HEADS_OF_DEPARTMENT } from "@/lib/heads-of-department";
-import { myRegistrationsQuery, specialtiesQuery, submitDraftForHodReview } from "@/lib/repository";
+import {
+  myRegistrationsQuery,
+  specialtiesQuery,
+  submitDraftForHodReview,
+  type GuidelineRegistration,
+} from "@/lib/repository";
 
 const SUBMISSION_KEY = "mdh-cpg-draft-submissions";
 
@@ -46,7 +51,15 @@ function writeSubmission(id: string, file: string) {
   window.localStorage.setItem(SUBMISSION_KEY, JSON.stringify(all));
 }
 
-export function SubmitDraftDialog() {
+export function SubmitDraftDialog({
+  registration: preselected,
+  trigger,
+}: {
+  /** When provided, the dialog operates on this single registration (no dropdown). */
+  registration?: GuidelineRegistration;
+  /** Custom trigger button. Defaults to the standard upload button. */
+  trigger?: React.ReactNode;
+}) {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const { data: registrations = [] } = useQuery(myRegistrationsQuery(user?.id));
   const { data: specialties = [] } = useQuery(specialtiesQuery);
@@ -59,7 +72,7 @@ export function SubmitDraftDialog() {
   const [sending, setSending] = useState(false);
 
   const registeredGuidelines = registrations.filter((r) => r.status === "registered");
-  const registration = registeredGuidelines.find((r) => r.id === registrationId);
+  const registration = preselected ?? registeredGuidelines.find((r) => r.id === registrationId);
 
   const recipients = useMemo(() => {
     if (!registration) return { to: [] as string[], cc: [] as string[], headNames: [] as string[] };
@@ -109,45 +122,50 @@ export function SubmitDraftDialog() {
     }
   }
 
+  const defaultTrigger = (
+    <Button className="mt-2">
+      <Upload className="mr-1.5 size-4" />
+      Submit Draft for Head of Department Review
+    </Button>
+  );
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="mt-2">
-          <Upload className="mr-1.5 size-4" />
-          Submit Draft for Head of Department Review
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger ?? defaultTrigger}</ButtonTrigger>
       <DialogContent className="max-h-[85vh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Submit draft for Head of Department review</DialogTitle>
           <DialogDescription>
-            Choose one of your registered guidelines, attach the draft document and send it to the
-            relevant Head(s) of Department.
+            {preselected
+              ? `Attach the draft document for “${preselected.title}” and send it to the relevant Head(s) of Department.`
+              : "Choose one of your registered guidelines, attach the draft document and send it to the relevant Head(s) of Department."}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Label>Guideline</Label>
-            <Select value={registrationId} onValueChange={setRegistrationId}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a guideline registered under your name" />
-              </SelectTrigger>
-              <SelectContent>
-                {registeredGuidelines.length === 0 ? (
-                  <SelectItem value="none" disabled>
-                    No guidelines registered with the CPG Committee yet
-                  </SelectItem>
-                ) : (
-                  registeredGuidelines.map((r) => (
-                    <SelectItem key={r.id} value={r.id}>
-                      {r.title}
+          {!preselected && (
+            <div className="space-y-1.5">
+              <Label>Guideline</Label>
+              <Select value={registrationId} onValueChange={setRegistrationId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a guideline registered under your name" />
+                </SelectTrigger>
+                <SelectContent>
+                  {registeredGuidelines.length === 0 ? (
+                    <SelectItem value="none" disabled>
+                      No guidelines registered with the CPG Committee yet
                     </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-          </div>
+                  ) : (
+                    registeredGuidelines.map((r) => (
+                      <SelectItem key={r.id} value={r.id}>
+                        {r.title}
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor="draft-file">Draft document</Label>
