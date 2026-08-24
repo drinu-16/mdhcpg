@@ -148,6 +148,10 @@ function DepartmentApprovalsPage() {
                       onConfirm={() => revertApproval(r.id)}
                     />
                   </div>
+                ) : r.status === "draft_sent_to_hod" ? (
+                  <p className="text-xs font-medium text-orange-700">
+                    The authors have submitted the first draft of this guideline for your review.
+                  </p>
                 ) : (
                   <p className="text-xs text-muted-foreground">
                     You have already approved this application.
