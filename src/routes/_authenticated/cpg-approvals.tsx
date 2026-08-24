@@ -265,6 +265,29 @@ function CpgApprovalsPage() {
           )}
         </section>
       </div>
+
+      <section className="surface-card space-y-4 p-5">
+        <h2 className="font-display text-xl font-semibold tracking-tight">Drafts Sent for Departmental Review</h2>
+        <p className="text-xs text-muted-foreground">
+          Registered guidelines whose authors have submitted a first draft to the Head of Department for review.
+        </p>
+        {draftSentApplications.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No drafts awaiting departmental review.</p>
+        ) : (
+          <ul className="space-y-3">
+            {draftSentApplications.map((r) => (
+              <RegistrationCard
+                key={r.id}
+                registration={r}
+                specialties={specialties}
+                showStatusTag={false}
+              >
+                <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
+              </RegistrationCard>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
