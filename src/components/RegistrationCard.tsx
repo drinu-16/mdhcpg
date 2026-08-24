@@ -6,8 +6,10 @@ import {
   ChevronDown,
   Clock,
   MessageSquareWarning,
+  RefreshCw,
   ShieldCheck,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
