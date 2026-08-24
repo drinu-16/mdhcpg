@@ -7,9 +7,11 @@ import { RequestChangesDialog } from "@/components/RequestChangesDialog";
 import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 import {
   approveByHeadOfDepartment,
+  isAwaitingHod,
   specialtiesQuery,
   visibleRegistrationsQuery,
 } from "@/lib/repository";
+
 
 export const Route = createFileRoute("/_authenticated/department-approvals")({
   head: () => ({
