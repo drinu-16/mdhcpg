@@ -21,12 +21,14 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import {
   deleteRegistration,
+  isAwaitingHod,
   registerWithCpgCommittee,
   revertCpgRegistration,
   specialtiesQuery,
   visibleRegistrationsQuery,
   type GuidelineRegistration,
 } from "@/lib/repository";
+
 
 export const Route = createFileRoute("/_authenticated/cpg-approvals")({
   head: () => ({
@@ -191,8 +193,11 @@ function CpgApprovalsPage() {
                   key={r.id}
                   registration={r}
                   specialties={specialties}
-                  showStatusTag={r.status === "changes_requested"}
+                  showStatusTag={
+                    r.status === "changes_requested" || r.status === "revised_pending_hod"
+                  }
                 >
+
                   <RemindHeadDialog registration={r} specialties={specialties} />
                   <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
