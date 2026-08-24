@@ -28,6 +28,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { splitName, useProfile } from "@/hooks/useProfile";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { EditRegistrationDialog } from "@/components/EditRegistrationDialog";
+import { SubmitDraftDialog } from "@/components/SubmitDraftDialog";
+import { Upload } from "lucide-react";
 
 type Specialty = { id: string; name: string; slug: string };
 
@@ -327,6 +329,16 @@ function ProfilePage() {
                     specialties={specialties}
                     refresh={() =>
                       queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] })
+                    }
+                  />
+                ) : r.status === "registered" ? (
+                  <SubmitDraftDialog
+                    registration={r}
+                    trigger={
+                      <Button>
+                        <Upload className="mr-1.5 size-4" />
+                        Submit Draft for Head of Department Review
+                      </Button>
                     }
                   />
                 ) : (
