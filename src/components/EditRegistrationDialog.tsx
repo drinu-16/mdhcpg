@@ -86,12 +86,18 @@ export function EditRegistrationDialog({
   open,
   onOpenChange,
   onSaved,
+  markRevised = false,
+  title: dialogTitle = "Edit application",
+  description = "CPG Committee members may correct the details of an outstanding application.",
 }: {
   registration: GuidelineRegistration;
   specialties: Specialty[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSaved: () => void | Promise<unknown>;
+  markRevised?: boolean;
+  title?: string;
+  description?: string;
 }) {
   const [title, setTitle] = useState(r.title);
   const [coordinators, setCoordinators] = useState<Person[]>(
@@ -113,16 +119,28 @@ export function EditRegistrationDialog({
     }
     setSaving(true);
     try {
-      await updateRegistration(r.id, {
-        title: title.trim(),
-        coordinators: coord.map((p) => p.name.trim()),
-        coordinator_emails: coord.map((p) => p.email.trim()),
-        developers: dev.map((p) => p.name.trim()),
-        developer_emails: dev.map((p) => p.email.trim()),
-        department_ids: depts,
-      });
+      await updateRegistration(
+        r.id,
+        {
+          title: title.trim(),
+          coordinators: coord.map((p) => p.name.trim()),
+          coordinator_emails: coord.map((p) => p.email.trim()),
+          developers: dev.map((p) => p.name.trim()),
+          developer_emails: dev.map((p) => p.email.trim()),
+          department_ids: depts,
+        },
+        { markRevised },
+      );
       await onSaved();
-      toast.success("Application updated");
+      toast.success(
+        markRevised ? "Revised submission sent for approval" : "Application updated",
+        markRevised
+          ? {
+              description:
+                "Your application is now marked “Revised Submission Pending Approval” for the Head of Department and the CPG Committee.",
+            }
+          : undefined,
+      );
       onOpenChange(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update this application.");
@@ -130,6 +148,7 @@ export function EditRegistrationDialog({
       setSaving(false);
     }
   }
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
