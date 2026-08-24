@@ -88,6 +88,7 @@ export type Database = {
           department_ids: string[]
           developer_emails: string[]
           developers: string[]
+          draft_sent_at: string | null
           hod_approved_at: string | null
           hod_approved_by: string | null
           id: string
@@ -105,6 +106,7 @@ export type Database = {
           department_ids?: string[]
           developer_emails?: string[]
           developers?: string[]
+          draft_sent_at?: string | null
           hod_approved_at?: string | null
           hod_approved_by?: string | null
           id?: string
@@ -122,6 +124,7 @@ export type Database = {
           department_ids?: string[]
           developer_emails?: string[]
           developers?: string[]
+          draft_sent_at?: string | null
           hod_approved_at?: string | null
           hod_approved_by?: string | null
           id?: string

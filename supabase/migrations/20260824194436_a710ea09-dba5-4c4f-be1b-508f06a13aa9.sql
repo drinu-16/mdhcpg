@@ -1,0 +1,1 @@
+alter table public.guideline_registrations add column if not exists draft_sent_at timestamp with time zone;
