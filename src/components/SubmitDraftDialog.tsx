@@ -138,11 +138,13 @@ export function SubmitDraftDialog() {
                     No guideline registrations found
                   </SelectItem>
                 ) : (
-                  registrations.map((r) => (
-                    <SelectItem key={r.id} value={r.id}>
-                      {r.title}
-                    </SelectItem>
-                  ))
+                  registrations
+                    .filter((r) => r.status === "registered")
+                    .map((r) => (
+                      <SelectItem key={r.id} value={r.id}>
+                        {r.title}
+                      </SelectItem>
+                    ))
                 )}
               </SelectContent>
             </Select>
