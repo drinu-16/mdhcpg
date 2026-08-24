@@ -39,7 +39,7 @@ export function TemplateDownloads() {
           confirmLabel="Download"
           onConfirm={() => download(t.file, t.name)}
           trigger={
-            <Button type="button" variant="outline">
+            <Button type="button">
               <FileDown className="size-4" />
               {t.label}
             </Button>
