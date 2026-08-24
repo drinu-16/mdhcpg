@@ -106,6 +106,16 @@ function DepartmentApprovalsPage() {
                       }
                     />
                   </>
+                ) : r.status === "pending_cpg" ? (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <p className="text-xs text-muted-foreground">
+                      You have already approved this application.
+                    </p>
+                    <Button variant="outline" size="sm" onClick={() => revertApproval(r.id)}>
+                      <Undo2 className="mr-2 size-4" aria-hidden="true" />
+                      Revert approval
+                    </Button>
+                  </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">
                     You have already approved this application.
