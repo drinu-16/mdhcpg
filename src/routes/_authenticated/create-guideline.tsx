@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ClipboardCheck, FileText, GitBranch, ListChecks, PenTool, Send } from "lucide-react";
+import { ClipboardCheck, FileText, GitBranch, ListChecks, PenTool, Send, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { TemplateDownloads } from "@/components/TemplateDownloads";
 
@@ -143,8 +143,36 @@ const STEPS: {
       </div>
     ),
   },
-
+  {
+    icon: Users,
+    title: "Submitting Guideline for Peer Review",
+    body: (
+      <div className="space-y-3 text-sm text-muted-foreground">
+        <p>
+          Once the first draft of the Guideline (and Pathway, where applicable) is complete, the Guideline Coordinator submits the documents to the CPG Committee for peer review.
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>Internal review:</strong> the GDG should first circulate the draft among its own members and any Guideline Contributors whose expertise was sought, and address their comments before submission.
+          </li>
+          <li>
+            <strong>Departmental review:</strong> the relevant Head(s) of Department review the draft to confirm it reflects agreed departmental practice.
+          </li>
+          <li>
+            <strong>CPG Committee peer review:</strong> the Committee assesses the draft against the 2026 CPG Committee Consensus on Guideline Standards, checking structure, referencing, clarity of recommendations and the accompanying Pathway.
+          </li>
+          <li>
+            <strong>Feedback and revision:</strong> comments are returned to the Guideline Coordinator, who coordinates the revisions with the GDG and resubmits the amended draft for a final check.
+          </li>
+        </ul>
+        <p>
+          Guidelines should be submitted in editable Word format so that reviewers can add tracked comments. The review outcome and any requested changes are communicated to the Guideline Coordinator and Developers, with the Head(s) of Department in copy.
+        </p>
+      </div>
+    ),
+  },
 ];
+
 
 
 function CreateGuidelinePage() {
