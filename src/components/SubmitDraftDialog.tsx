@@ -133,18 +133,16 @@ export function SubmitDraftDialog() {
                 <SelectValue placeholder="Select a guideline registered under your name" />
               </SelectTrigger>
               <SelectContent>
-                {registrations.length === 0 ? (
+                {registeredGuidelines.length === 0 ? (
                   <SelectItem value="none" disabled>
-                    No guideline registrations found
+                    No guidelines registered with the CPG Committee yet
                   </SelectItem>
                 ) : (
-                  registrations
-                    .filter((r) => r.status === "registered")
-                    .map((r) => (
-                      <SelectItem key={r.id} value={r.id}>
-                        {r.title}
-                      </SelectItem>
-                    ))
+                  registeredGuidelines.map((r) => (
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.title}
+                    </SelectItem>
+                  ))
                 )}
               </SelectContent>
             </Select>
