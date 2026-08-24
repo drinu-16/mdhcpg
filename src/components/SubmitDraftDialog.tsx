@@ -191,7 +191,7 @@ export function SubmitDraftDialog() {
             Cancel
           </Button>
           <ConfirmDialog
-            trigger={<Button disabled={!ready}>Send for review</Button>}
+            trigger={<Button disabled={!ready || sending}>{sending ? "Sending…" : "Send for review"}</Button>}
             title="Send draft for review?"
             description={
               registration && file
