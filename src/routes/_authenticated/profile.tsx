@@ -222,8 +222,9 @@ function ProfilePage() {
         <div>
           <h2 className="font-display text-xl font-semibold tracking-tight">My guideline registrations</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Applications you have submitted to the MDH CPG Committee. These are read-only; track the
-            approval status of each application below.
+            Applications you have submitted to the MDH CPG Committee. Track the approval status of each
+            application below. While an application is still awaiting approval — or if changes have been
+            requested — you may edit or withdraw it.
           </p>
         </div>
 
@@ -234,11 +235,26 @@ function ProfilePage() {
         ) : (
           <ul className="space-y-3">
             {registrations.map((r) => (
-              <RegistrationCard key={r.id} registration={r} specialties={specialties} />
+              <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                {isAuthorEditable(r.status) ? (
+                  <AuthorActions
+                    registration={r}
+                    specialties={specialties}
+                    refresh={() =>
+                      queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] })
+                    }
+                  />
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    This application has been approved and can no longer be edited.
+                  </p>
+                )}
+              </RegistrationCard>
             ))}
           </ul>
         )}
       </section>
+
 
       <Button variant="outline" onClick={signOut} className="gap-2">
         <LogOut className="size-4" />
