@@ -50,11 +50,13 @@ export function SubmitDraftDialog() {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const { data: registrations = [] } = useQuery(myRegistrationsQuery(user?.id));
   const { data: specialties = [] } = useQuery(specialtiesQuery);
+  const queryClient = useQueryClient();
 
   const [open, setOpen] = useState(false);
   const [registrationId, setRegistrationId] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
 
   const registration = registrations.find((r) => r.id === registrationId);
 
