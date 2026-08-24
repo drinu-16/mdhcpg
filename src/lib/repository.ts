@@ -126,11 +126,16 @@ export function formatSize(bytes: number | null) {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-export type RegistrationStatus = "pending_hod" | "pending_cpg" | "registered";
+export type RegistrationStatus =
+  | "pending_hod"
+  | "changes_requested"
+  | "pending_cpg"
+  | "registered";
 
 export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   pending: "Pending Approval by Head of Department",
   pending_hod: "Pending Approval by Head of Department",
+  changes_requested: "Changes Requested",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
@@ -181,6 +186,18 @@ export const visibleRegistrationsQuery = {
   queryKey: ["guideline-registrations", "visible"],
   queryFn: fetchRegistrations,
 };
+
+export async function requestChangesFromHead(id: string, headName: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "changes_requested",
+      hod_approved_at: null,
+      hod_approved_by: headName,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
 
 export async function approveByHeadOfDepartment(id: string, headName: string) {
   const { error } = await supabase

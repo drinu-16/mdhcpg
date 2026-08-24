@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { RegistrationCard } from "@/components/RegistrationCard";
+import { RequestChangesDialog } from "@/components/RequestChangesDialog";
 import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 import {
   approveByHeadOfDepartment,
@@ -90,8 +91,20 @@ function DepartmentApprovalsPage() {
           <ul className="space-y-3">
             {mine.map((r) => (
               <RegistrationCard key={r.id} registration={r} specialties={specialties}>
-                {r.status === "pending_hod" || r.status === "pending" ? (
-                  <Button onClick={() => approve(r.id)}>Approve for development</Button>
+                {r.status === "pending_hod" ||
+                r.status === "pending" ||
+                r.status === "changes_requested" ? (
+                  <>
+                    <Button onClick={() => approve(r.id)}>Approve for development</Button>
+                    <RequestChangesDialog
+                      registration={r}
+                      specialties={specialties}
+                      requestedBy={headName}
+                      onDone={() =>
+                        queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] })
+                      }
+                    />
+                  </>
                 ) : (
                   <p className="text-xs text-muted-foreground">
                     You have already approved this application.

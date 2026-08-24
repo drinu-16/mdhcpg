@@ -163,7 +163,8 @@ function CpgApprovalsPage() {
 
 
   const newApplications = registrations.filter(
-    (r) => r.status === "pending_hod" || r.status === "pending",
+    (r) =>
+      r.status === "pending_hod" || r.status === "pending" || r.status === "changes_requested",
   );
   const approvedApplications = registrations.filter((r) => r.status === "pending_cpg");
   const registeredApplications = registrations.filter((r) => r.status === "registered");
@@ -180,13 +181,20 @@ function CpgApprovalsPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="surface-card space-y-4 p-5">
           <h2 className="font-display text-xl font-semibold tracking-tight">New Applications</h2>
-          <p className="text-xs text-muted-foreground">Pending approval from Head of Department.</p>
+          <p className="text-xs text-muted-foreground">
+            Pending approval from Head of Department, including those with changes requested.
+          </p>
           {newApplications.length === 0 ? (
             <p className="text-sm text-muted-foreground">No new applications.</p>
           ) : (
             <ul className="space-y-3">
               {newApplications.map((r) => (
-                <RegistrationCard key={r.id} registration={r} specialties={specialties} showStatusTag={false}>
+                <RegistrationCard
+                  key={r.id}
+                  registration={r}
+                  specialties={specialties}
+                  showStatusTag={r.status === "changes_requested"}
+                >
                   <RemindHeadDialog registration={r} specialties={specialties} />
                   <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
