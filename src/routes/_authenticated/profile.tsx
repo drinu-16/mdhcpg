@@ -1,15 +1,100 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { myRegistrationsQuery, specialtiesQuery } from "@/lib/repository";
+import {
+  deleteRegistration,
+  isAuthorEditable,
+  myRegistrationsQuery,
+  specialtiesQuery,
+  type GuidelineRegistration,
+} from "@/lib/repository";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, LogOut, Mail, Shield, User } from "lucide-react";
+import { ArrowLeft, LogOut, Mail, Pencil, Shield, Trash2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { splitName, useProfile } from "@/hooks/useProfile";
 import { RegistrationCard } from "@/components/RegistrationCard";
+import { EditRegistrationDialog } from "@/components/EditRegistrationDialog";
+
+type Specialty = { id: string; name: string; slug: string };
+
+function AuthorActions({
+  registration,
+  specialties,
+  refresh,
+}: {
+  registration: GuidelineRegistration;
+  specialties: Specialty[];
+  refresh: () => Promise<unknown>;
+}) {
+  const [editing, setEditing] = useState(false);
+
+  async function remove() {
+    try {
+      await deleteRegistration(registration.id);
+      await refresh();
+      toast.success("Application withdrawn");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not withdraw this application.");
+    }
+  }
+
+  return (
+    <>
+      <Button variant="outline" onClick={() => setEditing(true)}>
+        <Pencil className="mr-1.5 size-4" />
+        Edit and resubmit
+      </Button>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button variant="outline" className="text-destructive hover:text-destructive">
+            <Trash2 className="mr-1.5 size-4" />
+            Delete
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Withdraw this application?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{registration.title}” will be permanently removed and will no longer appear for your Head
+              of Department or the CPG Committee. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={remove}>Delete application</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {editing && (
+        <EditRegistrationDialog
+          registration={registration}
+          specialties={specialties}
+          open={editing}
+          onOpenChange={setEditing}
+          onSaved={refresh}
+          markRevised
+          title="Edit and resubmit application"
+          description="Update your application and resubmit it. Its status becomes “Revised Submission Pending Approval”."
+        />
+      )}
+    </>
+  );
+}
+
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
