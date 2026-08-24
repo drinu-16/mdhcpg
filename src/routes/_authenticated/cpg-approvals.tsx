@@ -168,6 +168,7 @@ function CpgApprovalsPage() {
 
   const approvedApplications = registrations.filter((r) => r.status === "pending_cpg");
   const registeredApplications = registrations.filter((r) => r.status === "registered");
+  const draftSentApplications = registrations.filter((r) => r.status === "draft_sent_to_hod");
 
   return (
     <div className="space-y-6">
