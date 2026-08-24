@@ -331,6 +331,16 @@ function ProfilePage() {
                       queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] })
                     }
                   />
+                ) : r.status === "registered" ? (
+                  <SubmitDraftDialog
+                    registration={r}
+                    trigger={
+                      <Button>
+                        <Upload className="mr-1.5 size-4" />
+                        Submit Draft for Head of Department Review
+                      </Button>
+                    }
+                  />
                 ) : (
                   <p className="text-xs text-muted-foreground">
                     This application has been approved and can no longer be edited.
