@@ -122,7 +122,7 @@ export function RemindHeadDialog({
           {sentAt ? "Send reminder again" : "Send Reminder"}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Email draft — approval reminder</DialogTitle>
           <DialogDescription>
