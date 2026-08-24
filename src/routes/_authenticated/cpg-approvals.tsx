@@ -162,10 +162,8 @@ function CpgApprovalsPage() {
   }
 
 
-  const newApplications = registrations.filter(
-    (r) =>
-      r.status === "pending_hod" || r.status === "pending" || r.status === "changes_requested",
-  );
+  const newApplications = registrations.filter((r) => isAwaitingHod(r.status));
+
   const approvedApplications = registrations.filter((r) => r.status === "pending_cpg");
   const registeredApplications = registrations.filter((r) => r.status === "registered");
 
