@@ -186,6 +186,7 @@ function CpgApprovalsPage() {
             <ul className="space-y-3">
               {newApplications.map((r) => (
                 <RegistrationCard key={r.id} registration={r} specialties={specialties} showStatusTag={false}>
+                  <RemindHeadDialog registration={r} specialties={specialties} />
                   <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
