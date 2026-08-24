@@ -111,9 +111,14 @@ function DepartmentApprovalsPage() {
             {mine.map((r) => (
               <RegistrationCard key={r.id} registration={r} specialties={specialties}>
                 {isAwaitingHod(r.status) ? (
-
                   <>
-                    <Button onClick={() => approve(r.id)}>Approve for development</Button>
+                    <ConfirmDialog
+                      trigger={<Button>Approve for development</Button>}
+                      title="Approve this guideline?"
+                      description="Once approved, the application moves to the CPG Committee for registration. You can revert your approval later while it still awaits CPG registration."
+                      confirmLabel="Approve"
+                      onConfirm={() => approve(r.id)}
+                    />
                     <RequestChangesDialog
                       registration={r}
                       specialties={specialties}
@@ -128,10 +133,20 @@ function DepartmentApprovalsPage() {
                     <p className="text-xs text-muted-foreground">
                       You have already approved this application.
                     </p>
-                    <Button variant="outline" size="sm" onClick={() => revertApproval(r.id)}>
-                      <Undo2 className="mr-2 size-4" aria-hidden="true" />
-                      Revert approval
-                    </Button>
+                    <ConfirmDialog
+                      trigger={
+                        <Button variant="outline" size="sm">
+                          <Undo2 className="mr-2 size-4" aria-hidden="true" />
+                          Revert approval
+                        </Button>
+                      }
+                      title="Revert your approval?"
+                      description="The application will return to pending approval by the Head of Department. Coordinators, developers and the CPG team will see the updated status."
+                      confirmLabel="Revert approval"
+                      cancelLabel="Keep approval"
+                      variant="destructive"
+                      onConfirm={() => revertApproval(r.id)}
+                    />
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">
