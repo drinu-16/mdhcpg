@@ -187,6 +187,18 @@ export const visibleRegistrationsQuery = {
   queryFn: fetchRegistrations,
 };
 
+export async function requestChangesFromHead(id: string, headName: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "changes_requested",
+      hod_approved_at: null,
+      hod_approved_by: headName,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
 export async function approveByHeadOfDepartment(id: string, headName: string) {
   const { error } = await supabase
     .from("guideline_registrations")
