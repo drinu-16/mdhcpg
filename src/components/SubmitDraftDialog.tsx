@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CPG_TEAM, HEADS_OF_DEPARTMENT } from "@/lib/heads-of-department";
-import { myRegistrationsQuery, specialtiesQuery } from "@/lib/repository";
+import { myRegistrationsQuery, specialtiesQuery, submitDraftForHodReview } from "@/lib/repository";
 
 const SUBMISSION_KEY = "mdh-cpg-draft-submissions";
 
