@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClipboardCheck, FileText, GitBranch, ListChecks, PenTool, Send } from "lucide-react";
 import type { ReactNode } from "react";
+import { TemplateDownloads } from "@/components/TemplateDownloads";
+
 
 export const Route = createFileRoute("/_authenticated/create-guideline")({
   head: () => ({
@@ -136,9 +138,12 @@ const STEPS: {
             2026 CPG Committee Consensus on Guideline Standards (PDF)
           </a>
         </p>
+        <p>The authors are then advised to use the templates below to set up their guidelines and pathways:</p>
+        <TemplateDownloads />
       </div>
     ),
   },
+
 ];
 
 
