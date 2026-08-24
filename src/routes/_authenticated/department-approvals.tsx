@@ -5,6 +5,7 @@ import { Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RequestChangesDialog } from "@/components/RequestChangesDialog";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 import {
   approveByHeadOfDepartment,
