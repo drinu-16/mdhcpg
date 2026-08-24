@@ -91,9 +91,8 @@ function DepartmentApprovalsPage() {
           <ul className="space-y-3">
             {mine.map((r) => (
               <RegistrationCard key={r.id} registration={r} specialties={specialties}>
-                {r.status === "pending_hod" ||
-                r.status === "pending" ||
-                r.status === "changes_requested" ? (
+                {isAwaitingHod(r.status) ? (
+
                   <>
                     <Button onClick={() => approve(r.id)}>Approve for development</Button>
                     <RequestChangesDialog
