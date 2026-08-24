@@ -239,6 +239,18 @@ export async function registerWithCpgCommittee(id: string, userId: string) {
   if (error) throw error;
 }
 
+export async function revertHeadOfDepartmentApproval(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "pending_hod",
+      hod_approved_at: null,
+      hod_approved_by: null,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
 export async function revertCpgRegistration(id: string) {
   const { error } = await supabase
     .from("guideline_registrations")
