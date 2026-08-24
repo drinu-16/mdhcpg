@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, Undo2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { EditRegistrationDialog } from "@/components/EditRegistrationDialog";
+import { RemindHeadDialog } from "@/components/RemindHeadDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -186,6 +187,7 @@ function CpgApprovalsPage() {
             <ul className="space-y-3">
               {newApplications.map((r) => (
                 <RegistrationCard key={r.id} registration={r} specialties={specialties} showStatusTag={false}>
+                  <RemindHeadDialog registration={r} specialties={specialties} />
                   <CommitteeActions registration={r} specialties={specialties} refresh={refresh} />
                 </RegistrationCard>
               ))}
