@@ -159,6 +159,8 @@ const STEPS: {
           </li>
           <li>
             <strong>Departmental review:</strong> the relevant Head(s) of Department review the draft to confirm it reflects agreed departmental practice. The GDG members can submit the finished draft for review by the Head of Department by clicking on the button below:
+          </li>
+          <li className="list-none pl-0">
             <SubmitDraftDialog />
           </li>
 
