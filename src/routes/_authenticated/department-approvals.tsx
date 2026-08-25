@@ -52,6 +52,9 @@ function DepartmentApprovalsPage() {
   const mine = registrations.filter((r) => r.department_ids.some((id) => headIds.has(id)));
   const headName = departments[0]?.name ?? "Head of Department";
 
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
+
+
   async function approve(id: string) {
     try {
       await approveByHeadOfDepartment(id, headName);
