@@ -20,11 +20,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
+  canCpgRevertDraft,
   isAwaitingHod,
   isDraftStage,
   registerWithCpgCommittee,
   revertCpgRegistration,
+  revertDraftCpgDecision,
   specialtiesQuery,
   visibleRegistrationsQuery,
   type GuidelineRegistration,

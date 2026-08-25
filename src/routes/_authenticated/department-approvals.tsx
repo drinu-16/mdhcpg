@@ -11,9 +11,11 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 import {
   approveByHeadOfDepartment,
+  canHeadRevertDraft,
   isAwaitingHod,
   isDraftStage,
   registrationStatusLabel,
+  revertDraftHeadDecision,
   revertHeadOfDepartmentApproval,
   specialtiesQuery,
   visibleRegistrationsQuery,
@@ -80,6 +82,17 @@ function DepartmentApprovalsPage() {
     }
   }
 
+  async function revertDraftDecision(id: string) {
+    try {
+      await revertDraftHeadDecision(id);
+      await refresh();
+      toast.success("Draft decision reverted", {
+        description: "The draft is awaiting your review again.",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not revert this decision.");
+    }
+  }
 
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
