@@ -127,13 +127,25 @@ export function SubmitDraftDialog({
       <DialogTrigger asChild>{trigger ?? defaultTrigger}</DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Submit draft for Head of Department review</DialogTitle>
+          <DialogTitle>
+            {isRevision ? "Submit revised draft for review" : "Submit draft for Head of Department review"}
+          </DialogTitle>
           <DialogDescription>
             {preselected
-              ? `Attach the draft document for “${preselected.title}” and send it to the relevant Head(s) of Department.`
+              ? `Attach the ${isRevision ? "revised " : ""}draft document for “${preselected.title}” and send it to the relevant Head(s) of Department.`
               : "Choose one of your registered guidelines, attach the draft document and send it to the relevant Head(s) of Department."}
           </DialogDescription>
         </DialogHeader>
+
+        {registration?.draft_changes_note && canResubmitDraft(registration.status) && (
+          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+            <p className="font-semibold">
+              Changes requested{registration.draft_changes_by ? ` by ${registration.draft_changes_by}` : ""}
+            </p>
+            <p className="mt-1 whitespace-pre-line">{registration.draft_changes_note}</p>
+          </div>
+        )}
+
 
         <div className="space-y-4">
           {!preselected && (
