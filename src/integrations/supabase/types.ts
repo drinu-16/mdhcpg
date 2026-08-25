@@ -88,7 +88,17 @@ export type Database = {
           department_ids: string[]
           developer_emails: string[]
           developers: string[]
+          draft_changes_at: string | null
+          draft_changes_by: string | null
+          draft_changes_note: string | null
+          draft_cpg_approved_at: string | null
+          draft_cpg_approved_by: string | null
+          draft_file_name: string | null
+          draft_file_path: string | null
+          draft_hod_approved_at: string | null
+          draft_hod_approved_by: string | null
           draft_sent_at: string | null
+          draft_version: number
           hod_approved_at: string | null
           hod_approved_by: string | null
           id: string
@@ -106,7 +116,17 @@ export type Database = {
           department_ids?: string[]
           developer_emails?: string[]
           developers?: string[]
+          draft_changes_at?: string | null
+          draft_changes_by?: string | null
+          draft_changes_note?: string | null
+          draft_cpg_approved_at?: string | null
+          draft_cpg_approved_by?: string | null
+          draft_file_name?: string | null
+          draft_file_path?: string | null
+          draft_hod_approved_at?: string | null
+          draft_hod_approved_by?: string | null
           draft_sent_at?: string | null
+          draft_version?: number
           hod_approved_at?: string | null
           hod_approved_by?: string | null
           id?: string
@@ -124,7 +144,17 @@ export type Database = {
           department_ids?: string[]
           developer_emails?: string[]
           developers?: string[]
+          draft_changes_at?: string | null
+          draft_changes_by?: string | null
+          draft_changes_note?: string | null
+          draft_cpg_approved_at?: string | null
+          draft_cpg_approved_by?: string | null
+          draft_file_name?: string | null
+          draft_file_path?: string | null
+          draft_hod_approved_at?: string | null
+          draft_hod_approved_by?: string | null
           draft_sent_at?: string | null
+          draft_version?: number
           hod_approved_at?: string | null
           hod_approved_by?: string | null
           id?: string
