@@ -104,7 +104,11 @@ function CpgApprovalsPage() {
 
   const approvedApplications = registrations.filter((r) => r.status === "pending_cpg");
   const registeredApplications = registrations.filter((r) => r.status === "registered");
-  const draftSentApplications = registrations.filter((r) => r.status === "draft_sent_to_hod");
+  const draftApplications = registrations.filter((r) => isDraftStage(r.status));
+  const committeeName = profile?.full_name
+    ? `${profile.full_name} (MDH CPG Committee)`
+    : "MDH CPG Committee";
+
 
   return (
     <div className="space-y-6">
