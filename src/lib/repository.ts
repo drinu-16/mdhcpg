@@ -131,6 +131,10 @@ export type RegistrationStatus =
   | "changes_requested"
   | "revised_pending_hod"
   | "draft_sent_to_hod"
+  | "draft_changes_requested"
+  | "draft_pending_cpg"
+  | "draft_cpg_changes_requested"
+  | "approved_for_peer_review"
   | "pending_cpg"
   | "registered";
 
@@ -140,6 +144,10 @@ export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   changes_requested: "Changes Requested",
   revised_pending_hod: "Revised Submission Pending Approval",
   draft_sent_to_hod: "Draft sent to Head of Department for Review",
+  draft_changes_requested: "Draft Changes Requested by Head of Department",
+  draft_pending_cpg: "Draft approved by Head of Department, awaiting CPG Committee Review",
+  draft_cpg_changes_requested: "Draft Changes Requested by CPG Committee",
+  approved_for_peer_review: "Approved for Peer Review",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
@@ -154,8 +162,24 @@ export const AWAITING_HOD_STATUSES = [
 
 export const isAwaitingHod = (status: string) => AWAITING_HOD_STATUSES.includes(status);
 
+/** Statuses belonging to the draft (post-registration) review cycle. */
+export const DRAFT_STATUSES = [
+  "draft_sent_to_hod",
+  "draft_changes_requested",
+  "draft_pending_cpg",
+  "draft_cpg_changes_requested",
+  "approved_for_peer_review",
+];
+
+export const isDraftStage = (status: string) => DRAFT_STATUSES.includes(status);
+
+/** Authors may upload a revised draft at these stages. */
+export const canResubmitDraft = (status: string) =>
+  status === "draft_changes_requested" || status === "draft_cpg_changes_requested";
+
 /** An author may still edit or withdraw their own application at these stages. */
 export const isAuthorEditable = (status: string) => isAwaitingHod(status);
+
 
 
 export function registrationStatusLabel(status: string) {
