@@ -20,11 +20,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
+  canCpgRevertDraft,
   isAwaitingHod,
   isDraftStage,
   registerWithCpgCommittee,
   revertCpgRegistration,
+  revertDraftCpgDecision,
   specialtiesQuery,
   visibleRegistrationsQuery,
   type GuidelineRegistration,
@@ -90,6 +93,20 @@ function CpgApprovalsPage() {
       toast.error(error instanceof Error ? error.message : "Could not revert this registration.");
     }
   }
+
+  async function revertDraft(id: string) {
+    try {
+      await revertDraftCpgDecision(id);
+      await refresh();
+      toast.success("Draft decision reverted", {
+        description: "The draft is awaiting CPG Committee review again.",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not revert this decision.");
+    }
+  }
+
+
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
 
@@ -248,6 +265,22 @@ function CpgApprovalsPage() {
                           onDone={refresh}
                         />
                       </>
+                    )}
+                    {canCpgRevertDraft(r.status) && (
+                      <ConfirmDialog
+                        trigger={
+                          <Button variant="outline" size="sm">
+                            <Undo2 className="mr-1.5 size-4" aria-hidden="true" />
+                            Revert decision
+                          </Button>
+                        }
+                        title="Revert this draft decision?"
+                        description="The draft will return to awaiting CPG Committee review so the decision can be taken again. The authors and Head(s) of Department will see the updated status."
+                        confirmLabel="Revert decision"
+                        cancelLabel="Keep decision"
+                        variant="destructive"
+                        onConfirm={() => revertDraft(r.id)}
+                      />
                     )}
                   </div>
                 </div>

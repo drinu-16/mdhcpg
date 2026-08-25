@@ -11,9 +11,11 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 import {
   approveByHeadOfDepartment,
+  canHeadRevertDraft,
   isAwaitingHod,
   isDraftStage,
   registrationStatusLabel,
+  revertDraftHeadDecision,
   revertHeadOfDepartmentApproval,
   specialtiesQuery,
   visibleRegistrationsQuery,
@@ -80,6 +82,17 @@ function DepartmentApprovalsPage() {
     }
   }
 
+  async function revertDraftDecision(id: string) {
+    try {
+      await revertDraftHeadDecision(id);
+      await refresh();
+      toast.success("Draft decision reverted", {
+        description: "The draft is awaiting your review again.",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not revert this decision.");
+    }
+  }
 
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
@@ -192,8 +205,27 @@ function DepartmentApprovalsPage() {
                         {r.draft_changes_note}
                       </p>
                     )}
-                    <DraftFileLink registration={r} />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <DraftFileLink registration={r} />
+                      {canHeadRevertDraft(r.status) && (
+                        <ConfirmDialog
+                          trigger={
+                            <Button variant="outline" size="sm">
+                              <Undo2 className="mr-2 size-4" aria-hidden="true" />
+                              Revert decision
+                            </Button>
+                          }
+                          title="Revert your draft decision?"
+                          description="The draft will return to “Draft sent to Head of Department for Review” so you can decide again. The authors and the CPG Committee will see the updated status."
+                          confirmLabel="Revert decision"
+                          cancelLabel="Keep decision"
+                          variant="destructive"
+                          onConfirm={() => revertDraftDecision(r.id)}
+                        />
+                      )}
+                    </div>
                   </div>
+
                 ) : (
 
                   <p className="text-xs text-muted-foreground">
