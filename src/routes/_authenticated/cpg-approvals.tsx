@@ -200,26 +200,54 @@ function CpgApprovalsPage() {
       </div>
 
       <section className="surface-card space-y-4 p-5">
-        <h2 className="font-display text-xl font-semibold tracking-tight">Drafts Sent for Departmental Review</h2>
+        <h2 className="font-display text-xl font-semibold tracking-tight">Guideline Drafts</h2>
         <p className="text-xs text-muted-foreground">
-          Registered guidelines whose authors have submitted a first draft to the Head of Department for review.
+          Drafts submitted by guideline development groups, from departmental review through to approval
+          for peer review.
         </p>
-        {draftSentApplications.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No drafts awaiting departmental review.</p>
+        {draftApplications.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No guideline drafts have been submitted yet.</p>
         ) : (
           <ul className="space-y-3">
-            {draftSentApplications.map((r) => (
-              <RegistrationCard
-                key={r.id}
-                registration={r}
-                specialties={specialties}
-                showStatusTag={false}
-              >
+            {draftApplications.map((r) => (
+              <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                <div className="space-y-3">
+                  {r.draft_changes_note && (
+                    <p className="whitespace-pre-line rounded-md bg-muted p-3 text-xs text-muted-foreground">
+                      Changes requested{r.draft_changes_by ? ` by ${r.draft_changes_by}` : ""}:{"\n"}
+                      {r.draft_changes_note}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <DraftFileLink registration={r} />
+                    {r.status === "draft_pending_cpg" && (
+                      <>
+                        <DraftDecisionDialog
+                          registration={r}
+                          specialties={specialties}
+                          decidedBy={committeeName}
+                          stage="cpg"
+                          decision="approve"
+                          onDone={refresh}
+                        />
+                        <DraftDecisionDialog
+                          registration={r}
+                          specialties={specialties}
+                          decidedBy={committeeName}
+                          stage="cpg"
+                          decision="changes"
+                          onDone={refresh}
+                        />
+                      </>
+                    )}
+                  </div>
+                </div>
               </RegistrationCard>
             ))}
           </ul>
         )}
       </section>
+
     </div>
   );
 }
