@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Undo2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RemindHeadDialog } from "@/components/RemindHeadDialog";
+import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
+import { DraftFileLink } from "@/components/DraftFileLink";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,8 +19,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 import {
   isAwaitingHod,
+  isDraftStage,
   registerWithCpgCommittee,
   revertCpgRegistration,
   specialtiesQuery,
@@ -54,6 +58,7 @@ type Specialty = { id: string; name: string; slug: string };
 function CpgApprovalsPage() {
   const queryClient = useQueryClient();
   const { isAdmin, loading, user } = useAuth();
+  const { data: profile } = useProfile();
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: registrations = [] } = useQuery(visibleRegistrationsQuery);
 
