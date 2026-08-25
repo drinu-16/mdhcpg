@@ -131,6 +131,10 @@ export type RegistrationStatus =
   | "changes_requested"
   | "revised_pending_hod"
   | "draft_sent_to_hod"
+  | "draft_changes_requested"
+  | "draft_pending_cpg"
+  | "draft_cpg_changes_requested"
+  | "approved_for_peer_review"
   | "pending_cpg"
   | "registered";
 
@@ -140,6 +144,10 @@ export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   changes_requested: "Changes Requested",
   revised_pending_hod: "Revised Submission Pending Approval",
   draft_sent_to_hod: "Draft sent to Head of Department for Review",
+  draft_changes_requested: "Draft Changes Requested by Head of Department",
+  draft_pending_cpg: "Draft approved by Head of Department, awaiting CPG Committee Review",
+  draft_cpg_changes_requested: "Draft Changes Requested by CPG Committee",
+  approved_for_peer_review: "Approved for Peer Review",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
@@ -154,8 +162,24 @@ export const AWAITING_HOD_STATUSES = [
 
 export const isAwaitingHod = (status: string) => AWAITING_HOD_STATUSES.includes(status);
 
+/** Statuses belonging to the draft (post-registration) review cycle. */
+export const DRAFT_STATUSES = [
+  "draft_sent_to_hod",
+  "draft_changes_requested",
+  "draft_pending_cpg",
+  "draft_cpg_changes_requested",
+  "approved_for_peer_review",
+];
+
+export const isDraftStage = (status: string) => DRAFT_STATUSES.includes(status);
+
+/** Authors may upload a revised draft at these stages. */
+export const canResubmitDraft = (status: string) =>
+  status === "draft_changes_requested" || status === "draft_cpg_changes_requested";
+
 /** An author may still edit or withdraw their own application at these stages. */
 export const isAuthorEditable = (status: string) => isAwaitingHod(status);
+
 
 
 export function registrationStatusLabel(status: string) {
@@ -176,11 +200,21 @@ export type GuidelineRegistration = {
   hod_approved_by: string | null;
   cpg_approved_at: string | null;
   draft_sent_at: string | null;
+  draft_file_path: string | null;
+  draft_file_name: string | null;
+  draft_version: number;
+  draft_hod_approved_at: string | null;
+  draft_hod_approved_by: string | null;
+  draft_cpg_approved_at: string | null;
+  draft_cpg_approved_by: string | null;
+  draft_changes_note: string | null;
+  draft_changes_by: string | null;
+  draft_changes_at: string | null;
   created_at: string;
 };
 
 const REGISTRATION_COLUMNS =
-  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,draft_sent_at,created_at";
+  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,draft_sent_at,draft_file_path,draft_file_name,draft_version,draft_hod_approved_at,draft_hod_approved_by,draft_cpg_approved_at,draft_cpg_approved_by,draft_changes_note,draft_changes_by,draft_changes_at,created_at";
 
 async function fetchRegistrations(): Promise<GuidelineRegistration[]> {
   const { data, error } = await supabase
@@ -266,14 +300,86 @@ export async function revertCpgRegistration(id: string) {
   if (error) throw error;
 }
 
+/** Upload a draft document to the shared documents store and return its path. */
+export async function uploadDraftFile(registrationId: string, file: File) {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+  const path = `drafts/${registrationId}/${Date.now()}-${safeName}`;
+  const { error } = await supabase.storage.from("guidelines").upload(path, file, { upsert: false });
+  if (error) throw error;
+  return path;
+}
+
 /** Mark a registration as having its draft sent to the Head(s) of Department for review. */
-export async function submitDraftForHodReview(id: string) {
+export async function submitDraftForHodReview(
+  id: string,
+  draft?: { path: string; name: string; version: number },
+) {
   const { error } = await supabase
     .from("guideline_registrations")
-    .update({ status: "draft_sent_to_hod", draft_sent_at: new Date().toISOString() } as never)
+    .update({
+      status: "draft_sent_to_hod",
+      draft_sent_at: new Date().toISOString(),
+      ...(draft
+        ? {
+            draft_file_path: draft.path,
+            draft_file_name: draft.name,
+            draft_version: draft.version,
+            draft_changes_note: null,
+            draft_changes_by: null,
+            draft_changes_at: null,
+          }
+        : {}),
+    } as never)
     .eq("id", id);
   if (error) throw error;
 }
+
+/** Head of Department approves the submitted draft — it moves to CPG Committee review. */
+export async function approveDraftByHead(id: string, headName: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "draft_pending_cpg",
+      draft_hod_approved_at: new Date().toISOString(),
+      draft_hod_approved_by: headName,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Head of Department or CPG Committee requests changes to the submitted draft. */
+export async function requestDraftChanges(
+  id: string,
+  by: string,
+  note: string,
+  stage: "hod" | "cpg",
+) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: stage === "hod" ? "draft_changes_requested" : "draft_cpg_changes_requested",
+      draft_changes_note: note,
+      draft_changes_by: by,
+      draft_changes_at: new Date().toISOString(),
+      ...(stage === "cpg" ? {} : { draft_hod_approved_at: null, draft_hod_approved_by: null }),
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** CPG Committee approves the draft for peer review. */
+export async function approveDraftForPeerReview(id: string, by: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "approved_for_peer_review",
+      draft_cpg_approved_at: new Date().toISOString(),
+      draft_cpg_approved_by: by,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
 
 export type RegistrationEdit = {
   title: string;

@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Undo2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RemindHeadDialog } from "@/components/RemindHeadDialog";
+import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
+import { DraftFileLink } from "@/components/DraftFileLink";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,8 +19,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 import {
   isAwaitingHod,
+  isDraftStage,
   registerWithCpgCommittee,
   revertCpgRegistration,
   specialtiesQuery,
@@ -54,6 +58,7 @@ type Specialty = { id: string; name: string; slug: string };
 function CpgApprovalsPage() {
   const queryClient = useQueryClient();
   const { isAdmin, loading, user } = useAuth();
+  const { data: profile } = useProfile();
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: registrations = [] } = useQuery(visibleRegistrationsQuery);
 
@@ -104,7 +109,11 @@ function CpgApprovalsPage() {
 
   const approvedApplications = registrations.filter((r) => r.status === "pending_cpg");
   const registeredApplications = registrations.filter((r) => r.status === "registered");
-  const draftSentApplications = registrations.filter((r) => r.status === "draft_sent_to_hod");
+  const draftApplications = registrations.filter((r) => isDraftStage(r.status));
+  const committeeName = profile?.full_name
+    ? `${profile.full_name} (MDH CPG Committee)`
+    : "MDH CPG Committee";
+
 
   return (
     <div className="space-y-6">
@@ -200,26 +209,54 @@ function CpgApprovalsPage() {
       </div>
 
       <section className="surface-card space-y-4 p-5">
-        <h2 className="font-display text-xl font-semibold tracking-tight">Drafts Sent for Departmental Review</h2>
+        <h2 className="font-display text-xl font-semibold tracking-tight">Guideline Drafts</h2>
         <p className="text-xs text-muted-foreground">
-          Registered guidelines whose authors have submitted a first draft to the Head of Department for review.
+          Drafts submitted by guideline development groups, from departmental review through to approval
+          for peer review.
         </p>
-        {draftSentApplications.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No drafts awaiting departmental review.</p>
+        {draftApplications.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No guideline drafts have been submitted yet.</p>
         ) : (
           <ul className="space-y-3">
-            {draftSentApplications.map((r) => (
-              <RegistrationCard
-                key={r.id}
-                registration={r}
-                specialties={specialties}
-                showStatusTag={false}
-              >
+            {draftApplications.map((r) => (
+              <RegistrationCard key={r.id} registration={r} specialties={specialties}>
+                <div className="space-y-3">
+                  {r.draft_changes_note && (
+                    <p className="whitespace-pre-line rounded-md bg-muted p-3 text-xs text-muted-foreground">
+                      Changes requested{r.draft_changes_by ? ` by ${r.draft_changes_by}` : ""}:{"\n"}
+                      {r.draft_changes_note}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <DraftFileLink registration={r} />
+                    {r.status === "draft_pending_cpg" && (
+                      <>
+                        <DraftDecisionDialog
+                          registration={r}
+                          specialties={specialties}
+                          decidedBy={committeeName}
+                          stage="cpg"
+                          decision="approve"
+                          onDone={refresh}
+                        />
+                        <DraftDecisionDialog
+                          registration={r}
+                          specialties={specialties}
+                          decidedBy={committeeName}
+                          stage="cpg"
+                          decision="changes"
+                          onDone={refresh}
+                        />
+                      </>
+                    )}
+                  </div>
+                </div>
               </RegistrationCard>
             ))}
           </ul>
         )}
       </section>
+
     </div>
   );
 }

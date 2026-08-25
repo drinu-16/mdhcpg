@@ -5,15 +5,20 @@ import { Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RequestChangesDialog } from "@/components/RequestChangesDialog";
+import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
+import { DraftFileLink } from "@/components/DraftFileLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 import {
   approveByHeadOfDepartment,
   isAwaitingHod,
+  isDraftStage,
+  registrationStatusLabel,
   revertHeadOfDepartmentApproval,
   specialtiesQuery,
   visibleRegistrationsQuery,
 } from "@/lib/repository";
+
 
 
 export const Route = createFileRoute("/_authenticated/department-approvals")({
@@ -46,6 +51,9 @@ function DepartmentApprovalsPage() {
   const headIds = new Set(departments.map((d) => d.specialty_id));
   const mine = registrations.filter((r) => r.department_ids.some((id) => headIds.has(id)));
   const headName = departments[0]?.name ?? "Head of Department";
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
+
 
   async function approve(id: string) {
     try {
@@ -149,10 +157,45 @@ function DepartmentApprovalsPage() {
                     />
                   </div>
                 ) : r.status === "draft_sent_to_hod" ? (
-                  <p className="text-xs font-medium text-orange-700">
-                    The authors have submitted the first draft of this guideline for your review.
-                  </p>
+                  <div className="space-y-3">
+                    <p className="text-xs font-medium text-orange-700">
+                      The authors have submitted a draft of this guideline for your review.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <DraftFileLink registration={r} />
+                      <DraftDecisionDialog
+                        registration={r}
+                        specialties={specialties}
+                        decidedBy={headName}
+                        stage="hod"
+                        decision="approve"
+                        onDone={refresh}
+                      />
+                      <DraftDecisionDialog
+                        registration={r}
+                        specialties={specialties}
+                        decidedBy={headName}
+                        stage="hod"
+                        decision="changes"
+                        onDone={refresh}
+                      />
+                    </div>
+                  </div>
+                ) : isDraftStage(r.status) ? (
+                  <div className="space-y-2">
+                    <p className="text-xs text-muted-foreground">
+                      {registrationStatusLabel(r.status)}
+                      {r.draft_changes_note ? " — changes requested:" : ""}
+                    </p>
+                    {r.draft_changes_note && (
+                      <p className="whitespace-pre-line rounded-md bg-muted p-3 text-xs text-muted-foreground">
+                        {r.draft_changes_note}
+                      </p>
+                    )}
+                    <DraftFileLink registration={r} />
+                  </div>
                 ) : (
+
                   <p className="text-xs text-muted-foreground">
                     You have already approved this application.
                   </p>

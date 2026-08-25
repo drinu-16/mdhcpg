@@ -28,28 +28,13 @@ import {
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CPG_TEAM, HEADS_OF_DEPARTMENT } from "@/lib/heads-of-department";
 import {
+  canResubmitDraft,
   myRegistrationsQuery,
   specialtiesQuery,
   submitDraftForHodReview,
+  uploadDraftFile,
   type GuidelineRegistration,
 } from "@/lib/repository";
-
-const SUBMISSION_KEY = "mdh-cpg-draft-submissions";
-
-function readSubmissions(): Record<string, { at: string; file: string }> {
-  if (typeof window === "undefined") return {};
-  try {
-    return JSON.parse(window.localStorage.getItem(SUBMISSION_KEY) ?? "{}");
-  } catch {
-    return {};
-  }
-}
-
-function writeSubmission(id: string, file: string) {
-  const all = readSubmissions();
-  all[id] = { at: new Date().toISOString(), file };
-  window.localStorage.setItem(SUBMISSION_KEY, JSON.stringify(all));
-}
 
 export function SubmitDraftDialog({
   registration: preselected,
@@ -71,8 +56,11 @@ export function SubmitDraftDialog({
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
 
-  const registeredGuidelines = registrations.filter((r) => r.status === "registered");
+  const registeredGuidelines = registrations.filter(
+    (r) => r.status === "registered" || canResubmitDraft(r.status),
+  );
   const registration = preselected ?? registeredGuidelines.find((r) => r.id === registrationId);
+  const isRevision = !!registration && canResubmitDraft(registration.status);
 
   const recipients = useMemo(() => {
     if (!registration) return { to: [] as string[], cc: [] as string[], headNames: [] as string[] };
@@ -102,8 +90,12 @@ export function SubmitDraftDialog({
     if (!registration || !file) return;
     setSending(true);
     try {
-      writeSubmission(registration.id, file.name);
-      await submitDraftForHodReview(registration.id);
+      const path = await uploadDraftFile(registration.id, file);
+      await submitDraftForHodReview(registration.id, {
+        path,
+        name: file.name,
+        version: (registration.draft_version ?? 0) + 1,
+      });
       await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
       setOpen(false);
       setFile(null);
@@ -111,16 +103,17 @@ export function SubmitDraftDialog({
       setRegistrationId("");
       toast.success(`Draft sent to ${recipients.headNames.join(", ")}`, {
         description:
-          "The guideline status is now “Draft sent to Head of Department for Review”. Demonstration mode: no live emails are sent yet.",
+          "The guideline status is now “Draft sent to Head of Department for Review”. The authors, Head(s) of Department and CPG Committee can open the draft in the app. Demonstration mode: no live emails are sent yet.",
       });
     } catch (err) {
-      toast.error("Could not update the guideline status", {
+      toast.error("Could not submit the draft", {
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {
       setSending(false);
     }
   }
+
 
   const defaultTrigger = (
     <Button className="mt-2">
@@ -134,13 +127,25 @@ export function SubmitDraftDialog({
       <DialogTrigger asChild>{trigger ?? defaultTrigger}</DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Submit draft for Head of Department review</DialogTitle>
+          <DialogTitle>
+            {isRevision ? "Submit revised draft for review" : "Submit draft for Head of Department review"}
+          </DialogTitle>
           <DialogDescription>
             {preselected
-              ? `Attach the draft document for “${preselected.title}” and send it to the relevant Head(s) of Department.`
+              ? `Attach the ${isRevision ? "revised " : ""}draft document for “${preselected.title}” and send it to the relevant Head(s) of Department.`
               : "Choose one of your registered guidelines, attach the draft document and send it to the relevant Head(s) of Department."}
           </DialogDescription>
         </DialogHeader>
+
+        {registration?.draft_changes_note && canResubmitDraft(registration.status) && (
+          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+            <p className="font-semibold">
+              Changes requested{registration.draft_changes_by ? ` by ${registration.draft_changes_by}` : ""}
+            </p>
+            <p className="mt-1 whitespace-pre-line">{registration.draft_changes_note}</p>
+          </div>
+        )}
+
 
         <div className="space-y-4">
           {!preselected && (
