@@ -1,8 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  canResubmitDraft,
   deleteRegistration,
   isAuthorEditable,
+  isDraftStage,
+  registrationStatusLabel,
   myRegistrationsQuery,
   specialtiesQuery,
   type GuidelineRegistration,
@@ -29,6 +32,7 @@ import { splitName, useProfile } from "@/hooks/useProfile";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { EditRegistrationDialog } from "@/components/EditRegistrationDialog";
 import { SubmitDraftDialog } from "@/components/SubmitDraftDialog";
+import { DraftFileLink } from "@/components/DraftFileLink";
 import { Upload } from "lucide-react";
 
 type Specialty = { id: string; name: string; slug: string };
@@ -341,6 +345,30 @@ function ProfilePage() {
                       </Button>
                     }
                   />
+                ) : isDraftStage(r.status) ? (
+                  <div className="space-y-3">
+                    <p className="text-xs text-muted-foreground">{registrationStatusLabel(r.status)}</p>
+                    {r.draft_changes_note && (
+                      <p className="whitespace-pre-line rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                        Changes requested{r.draft_changes_by ? ` by ${r.draft_changes_by}` : ""}:{"\n"}
+                        {r.draft_changes_note}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <DraftFileLink registration={r} />
+                      {canResubmitDraft(r.status) && (
+                        <SubmitDraftDialog
+                          registration={r}
+                          trigger={
+                            <Button>
+                              <Upload className="mr-1.5 size-4" />
+                              Upload revised draft
+                            </Button>
+                          }
+                        />
+                      )}
+                    </div>
+                  </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">
                     This application has been approved and can no longer be edited.
