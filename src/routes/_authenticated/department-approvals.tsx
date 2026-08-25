@@ -5,15 +5,20 @@ import { Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RequestChangesDialog } from "@/components/RequestChangesDialog";
+import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
+import { DraftFileLink } from "@/components/DraftFileLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 import {
   approveByHeadOfDepartment,
   isAwaitingHod,
+  isDraftStage,
+  registrationStatusLabel,
   revertHeadOfDepartmentApproval,
   specialtiesQuery,
   visibleRegistrationsQuery,
 } from "@/lib/repository";
+
 
 
 export const Route = createFileRoute("/_authenticated/department-approvals")({
