@@ -380,6 +380,52 @@ export async function approveDraftForPeerReview(id: string, by: string) {
   if (error) throw error;
 }
 
+/**
+ * Head of Department undoes their draft decision (approval or requested changes)
+ * — the draft returns to awaiting departmental review.
+ */
+export async function revertDraftHeadDecision(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "draft_sent_to_hod",
+      draft_hod_approved_at: null,
+      draft_hod_approved_by: null,
+      draft_changes_note: null,
+      draft_changes_by: null,
+      draft_changes_at: null,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/**
+ * CPG Committee undoes their draft decision (peer-review approval or requested changes)
+ * — the draft returns to awaiting CPG Committee review.
+ */
+export async function revertDraftCpgDecision(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "draft_pending_cpg",
+      draft_cpg_approved_at: null,
+      draft_cpg_approved_by: null,
+      draft_changes_note: null,
+      draft_changes_by: null,
+      draft_changes_at: null,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Draft statuses a Head of Department can undo. */
+export const canHeadRevertDraft = (status: string) =>
+  status === "draft_pending_cpg" || status === "draft_changes_requested";
+
+/** Draft statuses the CPG Committee can undo. */
+export const canCpgRevertDraft = (status: string) =>
+  status === "approved_for_peer_review" || status === "draft_cpg_changes_requested";
+
 
 export type RegistrationEdit = {
   title: string;
