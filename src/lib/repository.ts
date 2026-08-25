@@ -300,14 +300,89 @@ export async function revertCpgRegistration(id: string) {
   if (error) throw error;
 }
 
+/** Upload a draft document to the shared documents store and return its path. */
+export async function uploadDraftFile(registrationId: string, file: File) {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+  const path = `drafts/${registrationId}/${Date.now()}-${safeName}`;
+  const { error } = await supabase.storage.from("guidelines").upload(path, file, {
+    upsert: false,
+    contentType: file.type || undefined,
+  });
+  if (error) throw error;
+  return path;
+}
+
 /** Mark a registration as having its draft sent to the Head(s) of Department for review. */
-export async function submitDraftForHodReview(id: string) {
+export async function submitDraftForHodReview(
+  id: string,
+  draft?: { path: string; name: string; version: number },
+) {
   const { error } = await supabase
     .from("guideline_registrations")
-    .update({ status: "draft_sent_to_hod", draft_sent_at: new Date().toISOString() } as never)
+    .update({
+      status: "draft_sent_to_hod",
+      draft_sent_at: new Date().toISOString(),
+      ...(draft
+        ? {
+            draft_file_path: draft.path,
+            draft_file_name: draft.name,
+            draft_version: draft.version,
+            draft_changes_note: null,
+            draft_changes_by: null,
+            draft_changes_at: null,
+          }
+        : {}),
+    } as never)
     .eq("id", id);
   if (error) throw error;
 }
+
+/** Head of Department approves the submitted draft — it moves to CPG Committee review. */
+export async function approveDraftByHead(id: string, headName: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "draft_pending_cpg",
+      draft_hod_approved_at: new Date().toISOString(),
+      draft_hod_approved_by: headName,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Head of Department or CPG Committee requests changes to the submitted draft. */
+export async function requestDraftChanges(
+  id: string,
+  by: string,
+  note: string,
+  stage: "hod" | "cpg",
+) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: stage === "hod" ? "draft_changes_requested" : "draft_cpg_changes_requested",
+      draft_changes_note: note,
+      draft_changes_by: by,
+      draft_changes_at: new Date().toISOString(),
+      ...(stage === "cpg" ? {} : { draft_hod_approved_at: null, draft_hod_approved_by: null }),
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** CPG Committee approves the draft for peer review. */
+export async function approveDraftForPeerReview(id: string, by: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "approved_for_peer_review",
+      draft_cpg_approved_at: new Date().toISOString(),
+      draft_cpg_approved_by: by,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
 
 export type RegistrationEdit = {
   title: string;
