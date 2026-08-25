@@ -304,10 +304,7 @@ export async function revertCpgRegistration(id: string) {
 export async function uploadDraftFile(registrationId: string, file: File) {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
   const path = `drafts/${registrationId}/${Date.now()}-${safeName}`;
-  const { error } = await supabase.storage.from("guidelines").upload(path, file, {
-    upsert: false,
-    contentType: file.type || undefined,
-  });
+  const { error } = await supabase.storage.from("guidelines").upload(path, file, { upsert: false });
   if (error) throw error;
   return path;
 }
