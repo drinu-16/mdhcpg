@@ -66,10 +66,10 @@ export function buildMailshotContent(data: MailshotData): MailshotContent {
   }
 
   return {
-    circularNo: `${today.getFullYear()}/____`,
-    date: formatDate(today),
-    to: "All Heads of Department, Clinical Chairpersons and Section Managers",
-    subject: `Peer review — new Clinical Practice Guideline: ${data.title}`,
+    circularNo: MAILSHOT_HEADER.circularNo,
+    date: MAILSHOT_HEADER.date,
+    to: MAILSHOT_HEADER.to,
+    subject: MAILSHOT_HEADER.subject,
     heading: `Guideline on ${data.title}`,
     paragraphs: [
       "Dear Colleagues,",
