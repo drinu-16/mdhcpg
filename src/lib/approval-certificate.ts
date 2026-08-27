@@ -25,6 +25,22 @@ export function formatApprovalDate(value: string | null) {
   });
 }
 
+export const CERTIFICATE_FOOTNOTE =
+  "*This is an automatically generated document that can only be created when the relevant Head of Department approves a guideline for peer review with the CPG Committee*";
+
+export function certificateStatement(data: ApprovalCertificateData) {
+  const approvedOn = formatApprovalDate(data.approvedOn);
+  const gdgNames = data.gdg.map((n) => n.trim()).filter(Boolean);
+  const headRole = data.departments ? ` (Chairperson, Department of ${data.departments})` : "";
+  return `This is to acknowledge that the Clinical Practice Guideline (CPG) entitled “${data.title}”${
+    data.departments ? ` (${data.departments})` : ""
+  }, developed by the Guideline Development Group (GDG) comprising ${
+    gdgNames.length ? gdgNames.join(", ") : "the registered authors"
+  }, has been reviewed and approved by ${data.headName}${headRole}${
+    approvedOn ? ` on ${approvedOn}` : ""
+  }.`;
+}
+
 export async function buildApprovalCertificate(
   data: ApprovalCertificateData,
 ): Promise<ApprovalCertificateFile> {
@@ -59,17 +75,7 @@ export async function buildApprovalCertificate(
   doc.setFontSize(11.5);
   doc.setTextColor(20, 20, 20);
 
-  const approvedOn = formatApprovalDate(data.approvedOn);
-  const gdgNames = data.gdg.map((n) => n.trim()).filter(Boolean);
-  const headRole = data.departments ? ` (Chairperson, Department of ${data.departments})` : "";
-  const statement = `This is to acknowledge that the Clinical Practice Guideline (CPG) entitled “${data.title}”${
-    data.departments ? ` (${data.departments})` : ""
-  }, developed by the Guideline Development Group (GDG) comprising ${
-    gdgNames.length ? gdgNames.join(", ") : "the registered authors"
-  }, has been reviewed and approved by ${data.headName}${headRole}${
-    approvedOn ? ` on ${approvedOn}` : ""
-  }.`;
-
+  const statement = certificateStatement(data);
 
   const lines = doc.splitTextToSize(statement, width) as string[];
   doc.text(lines, margin, y, { lineHeightFactor: 1.5 });
@@ -79,10 +85,7 @@ export async function buildApprovalCertificate(
   doc.setFont("times", "italic");
   doc.setFontSize(9.5);
   doc.setTextColor(90, 90, 90);
-  const footnote = doc.splitTextToSize(
-    "*This is an automatically generated document that can only be created when the relevant Head of Department approves a guideline for peer review with the CPG Committee*",
-    width,
-  ) as string[];
+  const footnote = doc.splitTextToSize(CERTIFICATE_FOOTNOTE, width) as string[];
   doc.text(footnote, margin, y, { lineHeightFactor: 1.4 });
 
   return {

@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, FileWarning } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { CERTIFICATE_FOOTNOTE } from "@/lib/approval-certificate";
 
 type StoredCertificate = {
   dataUri: string;
   name: string;
+  statement?: string;
 };
 
 export const Route = createFileRoute("/_authenticated/certificate-preview")({
@@ -36,7 +38,8 @@ export const Route = createFileRoute("/_authenticated/certificate-preview")({
 function CertificatePreviewPage() {
   const { key, download } = Route.useSearch();
   const [certificate, setCertificate] = useState<StoredCertificate | null>(null);
-  const [pdfUrl, setPdfUrl] = useState("");
+  const downloadRef = useRef<HTMLAnchorElement>(null);
+  const autoDownloaded = useRef(false);
 
   useEffect(() => {
     if (!key) return;
@@ -50,49 +53,19 @@ function CertificatePreviewPage() {
   }, [key]);
 
   useEffect(() => {
-    if (!certificate) return undefined;
-    const commaIndex = certificate.dataUri.indexOf(",");
-    if (commaIndex < 0) return undefined;
+    if (!certificate || !download || autoDownloaded.current) return;
+    autoDownloaded.current = true;
+    downloadRef.current?.click();
+  }, [certificate, download]);
 
-    try {
-      const bytes = window.atob(certificate.dataUri.slice(commaIndex + 1));
-      const buffer = new Uint8Array(bytes.length);
-      for (let index = 0; index < bytes.length; index += 1) {
-        buffer[index] = bytes.charCodeAt(index);
-      }
-      const url = URL.createObjectURL(new Blob([buffer], { type: "application/pdf" }));
-      setPdfUrl(url);
-      return () => URL.revokeObjectURL(url);
-    } catch {
-      setPdfUrl("");
-      return undefined;
-    }
-  }, [certificate]);
-
-  function triggerDownload() {
-    if (!certificate || !pdfUrl) return;
-    const link = document.createElement("a");
-    link.href = pdfUrl;
-    link.download = certificate.name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  }
-
-  useEffect(() => {
-    if (certificate && pdfUrl && download) triggerDownload();
-  }, [certificate, pdfUrl, download]);
-
-  if (!certificate || !pdfUrl) {
+  if (!certificate) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-6">
+      <main className="flex min-h-[70vh] items-center justify-center p-6">
         <div className="max-w-md space-y-3 text-center">
           <FileWarning className="mx-auto size-8 text-muted-foreground" />
           <h1 className="font-display text-xl font-semibold">Certificate unavailable</h1>
           <p className="text-sm text-muted-foreground">
-            {certificate
-              ? "Preparing the PDF preview…"
-              : "Return to the approval screen and generate the certificate again."}
+            Return to the approval screen and generate the certificate again.
           </p>
         </div>
       </main>
@@ -100,23 +73,43 @@ function CertificatePreviewPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-muted">
-      <header className="flex items-center justify-between gap-4 border-b bg-background px-4 py-3 sm:px-6">
-        <div className="min-w-0">
-          <h1 className="truncate font-display text-base font-semibold">Head of Department Approval</h1>
-          <p className="truncate text-xs text-muted-foreground">{certificate.name}</p>
+    <main className="bg-muted px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-3xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-base font-semibold">
+              Head of Department Approval
+            </h1>
+            <p className="truncate text-xs text-muted-foreground">{certificate.name}</p>
+          </div>
+          <Button asChild>
+            <a ref={downloadRef} href={certificate.dataUri} download={certificate.name}>
+              <Download className="size-4" />
+              Download PDF
+            </a>
+          </Button>
         </div>
-        <Button type="button" onClick={triggerDownload}>
-          <Download className="size-4" />
-          Download PDF
-        </Button>
-      </header>
-      <iframe
-        src={pdfUrl}
-        title="Head of Department approval certificate"
-        aria-label="Head of Department approval certificate"
-        className="min-h-0 flex-1 bg-background"
-      />
+
+        <article className="mx-auto space-y-8 rounded-md border bg-background px-10 py-14 shadow-sm sm:px-16">
+          <header className="space-y-2 text-center">
+            <p className="font-display text-lg font-bold text-primary">Mater Dei Hospital</p>
+            <p className="font-display text-base font-semibold text-primary">
+              Clinical Practice Guidelines Committee
+            </p>
+            <hr className="mt-4 border-primary" />
+          </header>
+
+          <h2 className="text-center font-display text-lg font-semibold text-primary">
+            Head of Department Approval
+          </h2>
+
+          <p className="text-[15px] leading-8 text-foreground">{certificate.statement}</p>
+
+          <p className="text-xs italic leading-relaxed text-muted-foreground">
+            {CERTIFICATE_FOOTNOTE}
+          </p>
+        </article>
+      </div>
     </main>
   );
 }
