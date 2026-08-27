@@ -27,6 +27,7 @@ import { CPG_TEAM, HEADS_OF_DEPARTMENT } from "@/lib/heads-of-department";
 import {
   approvalCertificateFileName,
   buildApprovalCertificate,
+  certificateStatement,
   formatApprovalDate,
 } from "@/lib/approval-certificate";
 
