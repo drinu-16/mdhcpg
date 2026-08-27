@@ -85,78 +85,76 @@ export const MAILSHOT_INTRO = [
   "You are kindly requested to ensure that the employees falling under your charge confirm that they have seen the undermentioned circular by signing a copy. A copy should be displayed on the Notice Board held for the purpose in your Section.",
 ];
 
+const MAILSHOT_TEMPLATE_URL = "/documents/mdh-registry-mailshot-template.docx";
+
+function escapeXml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Fills the original Registry HRA template (kept byte-for-byte apart from the
+ * placeholder text) so the circular keeps the exact Word formatting.
+ */
 export async function buildMailshotDocument(content: MailshotContent) {
-  const { Document, Packer, Paragraph, TextRun, AlignmentType } = await import("docx");
+  const JSZip = (await import("jszip")).default;
 
-  const line = (text: string, opts?: { bold?: boolean; italics?: boolean; size?: number }) =>
-    new Paragraph({
-      spacing: { after: 160 },
-      children: [
-        new TextRun({
-          text,
-          bold: opts?.bold ?? false,
-          italics: opts?.italics ?? false,
-          size: opts?.size ?? 22,
-        }),
-      ],
-    });
+  const response = await fetch(MAILSHOT_TEMPLATE_URL);
+  if (!response.ok) throw new Error("Mailshot template could not be loaded");
+  const zip = await JSZip.loadAsync(await response.arrayBuffer());
 
+  const documentFile = zip.file("word/document.xml");
+  if (!documentFile) throw new Error("Mailshot template is malformed");
+  let xml = await documentFile.async("string");
 
-  const labelled = (label: string, value: string) =>
-    new Paragraph({
-      spacing: { after: 120 },
-      children: [
-        new TextRun({ text: `${label} `, bold: true, size: 22 }),
-        new TextRun({ text: value, size: 22 }),
-      ],
-    });
+  // Repeat the signatory name/role block once per signatory.
+  const start = xml.indexOf("<!--SIG_START-->");
+  const end = xml.indexOf("<!--SIG_END-->");
+  if (start !== -1 && end !== -1) {
+    const block = xml.slice(start + "<!--SIG_START-->".length, end);
+    const signatories = content.signatories.length
+      ? content.signatories
+      : [{ name: "", role: "" }];
+    const rendered = signatories
+      .map((s) =>
+        block
+          .replace(/\{\{SIG_NAME\}\}/g, escapeXml(s.name))
+          .replace(/\{\{SIG_ROLE\}\}/g, escapeXml(s.role)),
+      )
+      .join("");
+    xml = xml.slice(0, start) + rendered + xml.slice(end + "<!--SIG_END-->".length);
+  }
 
-  const doc = new Document({
-    styles: { default: { document: { run: { font: "Arial", size: 22 } } } },
-    sections: [
-      {
-        properties: {
-          page: {
-            size: { width: 11906, height: 16838 },
-            margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 },
-          },
-        },
-        children: [
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            spacing: { after: 240 },
-            children: [
-              new TextRun({ text: "MATER DEI HOSPITAL", bold: true, size: 26 }),
-            ],
-          }),
-          line("HUMAN RESOURCES AND ADMINISTRATION", { bold: true }),
-          labelled("MDH CIRCULAR NO:", content.circularNo),
-          labelled("DATE:", content.date),
-          labelled("TO:", content.to),
-          labelled("Subject:", content.subject),
-          ...MAILSHOT_INTRO.map((p) => line(p)),
-          line("Human Resources and Administration", { bold: true }),
-          line(content.heading, { bold: true }),
-          ...content.paragraphs.map((p) => line(p)),
-          line(content.feedbackEmail),
-          line(content.closing),
-          ...content.signatories.flatMap((s) => [
-            new Paragraph({
-              spacing: { after: 0 },
-              children: [new TextRun({ text: s.name, bold: true, size: 22 })],
-            }),
-            new Paragraph({
-              spacing: { after: 160 },
-              children: [new TextRun({ text: s.role, size: 22 })],
-            }),
-          ]),
-          line(content.reference, { bold: true, size: 20 }),
-        ],
-      },
-    ],
+  const [salutation = "", developed = "", review = ""] = content.paragraphs.filter(
+    (p) => !p.startsWith("Feedback can be sent"),
+  );
+
+  const values: Record<string, string> = {
+    CIRCULAR_NO: content.circularNo,
+    DATE: content.date,
+    TO: content.to,
+    SUBJECT: content.subject,
+    HEADING: content.heading,
+    P_SALUTATION: salutation,
+    P_DEVELOPED: developed,
+    P_REVIEW: review,
+    EMAIL: content.feedbackEmail,
+    CLOSING: content.closing,
+  };
+
+  for (const [token, value] of Object.entries(values)) {
+    xml = xml.replace(new RegExp(`\\{\\{${token}\\}\\}`, "g"), escapeXml(value));
+  }
+
+  zip.file("word/document.xml", xml);
+  const blob = await zip.generateAsync({
+    type: "blob",
+    mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   });
 
-  const blob = await Packer.toBlob(doc);
   const dataUri = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
