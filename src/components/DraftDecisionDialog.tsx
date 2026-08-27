@@ -421,31 +421,26 @@ export function DraftDecisionDialog({
                   </div>
                 </div>
                 <div className="flex gap-2">
+                  <Button variant="outline" size="sm" disabled={!attachment} onClick={openAttachment}>
+                    <ExternalLink className="mr-1.5 size-4" />
+                    View in new tab
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={!attachment}
-                    onClick={() =>
-                      attachment && window.open(attachment.url, "_blank", "noopener,noreferrer")
-                    }
+                    onClick={downloadAttachment}
                   >
-                    View
-                  </Button>
-                  <Button variant="outline" size="sm" disabled={!attachment} asChild={!!attachment}>
-                    {attachment ? (
-                      <a href={attachment.url} download={attachment.name}>
-                        <Download className="mr-1.5 size-4" />
-                        Download
-                      </a>
-                    ) : (
-                      <span>
-                        <Download className="mr-1.5 size-4" />
-                        Download
-                      </span>
-                    )}
+                    <Download className="mr-1.5 size-4" />
+                    Download
                   </Button>
                 </div>
               </div>
+              {attachment && !certificateReviewed && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Open or download the certificate to check it before sending to Registry.
+                </p>
+              )}
             </div>
           )}
           <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
