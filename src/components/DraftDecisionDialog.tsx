@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import {
   CheckCircle2,
-  Download,
-  ExternalLink,
   FileText,
   MessageSquareWarning,
 } from "lucide-react";
@@ -169,17 +167,18 @@ export function DraftDecisionDialog({
       headNames,
       subject: `Request for circular — new guideline for peer review: ${r.title}`,
       body: [
-        "Dear Registry,",
+        "Dear Colleagues,",
         "",
         `Kindly issue a circular for the new Clinical Practice Guideline "${r.title}"${
-          departments ? ` (${departments})` : ""
+          departments ? ` (Department of "${departments}")` : ""
         }, which has been approved by the MDH CPG Committee for peer review.`,
         "",
         `Attached please find a formal certificate of departmental approval, confirming that this guideline, developed by ${
           authors.length ? authors.join(", ") : "the registered authors"
-        }, was approved by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}. This is provided so that Registry holds a formal copy of the approval and can be satisfied that the guideline has been duly vetted departmentally prior to peer review.`,
+        }, was approved by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}.`,
         "",
-        "The Head(s) of Department and the Guideline Coordinator(s) are copied on this email.",
+        "The Head(s) of Department and the Guideline Development Group (GDG) are copied on this email.",
+        "",
         "Peer review period: 14 days from the date of the circular.",
         "",
         "Kind regards,",
@@ -189,64 +188,32 @@ export function DraftDecisionDialog({
   }, [r, specialties, decidedBy]);
 
 
-  const isRegistryStage = decision === "approve" && stage === "cpg";
-
-  const [step, setStep] = useState<"decision" | "registry">("decision");
-  const [to, setTo] = useState(draft.to);
-  const [cc, setCc] = useState(draft.cc);
-  const [subject, setSubject] = useState(draft.subject);
-  const [body, setBody] = useState(draft.body);
+  const isRegistryApproval = decision === "approve" && stage === "cpg";
+  const initialEmail = isRegistryApproval ? registryDraft : draft;
+  const [to, setTo] = useState(initialEmail.to);
+  const [cc, setCc] = useState(initialEmail.cc);
+  const [subject, setSubject] = useState(initialEmail.subject);
+  const [body, setBody] = useState(initialEmail.body);
   const [attachment, setAttachment] = useState<{
     blob: Blob;
-    dataUri: string;
     name: string;
   } | null>(null);
-  const [certificateReviewed, setCertificateReviewed] = useState(false);
-
-  /** Opens the certificate in a new browser tab, so the email draft stays untouched. */
-  function openCertificatePage(download = false) {
-    if (!attachment) return false;
-    const key = `mdh-cpg-certificate-${r.id}`;
-    window.localStorage.setItem(
-      key,
-      JSON.stringify({ dataUri: attachment.dataUri, name: attachment.name }),
-    );
-    const url = `/certificate-preview?key=${encodeURIComponent(key)}${download ? "&download=true" : ""}`;
-    const preview = window.open(url, "_blank", "noopener,noreferrer");
-    if (!preview) {
-      toast.error("The certificate window was blocked. Allow pop-ups and try again.");
-      return false;
-    }
-    setCertificateReviewed(true);
-    return true;
-  }
-
-  function openAttachment() {
-    openCertificatePage();
-  }
-
-  function downloadAttachment() {
-    openCertificatePage(true);
-  }
 
   function onOpenChange(next: boolean) {
     if (next) {
-      setStep("decision");
-      setTo(draft.to);
-      setCc(draft.cc);
-      setSubject(draft.subject);
-      setBody(draft.body);
+      const email = isRegistryApproval ? registryDraft : draft;
+      setTo(email.to);
+      setCc(email.cc);
+      setSubject(email.subject);
+      setBody(email.body);
+      if (isRegistryApproval) void buildAttachment();
     }
     if (!next) closeDialog();
     else setOpen(true);
-
   }
-
-  const [pendingRefresh, setPendingRefresh] = useState(false);
 
   async function buildAttachment() {
     try {
-      setCertificateReviewed(false);
       const certificate = await buildApprovalCertificate({
         title: r.title,
         departments: registryDraft.departments,
@@ -257,7 +224,6 @@ export function DraftDecisionDialog({
       });
       setAttachment({
         blob: certificate.blob,
-        dataUri: certificate.dataUri,
         name: approvalCertificateFileName(r.title),
       });
     } catch (error) {
@@ -277,42 +243,17 @@ export function DraftDecisionDialog({
     }
     setSaving(true);
     try {
-      if (step === "decision") {
-        if (decision === "approve") {
-          if (stage === "hod") await approveDraftByHead(r.id, decidedBy);
-          else await approveDraftForPeerReview(r.id, decidedBy);
-        } else {
-          await requestDraftChanges(r.id, decidedBy, body, stage);
-        }
-
-        if (isRegistryStage) {
-          // Keep this dialog mounted: refreshing now would remove the card and
-          // close the registry email draft before the user can review it.
-          setPendingRefresh(true);
-          setStep("registry");
-          setTo(registryDraft.to);
-          setCc(registryDraft.cc);
-          setSubject(registryDraft.subject);
-          setBody(registryDraft.body);
-          await buildAttachment();
-          toast.success("Draft approved for peer review", {
-            description: "Review the circular request and approval certificate before confirming.",
-          });
-          return;
-        }
-
-        await onDone?.();
+      if (decision === "approve") {
+        if (stage === "hod") await approveDraftByHead(r.id, decidedBy);
+        else await approveDraftForPeerReview(r.id, decidedBy);
+      } else {
+        await requestDraftChanges(r.id, decidedBy, body, stage);
       }
-
-
+      await onDone?.();
       setOpen(false);
-      if (pendingRefresh) {
-        setPendingRefresh(false);
-        await onDone?.();
-      }
       toast.success(
-        step === "registry"
-          ? "Circular request prepared for Registry"
+        isRegistryApproval
+          ? "Approved for peer review"
           : decision === "approve"
             ? "Draft approved by Head of Department"
             : "Changes requested on the draft",
@@ -330,10 +271,6 @@ export function DraftDecisionDialog({
 
   function closeDialog() {
     setOpen(false);
-    if (pendingRefresh) {
-      setPendingRefresh(false);
-      void onDone?.();
-    }
   }
 
 
@@ -360,13 +297,13 @@ export function DraftDecisionDialog({
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {step === "registry"
+            {isRegistryApproval
               ? "Email draft — request circular from Registry"
               : `Email draft — ${label.toLowerCase()}`}
           </DialogTitle>
           <DialogDescription>
-            {step === "registry"
-              ? "Registry is asked to issue the circular for peer review, with the CPG Committee, the GDG and the Head(s) of Department in copy."
+            {isRegistryApproval
+              ? "Review the email to Registry. The CPG Committee, the GDG and the Head(s) of Department are copied, and the approval certificate is attached automatically."
               : decision === "approve"
                 ? "The authors are notified of the approval, with the CPG Committee and Head(s) of Department in copy."
                 : "Describe the changes required. The authors are notified, with the CPG Committee and Head(s) of Department in copy."}
@@ -404,7 +341,7 @@ export function DraftDecisionDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor={`dd-body-${r.id}-${decision}`}>
-              {step === "registry" ? "Message" : decision === "approve" ? "Message" : "Requested changes"}
+              {decision === "approve" ? "Message" : "Requested changes"}
             </Label>
             <Textarea
               id={`dd-body-${r.id}-${decision}`}
@@ -415,40 +352,17 @@ export function DraftDecisionDialog({
               className="min-h-56 font-sans text-sm"
             />
           </div>
-          {step === "registry" && (
+          {isRegistryApproval && (
             <div className="rounded-md border p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-start gap-2">
-                  <FileText className="mt-0.5 size-4 text-primary" />
-                  <div>
-                    <p className="text-sm font-medium">Attachment — certificate of departmental approval</p>
-                    <p className="text-xs text-muted-foreground">
-                      {attachment ? attachment.name : "Preparing the PDF…"}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <Button type="button" variant="outline" size="sm" disabled={!attachment} onClick={openAttachment}>
-                    <ExternalLink className="mr-1.5 size-4" />
-                    View in new tab
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={!attachment}
-                    onClick={downloadAttachment}
-                  >
-                    <Download className="mr-1.5 size-4" />
-                    Download
-                  </Button>
+              <div className="flex items-start gap-2">
+                <FileText className="mt-0.5 size-4 text-primary" />
+                <div>
+                  <p className="text-sm font-medium">Attached — certificate of departmental approval</p>
+                  <p className="text-xs text-muted-foreground">
+                    {attachment ? attachment.name : "Preparing the PDF…"}
+                  </p>
                 </div>
               </div>
-              {attachment && !certificateReviewed && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Open or download the certificate to check it before sending to Registry.
-                </p>
-              )}
             </div>
           )}
           <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
@@ -460,13 +374,13 @@ export function DraftDecisionDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={closeDialog}>
-            {step === "registry" ? "Close" : "Cancel"}
+            Cancel
           </Button>
           <Button
             onClick={send}
-            disabled={saving || (step === "registry" && (!attachment || !certificateReviewed))}
+            disabled={saving || (isRegistryApproval && !attachment)}
           >
-            {saving ? "Sending…" : step === "registry" ? "Send to Registry" : label}
+            {saving ? "Sending…" : label}
           </Button>
         </DialogFooter>
 
