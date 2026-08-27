@@ -25,6 +25,22 @@ export function formatApprovalDate(value: string | null) {
   });
 }
 
+export const CERTIFICATE_FOOTNOTE =
+  "*This is an automatically generated document that can only be created when the relevant Head of Department approves a guideline for peer review with the CPG Committee*";
+
+export function certificateStatement(data: ApprovalCertificateData) {
+  const approvedOn = formatApprovalDate(data.approvedOn);
+  const gdgNames = data.gdg.map((n) => n.trim()).filter(Boolean);
+  const headRole = data.departments ? ` (Chairperson, Department of ${data.departments})` : "";
+  return `This is to acknowledge that the Clinical Practice Guideline (CPG) entitled “${data.title}”${
+    data.departments ? ` (${data.departments})` : ""
+  }, developed by the Guideline Development Group (GDG) comprising ${
+    gdgNames.length ? gdgNames.join(", ") : "the registered authors"
+  }, has been reviewed and approved by ${data.headName}${headRole}${
+    approvedOn ? ` on ${approvedOn}` : ""
+  }.`;
+}
+
 export async function buildApprovalCertificate(
   data: ApprovalCertificateData,
 ): Promise<ApprovalCertificateFile> {
