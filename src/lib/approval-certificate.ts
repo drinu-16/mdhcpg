@@ -11,6 +11,11 @@ export type ApprovalCertificateData = {
   preparedBy: string;
 };
 
+export type ApprovalCertificateFile = {
+  blob: Blob;
+  dataUri: string;
+};
+
 export function formatApprovalDate(value: string | null) {
   if (!value) return null;
   return new Date(value).toLocaleDateString("en-GB", {
@@ -20,7 +25,9 @@ export function formatApprovalDate(value: string | null) {
   });
 }
 
-export async function buildApprovalCertificate(data: ApprovalCertificateData): Promise<Blob> {
+export async function buildApprovalCertificate(
+  data: ApprovalCertificateData,
+): Promise<ApprovalCertificateFile> {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
 
@@ -78,7 +85,10 @@ export async function buildApprovalCertificate(data: ApprovalCertificateData): P
   ) as string[];
   doc.text(footnote, margin, y, { lineHeightFactor: 1.4 });
 
-  return doc.output("blob");
+  return {
+    blob: doc.output("blob"),
+    dataUri: doc.output("datauristring"),
+  };
 }
 
 export function approvalCertificateFileName(title: string) {
