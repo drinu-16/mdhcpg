@@ -11,8 +11,8 @@ type StoredCertificate = {
 
 export const Route = createFileRoute("/_authenticated/certificate-preview")({
   validateSearch: (search: Record<string, unknown>) => ({
-    key: typeof search.key === "string" ? search.key : "",
-    download: search.download === true || search.download === "true",
+    key: typeof search["key"] === "string" ? search["key"] : "",
+    download: search["download"] === true || search["download"] === "true",
   }),
   head: () => ({
     meta: [
