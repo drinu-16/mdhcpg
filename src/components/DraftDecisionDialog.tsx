@@ -199,6 +199,8 @@ export function DraftDecisionDialog({
     setOpen(next);
   }
 
+  const [pendingRefresh, setPendingRefresh] = useState(false);
+
   async function send() {
     if (!to.trim()) {
       toast.error("Add at least one recipient before sending.");
@@ -217,9 +219,11 @@ export function DraftDecisionDialog({
         } else {
           await requestDraftChanges(r.id, decidedBy, body, stage);
         }
-        await onDone?.();
 
         if (isRegistryStage) {
+          // Keep this dialog mounted: refreshing now would remove the card and
+          // close the registry email draft before the user can review it.
+          setPendingRefresh(true);
           setStep("registry");
           setTo(registryDraft.to);
           setCc(registryDraft.cc);
@@ -230,9 +234,15 @@ export function DraftDecisionDialog({
           });
           return;
         }
+
+        await onDone?.();
       }
 
       setOpen(false);
+      if (pendingRefresh) {
+        setPendingRefresh(false);
+        await onDone?.();
+      }
       toast.success(
         step === "registry"
           ? "Circular request prepared for Registry"
@@ -250,6 +260,15 @@ export function DraftDecisionDialog({
       setSaving(false);
     }
   }
+
+  function closeDialog() {
+    setOpen(false);
+    if (pendingRefresh) {
+      setPendingRefresh(false);
+      void onDone?.();
+    }
+  }
+
 
 
   const label =
