@@ -30,6 +30,12 @@ import {
   certificateStatement,
   formatApprovalDate,
 } from "@/lib/approval-certificate";
+import {
+  buildMailshotContent,
+  buildMailshotDocument,
+  mailshotFileName,
+} from "@/lib/mailshot";
+
 
 import {
   approveDraftByHead,
