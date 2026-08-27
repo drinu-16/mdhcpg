@@ -548,7 +548,7 @@ export function DraftDecisionDialog({
           </Button>
           <Button
             onClick={send}
-            disabled={saving || (isRegistryApproval && !attachment)}
+            disabled={saving || (isRegistryApproval && (!attachment || !mailshot))}
           >
             {saving ? "Sending…" : label}
           </Button>
