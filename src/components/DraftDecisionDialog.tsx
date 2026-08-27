@@ -178,7 +178,7 @@ export function DraftDecisionDialog({
         "",
         `Attached please find a formal certificate of departmental approval, confirming that this guideline, developed by ${
           authors.length ? authors.join(", ") : "the registered authors"
-        }, was approved by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}.`,
+        }, was approved for Peer Review by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}.`,
         "",
         "The Head(s) of Department and the Guideline Development Group (GDG) are copied on this email.",
         "",
