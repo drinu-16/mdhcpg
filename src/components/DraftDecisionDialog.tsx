@@ -190,7 +190,34 @@ export function DraftDecisionDialog({
   const [cc, setCc] = useState(draft.cc);
   const [subject, setSubject] = useState(draft.subject);
   const [body, setBody] = useState(draft.body);
-  const [attachment, setAttachment] = useState<{ url: string; name: string } | null>(null);
+  const [attachment, setAttachment] = useState<{ blob: Blob; url: string; name: string } | null>(
+    null,
+  );
+  const [certificateReviewed, setCertificateReviewed] = useState(false);
+
+  /** Opens the certificate in a new browser tab, so the email draft stays untouched. */
+  function openAttachment() {
+    if (!attachment) return;
+    const a = document.createElement("a");
+    a.href = attachment.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setCertificateReviewed(true);
+  }
+
+  function downloadAttachment() {
+    if (!attachment) return;
+    const a = document.createElement("a");
+    a.href = attachment.url;
+    a.download = attachment.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setCertificateReviewed(true);
+  }
 
   function onOpenChange(next: boolean) {
     if (next) {
