@@ -204,37 +204,29 @@ export function DraftDecisionDialog({
   const [certificateReviewed, setCertificateReviewed] = useState(false);
 
   /** Opens the certificate in a new browser tab, so the email draft stays untouched. */
-  function openAttachment() {
-    if (!attachment) return;
-
-    const preview = window.open("", "_blank");
+  function openCertificatePage(download = false) {
+    if (!attachment) return false;
+    const key = `mdh-cpg-certificate-${r.id}`;
+    window.localStorage.setItem(
+      key,
+      JSON.stringify({ dataUri: attachment.dataUri, name: attachment.name }),
+    );
+    const url = `/certificate-preview?key=${encodeURIComponent(key)}${download ? "&download=true" : ""}`;
+    const preview = window.open(url, "_blank", "noopener,noreferrer");
     if (!preview) {
-      toast.error("The certificate preview was blocked. Allow pop-ups and try again.");
-      return;
+      toast.error("The certificate window was blocked. Allow pop-ups and try again.");
+      return false;
     }
-
-    preview.document.title = attachment.name;
-    preview.document.body.style.margin = "0";
-    preview.document.body.style.height = "100vh";
-    const embed = preview.document.createElement("embed");
-    embed.src = attachment.dataUri;
-    embed.type = "application/pdf";
-    embed.style.width = "100%";
-    embed.style.height = "100%";
-    preview.document.body.appendChild(embed);
     setCertificateReviewed(true);
+    return true;
+  }
+
+  function openAttachment() {
+    openCertificatePage();
   }
 
   function downloadAttachment() {
-    if (!attachment) return;
-    const a = document.createElement("a");
-    a.href = attachment.dataUri;
-    a.download = attachment.name;
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setCertificateReviewed(true);
+    openCertificatePage(true);
   }
 
   function onOpenChange(next: boolean) {
