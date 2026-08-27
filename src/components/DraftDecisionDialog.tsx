@@ -371,7 +371,48 @@ export function DraftDecisionDialog({
               className="min-h-56 font-sans text-sm"
             />
           </div>
+          {step === "registry" && (
+            <div className="rounded-md border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-start gap-2">
+                  <FileText className="mt-0.5 size-4 text-primary" />
+                  <div>
+                    <p className="text-sm font-medium">Attachment — certificate of departmental approval</p>
+                    <p className="text-xs text-muted-foreground">
+                      {attachment ? attachment.name : "Preparing the PDF…"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!attachment}
+                    onClick={() =>
+                      attachment && window.open(attachment.url, "_blank", "noopener,noreferrer")
+                    }
+                  >
+                    View
+                  </Button>
+                  <Button variant="outline" size="sm" disabled={!attachment} asChild={!!attachment}>
+                    {attachment ? (
+                      <a href={attachment.url} download={attachment.name}>
+                        <Download className="mr-1.5 size-4" />
+                        Download
+                      </a>
+                    ) : (
+                      <span>
+                        <Download className="mr-1.5 size-4" />
+                        Download
+                      </span>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
           <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
+
             This project is in demonstration mode, so the decision is recorded in the app rather than
             delivered by email.
           </p>
