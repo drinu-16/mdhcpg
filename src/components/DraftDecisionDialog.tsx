@@ -176,7 +176,7 @@ export function DraftDecisionDialog({
           departments ? ` (Department of ${departments})` : ""
         }, which has been approved by the MDH CPG Committee for peer review.`,
         "",
-        `Attached please find a formal certificate of departmental approval, confirming that this guideline, developed by ${
+        `Attached please find a copy of the guideline document as submitted by the Guideline Development Group, together with a formal certificate of departmental approval, confirming that this guideline, developed by ${
           authors.length ? authors.join(", ") : "the registered authors"
         }, was approved for Peer Review by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}.`,
         "",
