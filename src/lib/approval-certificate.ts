@@ -45,7 +45,7 @@ export async function buildApprovalCertificate(data: ApprovalCertificateData): P
   y += 40;
 
   doc.setFontSize(14);
-  doc.text("Certificate of Departmental Approval", pageWidth / 2, y, { align: "center" });
+  doc.text("Head of Department Approval", pageWidth / 2, y, { align: "center" });
   y += 40;
 
   doc.setFont("times", "normal");
@@ -53,44 +53,29 @@ export async function buildApprovalCertificate(data: ApprovalCertificateData): P
   doc.setTextColor(20, 20, 20);
 
   const approvedOn = formatApprovalDate(data.approvedOn);
-  const paragraphs = [
-    `This is to certify that the Clinical Practice Guideline entitled “${data.title}”${
-      data.departments ? ` (${data.departments})` : ""
-    }, developed by the Guideline Development Group comprising ${
-      data.gdg.length ? data.gdg.join(", ") : "the registered authors"
-    }, has been reviewed and approved by ${data.headName}${
-      approvedOn ? ` on ${approvedOn}` : ""
-    }.`,
-    "This approval confirms that the guideline has been duly vetted at departmental level and reflects agreed departmental practice.",
-    "The guideline has subsequently been approved by the MDH CPG Committee for peer review, and this certificate is issued so that a formal copy of the departmental approval is held on record by Registry.",
-  ];
+  const statement = `This is to acknowledge that the Clinical Practice Guideline (CPG) entitled “${data.title}”${
+    data.departments ? ` (${data.departments})` : ""
+  }, developed by the Guideline Development Group (GDG) comprising ${
+    data.gdg.length ? data.gdg.join(", ") : "the registered authors"
+  }, has been reviewed and approved by ${data.headName}${
+    approvedOn ? ` on ${approvedOn}` : ""
+  }.`;
 
-  for (const paragraph of paragraphs) {
-    const lines = doc.splitTextToSize(paragraph, width) as string[];
-    doc.text(lines, margin, y, { lineHeightFactor: 1.5 });
-    y += lines.length * 11.5 * 1.5 + 18;
-  }
+  const lines = doc.splitTextToSize(statement, width) as string[];
+  doc.text(lines, margin, y, { lineHeightFactor: 1.5 });
+  y += lines.length * 11.5 * 1.5 + 36;
 
-  y += 40;
-  doc.setDrawColor(120, 120, 120);
-  doc.setLineWidth(0.6);
-  doc.line(margin, y, margin + 220, y);
-  y += 16;
-  doc.setFontSize(10.5);
-  doc.text(data.preparedBy, margin, y);
-  y += 15;
+  doc.text(data.headName, margin, y);
+  y += 48;
+
+  doc.setFont("times", "italic");
+  doc.setFontSize(9.5);
   doc.setTextColor(90, 90, 90);
-  doc.text("On behalf of the MDH CPG Committee", margin, y);
-  y += 15;
-  doc.text(
-    `Issued on ${new Date().toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    })}`,
-    margin,
-    y,
-  );
+  const footnote = doc.splitTextToSize(
+    "*This is an automatically generated document that can only be created when the relevant Head of Department approves a guideline for peer review with the CPG Committee*",
+    width,
+  ) as string[];
+  doc.text(footnote, margin, y, { lineHeightFactor: 1.4 });
 
   return doc.output("blob");
 }
