@@ -50,9 +50,9 @@ function CertificatePreviewPage() {
   }, [key]);
 
   useEffect(() => {
-    if (!certificate) return;
+    if (!certificate) return undefined;
     const commaIndex = certificate.dataUri.indexOf(",");
-    if (commaIndex < 0) return;
+    if (commaIndex < 0) return undefined;
 
     try {
       const bytes = window.atob(certificate.dataUri.slice(commaIndex + 1));
@@ -65,6 +65,7 @@ function CertificatePreviewPage() {
       return () => URL.revokeObjectURL(url);
     } catch {
       setPdfUrl("");
+      return undefined;
     }
   }, [certificate]);
 
@@ -112,7 +113,6 @@ function CertificatePreviewPage() {
       </header>
       <iframe
         src={pdfUrl}
-        type="application/pdf"
         title="Head of Department approval certificate"
         aria-label="Head of Department approval certificate"
         className="min-h-0 flex-1 bg-background"
