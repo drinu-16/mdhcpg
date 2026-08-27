@@ -196,29 +196,41 @@ export function DraftDecisionDialog({
   const [cc, setCc] = useState(draft.cc);
   const [subject, setSubject] = useState(draft.subject);
   const [body, setBody] = useState(draft.body);
-  const [attachment, setAttachment] = useState<{ blob: Blob; url: string; name: string } | null>(
-    null,
-  );
+  const [attachment, setAttachment] = useState<{
+    blob: Blob;
+    dataUri: string;
+    name: string;
+  } | null>(null);
   const [certificateReviewed, setCertificateReviewed] = useState(false);
 
   /** Opens the certificate in a new browser tab, so the email draft stays untouched. */
   function openAttachment() {
     if (!attachment) return;
-    const a = document.createElement("a");
-    a.href = attachment.url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+
+    const preview = window.open("", "_blank");
+    if (!preview) {
+      toast.error("The certificate preview was blocked. Allow pop-ups and try again.");
+      return;
+    }
+
+    preview.document.title = attachment.name;
+    preview.document.body.style.margin = "0";
+    preview.document.body.style.height = "100vh";
+    const embed = preview.document.createElement("embed");
+    embed.src = attachment.dataUri;
+    embed.type = "application/pdf";
+    embed.style.width = "100%";
+    embed.style.height = "100%";
+    preview.document.body.appendChild(embed);
     setCertificateReviewed(true);
   }
 
   function downloadAttachment() {
     if (!attachment) return;
     const a = document.createElement("a");
-    a.href = attachment.url;
+    a.href = attachment.dataUri;
     a.download = attachment.name;
+    a.style.display = "none";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -243,7 +255,7 @@ export function DraftDecisionDialog({
   async function buildAttachment() {
     try {
       setCertificateReviewed(false);
-      const blob = await buildApprovalCertificate({
+      const certificate = await buildApprovalCertificate({
         title: r.title,
         departments: registryDraft.departments,
         gdg: registryDraft.authors,
@@ -251,13 +263,10 @@ export function DraftDecisionDialog({
         approvedOn: r.draft_hod_approved_at,
         preparedBy: decidedBy,
       });
-      setAttachment((prev) => {
-        if (prev) URL.revokeObjectURL(prev.url);
-        return {
-          blob,
-          url: URL.createObjectURL(blob),
-          name: approvalCertificateFileName(r.title),
-        };
+      setAttachment({
+        blob: certificate.blob,
+        dataUri: certificate.dataUri,
+        name: approvalCertificateFileName(r.title),
       });
     } catch (error) {
       console.error("Could not generate the approval certificate", error);
@@ -427,11 +436,12 @@ export function DraftDecisionDialog({
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" disabled={!attachment} onClick={openAttachment}>
+                  <Button type="button" variant="outline" size="sm" disabled={!attachment} onClick={openAttachment}>
                     <ExternalLink className="mr-1.5 size-4" />
                     View in new tab
                   </Button>
                   <Button
+                    type="button"
                     variant="outline"
                     size="sm"
                     disabled={!attachment}
