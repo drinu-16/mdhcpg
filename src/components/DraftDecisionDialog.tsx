@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, Download, FileText, MessageSquareWarning } from "lucide-react";
+import {
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FileText,
+  MessageSquareWarning,
+} from "lucide-react";
 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -454,7 +460,10 @@ export function DraftDecisionDialog({
           <Button variant="outline" onClick={closeDialog}>
             {step === "registry" ? "Close" : "Cancel"}
           </Button>
-          <Button onClick={send} disabled={saving}>
+          <Button
+            onClick={send}
+            disabled={saving || (step === "registry" && (!attachment || !certificateReviewed))}
+          >
             {saving ? "Sending…" : step === "registry" ? "Send to Registry" : label}
           </Button>
         </DialogFooter>
