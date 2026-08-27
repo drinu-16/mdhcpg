@@ -211,7 +211,9 @@ export function DraftDecisionDialog({
     dataUri: string;
     name: string;
   } | null>(null);
+  const [mailshot, setMailshot] = useState<{ name: string } | null>(null);
   const certificateStorageKey = `mdh-cpg-certificate-${r.id}`;
+  const mailshotStorageKey = `mdh-cpg-mailshot-${r.id}`;
 
   function onOpenChange(next: boolean) {
     if (next) {
@@ -220,7 +222,10 @@ export function DraftDecisionDialog({
       setCc(email.cc);
       setSubject(email.subject);
       setBody(email.body);
-      if (isRegistryApproval) void buildAttachment();
+      if (isRegistryApproval) {
+        void buildAttachment();
+        void buildMailshot();
+      }
     }
     if (!next) closeDialog();
     else setOpen(true);
@@ -255,6 +260,30 @@ export function DraftDecisionDialog({
       toast.error("Could not generate the approval certificate. Please try again.");
     }
   }
+
+  async function buildMailshot() {
+    try {
+      const content = buildMailshotContent({
+        title: r.title,
+        departments: registryDraft.departments,
+        coordinators: r.coordinators,
+        developers: r.developers,
+        headName: registryDraft.headNames,
+        cpgMember: decidedBy,
+      });
+      const doc = await buildMailshotDocument(content);
+      const name = mailshotFileName(r.title);
+      setMailshot({ name });
+      window.localStorage.setItem(
+        mailshotStorageKey,
+        JSON.stringify({ dataUri: doc.dataUri, name, content }),
+      );
+    } catch (error) {
+      console.error("Could not generate the mailshot document", error);
+      toast.error("Could not generate the mailshot document. Please try again.");
+    }
+  }
+
 
   async function send() {
     if (!to.trim()) {
