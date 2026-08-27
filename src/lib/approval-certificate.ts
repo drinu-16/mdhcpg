@@ -53,20 +53,22 @@ export async function buildApprovalCertificate(data: ApprovalCertificateData): P
   doc.setTextColor(20, 20, 20);
 
   const approvedOn = formatApprovalDate(data.approvedOn);
+  const stripTitle = (name: string) =>
+    name.replace(/^\s*(dr|prof|mr|ms|mrs|miss)\.?\s+/i, "").trim();
+  const gdgNames = data.gdg.map(stripTitle).filter(Boolean);
+  const headRole = data.departments ? ` (Chairperson, Department of ${data.departments})` : "";
   const statement = `This is to acknowledge that the Clinical Practice Guideline (CPG) entitled “${data.title}”${
     data.departments ? ` (${data.departments})` : ""
   }, developed by the Guideline Development Group (GDG) comprising ${
-    data.gdg.length ? data.gdg.join(", ") : "the registered authors"
-  }, has been reviewed and approved by ${data.headName}${
+    gdgNames.length ? gdgNames.join(", ") : "the registered authors"
+  }, has been reviewed and approved by ${data.headName}${headRole}${
     approvedOn ? ` on ${approvedOn}` : ""
   }.`;
 
   const lines = doc.splitTextToSize(statement, width) as string[];
   doc.text(lines, margin, y, { lineHeightFactor: 1.5 });
-  y += lines.length * 11.5 * 1.5 + 36;
+  y += lines.length * 11.5 * 1.5 + 40;
 
-  doc.text(data.headName, margin, y);
-  y += 48;
 
   doc.setFont("times", "italic");
   doc.setFontSize(9.5);
