@@ -273,13 +273,20 @@ export function DraftDecisionDialog({
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Email draft — {label.toLowerCase()}</DialogTitle>
+          <DialogTitle>
+            {step === "registry"
+              ? "Email draft — request circular from Registry"
+              : `Email draft — ${label.toLowerCase()}`}
+          </DialogTitle>
           <DialogDescription>
-            {decision === "approve"
-              ? "The authors are notified of the approval, with the CPG Committee and Head(s) of Department in copy."
-              : "Describe the changes required. The authors are notified, with the CPG Committee and Head(s) of Department in copy."}
+            {step === "registry"
+              ? "Registry is asked to issue the circular for peer review, with the CPG Committee, the GDG and the Head(s) of Department in copy."
+              : decision === "approve"
+                ? "The authors are notified of the approval, with the CPG Committee and Head(s) of Department in copy."
+                : "Describe the changes required. The authors are notified, with the CPG Committee and Head(s) of Department in copy."}
           </DialogDescription>
         </DialogHeader>
+
 
         <div className="space-y-3">
           <div className="space-y-1.5">
