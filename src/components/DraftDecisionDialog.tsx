@@ -318,7 +318,7 @@ export function DraftDecisionDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor={`dd-body-${r.id}-${decision}`}>
-              {decision === "approve" ? "Message" : "Requested changes"}
+              {step === "registry" ? "Message" : decision === "approve" ? "Message" : "Requested changes"}
             </Label>
             <Textarea
               id={`dd-body-${r.id}-${decision}`}
@@ -337,12 +337,13 @@ export function DraftDecisionDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
+            {step === "registry" ? "Close" : "Cancel"}
           </Button>
           <Button onClick={send} disabled={saving}>
-            {saving ? "Sending…" : label}
+            {saving ? "Sending…" : step === "registry" ? "Send to Registry" : label}
           </Button>
         </DialogFooter>
+
       </DialogContent>
     </Dialog>
   );
