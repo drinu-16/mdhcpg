@@ -183,6 +183,7 @@ export function DraftDecisionDialog({
   const [cc, setCc] = useState(draft.cc);
   const [subject, setSubject] = useState(draft.subject);
   const [body, setBody] = useState(draft.body);
+  const [attachment, setAttachment] = useState<{ url: string; name: string } | null>(null);
 
   function onOpenChange(next: boolean) {
     if (next) {
@@ -198,6 +199,21 @@ export function DraftDecisionDialog({
   }
 
   const [pendingRefresh, setPendingRefresh] = useState(false);
+
+  async function buildAttachment() {
+    const blob = await buildApprovalCertificate({
+      title: r.title,
+      departments: registryDraft.departments,
+      gdg: registryDraft.authors,
+      headName: registryDraft.headNames,
+      approvedOn: r.draft_hod_approved_at,
+      preparedBy: decidedBy,
+    });
+    setAttachment((prev) => {
+      if (prev) URL.revokeObjectURL(prev.url);
+      return { url: URL.createObjectURL(blob), name: approvalCertificateFileName(r.title) };
+    });
+  }
 
   async function send() {
     if (!to.trim()) {
@@ -227,14 +243,16 @@ export function DraftDecisionDialog({
           setCc(registryDraft.cc);
           setSubject(registryDraft.subject);
           setBody(registryDraft.body);
+          await buildAttachment();
           toast.success("Draft approved for peer review", {
-            description: "Review the circular request to Registry before confirming.",
+            description: "Review the circular request and approval certificate before confirming.",
           });
           return;
         }
 
         await onDone?.();
       }
+
 
       setOpen(false);
       if (pendingRefresh) {
