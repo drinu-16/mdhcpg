@@ -61,8 +61,11 @@ export function buildMailshotContent(data: MailshotData): MailshotContent {
   if (data.headName) {
     signatories.push({ name: data.headName, role: `Chairperson, Department of ${department}` });
   }
-  if (data.cpgMember) {
-    signatories.push({ name: data.cpgMember, role: "MDH CPG Committee" });
+  // The role is already printed on the following line, so keep the name clean
+  // (drop any trailing "(MDH CPG Committee)" style suffix).
+  const cpgName = data.cpgMember.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  if (cpgName) {
+    signatories.push({ name: cpgName, role: "MDH CPG Committee" });
   }
 
   return {
