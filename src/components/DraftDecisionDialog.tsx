@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, Download, FileText, MessageSquareWarning } from "lucide-react";
+import {
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FileText,
+  MessageSquareWarning,
+} from "lucide-react";
 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -190,7 +196,34 @@ export function DraftDecisionDialog({
   const [cc, setCc] = useState(draft.cc);
   const [subject, setSubject] = useState(draft.subject);
   const [body, setBody] = useState(draft.body);
-  const [attachment, setAttachment] = useState<{ url: string; name: string } | null>(null);
+  const [attachment, setAttachment] = useState<{ blob: Blob; url: string; name: string } | null>(
+    null,
+  );
+  const [certificateReviewed, setCertificateReviewed] = useState(false);
+
+  /** Opens the certificate in a new browser tab, so the email draft stays untouched. */
+  function openAttachment() {
+    if (!attachment) return;
+    const a = document.createElement("a");
+    a.href = attachment.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setCertificateReviewed(true);
+  }
+
+  function downloadAttachment() {
+    if (!attachment) return;
+    const a = document.createElement("a");
+    a.href = attachment.url;
+    a.download = attachment.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setCertificateReviewed(true);
+  }
 
   function onOpenChange(next: boolean) {
     if (next) {
@@ -208,18 +241,28 @@ export function DraftDecisionDialog({
   const [pendingRefresh, setPendingRefresh] = useState(false);
 
   async function buildAttachment() {
-    const blob = await buildApprovalCertificate({
-      title: r.title,
-      departments: registryDraft.departments,
-      gdg: registryDraft.authors,
-      headName: registryDraft.headNames,
-      approvedOn: r.draft_hod_approved_at,
-      preparedBy: decidedBy,
-    });
-    setAttachment((prev) => {
-      if (prev) URL.revokeObjectURL(prev.url);
-      return { url: URL.createObjectURL(blob), name: approvalCertificateFileName(r.title) };
-    });
+    try {
+      setCertificateReviewed(false);
+      const blob = await buildApprovalCertificate({
+        title: r.title,
+        departments: registryDraft.departments,
+        gdg: registryDraft.authors,
+        headName: registryDraft.headNames,
+        approvedOn: r.draft_hod_approved_at,
+        preparedBy: decidedBy,
+      });
+      setAttachment((prev) => {
+        if (prev) URL.revokeObjectURL(prev.url);
+        return {
+          blob,
+          url: URL.createObjectURL(blob),
+          name: approvalCertificateFileName(r.title),
+        };
+      });
+    } catch (error) {
+      console.error("Could not generate the approval certificate", error);
+      toast.error("Could not generate the approval certificate. Please try again.");
+    }
   }
 
   async function send() {
@@ -384,31 +427,26 @@ export function DraftDecisionDialog({
                   </div>
                 </div>
                 <div className="flex gap-2">
+                  <Button variant="outline" size="sm" disabled={!attachment} onClick={openAttachment}>
+                    <ExternalLink className="mr-1.5 size-4" />
+                    View in new tab
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={!attachment}
-                    onClick={() =>
-                      attachment && window.open(attachment.url, "_blank", "noopener,noreferrer")
-                    }
+                    onClick={downloadAttachment}
                   >
-                    View
-                  </Button>
-                  <Button variant="outline" size="sm" disabled={!attachment} asChild={!!attachment}>
-                    {attachment ? (
-                      <a href={attachment.url} download={attachment.name}>
-                        <Download className="mr-1.5 size-4" />
-                        Download
-                      </a>
-                    ) : (
-                      <span>
-                        <Download className="mr-1.5 size-4" />
-                        Download
-                      </span>
-                    )}
+                    <Download className="mr-1.5 size-4" />
+                    Download
                   </Button>
                 </div>
               </div>
+              {attachment && !certificateReviewed && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Open or download the certificate to check it before sending to Registry.
+                </p>
+              )}
             </div>
           )}
           <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
@@ -422,7 +460,10 @@ export function DraftDecisionDialog({
           <Button variant="outline" onClick={closeDialog}>
             {step === "registry" ? "Close" : "Cancel"}
           </Button>
-          <Button onClick={send} disabled={saving}>
+          <Button
+            onClick={send}
+            disabled={saving || (step === "registry" && (!attachment || !certificateReviewed))}
+          >
             {saving ? "Sending…" : step === "registry" ? "Send to Registry" : label}
           </Button>
         </DialogFooter>
