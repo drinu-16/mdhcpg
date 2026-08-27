@@ -372,6 +372,44 @@ export function DraftDecisionDialog({
               <div className="flex items-start gap-2">
                 <FileText className="mt-0.5 size-4 text-primary" />
                 <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">Attached — guideline document</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {r.draft_file_path
+                      ? r.draft_file_name ||
+                        `Guideline draft${r.draft_version > 1 ? ` (v${r.draft_version})` : ""}`
+                      : "No guideline document was uploaded by the GDG."}
+                  </p>
+                  {r.draft_file_path && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={draftBusy}
+                        onClick={() => openDraft(false)}
+                      >
+                        <Eye className="size-4" />
+                        View attachment
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={draftBusy}
+                        onClick={() => openDraft(true)}
+                      >
+                        <Download className="size-4" />
+                        Download
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+          {isRegistryApproval && (
+            <div className="rounded-md border p-3">
+              <div className="flex items-start gap-2">
+                <FileText className="mt-0.5 size-4 text-primary" />
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">Attached — certificate of departmental approval</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {attachment ? attachment.name : "Preparing the PDF…"}
