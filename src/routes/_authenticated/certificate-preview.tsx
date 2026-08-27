@@ -100,7 +100,7 @@ function CertificatePreviewPage() {
           </header>
 
           <h2 className="text-center font-display text-lg font-semibold text-primary">
-            Head of Department Approval
+            Head of Department Approval for Peer Review
           </h2>
 
           <p className="text-[15px] leading-8 text-foreground">{certificate.statement}</p>
