@@ -125,6 +125,64 @@ export function DraftDecisionDialog({
     };
   }, [r, specialties, decidedBy, stage, decision]);
 
+  const registryDraft = useMemo(() => {
+    const byId = new Map(specialties.map((s) => [s.id, s]));
+    const chosen = r.department_ids.map((id) => byId.get(id)).filter(Boolean) as Specialty[];
+    const heads = chosen
+      .map((s) => HEADS_OF_DEPARTMENT[s.slug])
+      .filter(Boolean) as { name: string; email: string }[];
+    const departments = chosen.map((s) => s.name).join(", ");
+    const authors = [...r.coordinators, ...r.developers].filter(Boolean);
+
+    const cc = Array.from(
+      new Set([
+        ...CPG_TEAM.map((c) => c.email),
+        ...r.coordinator_emails,
+        ...r.developer_emails,
+        ...heads.map((h) => h.email),
+      ]),
+    )
+      .filter(Boolean)
+      .join(", ");
+
+    const approvalLine = r.draft_hod_approved_by
+      ? `Departmental approval: the draft was reviewed and approved by ${r.draft_hod_approved_by}${
+          r.draft_hod_approved_at
+            ? ` on ${new Date(r.draft_hod_approved_at).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}`
+            : ""
+        }.`
+      : "Departmental approval: the draft has been reviewed and approved by the Head(s) of Department.";
+
+    return {
+      to: "registry@testing123.com",
+      cc,
+      subject: `Request for circular — new guideline for peer review: ${r.title}`,
+      body: [
+        "Dear Registry,",
+        "",
+        `Kindly issue a circular for the new Clinical Practice Guideline "${r.title}"${
+          departments ? ` (${departments})` : ""
+        }, which has been approved by the MDH CPG Committee for peer review.`,
+        "",
+        approvalLine,
+        "The approval of the Head(s) of Department is forwarded herewith so that Registry is aware that the guideline has been duly vetted departmentally prior to peer review.",
+        "",
+        `Guideline Development Group: ${authors.length ? authors.join(", ") : "as per registration"}.`,
+        "Peer review period: 14 days from the date of the circular.",
+        "",
+        "Kind regards,",
+        decidedBy,
+      ].join("\n"),
+    };
+  }, [r, specialties, decidedBy]);
+
+  const isRegistryStage = decision === "approve" && stage === "cpg";
+
+  const [step, setStep] = useState<"decision" | "registry">("decision");
   const [to, setTo] = useState(draft.to);
   const [cc, setCc] = useState(draft.cc);
   const [subject, setSubject] = useState(draft.subject);
@@ -132,6 +190,7 @@ export function DraftDecisionDialog({
 
   function onOpenChange(next: boolean) {
     if (next) {
+      setStep("decision");
       setTo(draft.to);
       setCc(draft.cc);
       setSubject(draft.subject);
@@ -151,20 +210,35 @@ export function DraftDecisionDialog({
     }
     setSaving(true);
     try {
-      if (decision === "approve") {
-        if (stage === "hod") await approveDraftByHead(r.id, decidedBy);
-        else await approveDraftForPeerReview(r.id, decidedBy);
-      } else {
-        await requestDraftChanges(r.id, decidedBy, body, stage);
+      if (step === "decision") {
+        if (decision === "approve") {
+          if (stage === "hod") await approveDraftByHead(r.id, decidedBy);
+          else await approveDraftForPeerReview(r.id, decidedBy);
+        } else {
+          await requestDraftChanges(r.id, decidedBy, body, stage);
+        }
+        await onDone?.();
+
+        if (isRegistryStage) {
+          setStep("registry");
+          setTo(registryDraft.to);
+          setCc(registryDraft.cc);
+          setSubject(registryDraft.subject);
+          setBody(registryDraft.body);
+          toast.success("Draft approved for peer review", {
+            description: "Review the circular request to Registry before confirming.",
+          });
+          return;
+        }
       }
-      await onDone?.();
+
       setOpen(false);
       toast.success(
-        decision === "approve"
-          ? stage === "hod"
+        step === "registry"
+          ? "Circular request prepared for Registry"
+          : decision === "approve"
             ? "Draft approved by Head of Department"
-            : "Draft approved for peer review"
-          : "Changes requested on the draft",
+            : "Changes requested on the draft",
         {
           description:
             "Demonstration mode: no live emails are sent. The status is updated for the authors, the Head of Department and the CPG Committee.",
@@ -176,6 +250,7 @@ export function DraftDecisionDialog({
       setSaving(false);
     }
   }
+
 
   const label =
     decision === "approve"
@@ -198,13 +273,20 @@ export function DraftDecisionDialog({
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Email draft — {label.toLowerCase()}</DialogTitle>
+          <DialogTitle>
+            {step === "registry"
+              ? "Email draft — request circular from Registry"
+              : `Email draft — ${label.toLowerCase()}`}
+          </DialogTitle>
           <DialogDescription>
-            {decision === "approve"
-              ? "The authors are notified of the approval, with the CPG Committee and Head(s) of Department in copy."
-              : "Describe the changes required. The authors are notified, with the CPG Committee and Head(s) of Department in copy."}
+            {step === "registry"
+              ? "Registry is asked to issue the circular for peer review, with the CPG Committee, the GDG and the Head(s) of Department in copy."
+              : decision === "approve"
+                ? "The authors are notified of the approval, with the CPG Committee and Head(s) of Department in copy."
+                : "Describe the changes required. The authors are notified, with the CPG Committee and Head(s) of Department in copy."}
           </DialogDescription>
         </DialogHeader>
+
 
         <div className="space-y-3">
           <div className="space-y-1.5">
@@ -236,7 +318,7 @@ export function DraftDecisionDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor={`dd-body-${r.id}-${decision}`}>
-              {decision === "approve" ? "Message" : "Requested changes"}
+              {step === "registry" ? "Message" : decision === "approve" ? "Message" : "Requested changes"}
             </Label>
             <Textarea
               id={`dd-body-${r.id}-${decision}`}
@@ -255,12 +337,13 @@ export function DraftDecisionDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
+            {step === "registry" ? "Close" : "Cancel"}
           </Button>
           <Button onClick={send} disabled={saving}>
-            {saving ? "Sending…" : label}
+            {saving ? "Sending…" : step === "registry" ? "Send to Registry" : label}
           </Button>
         </DialogFooter>
+
       </DialogContent>
     </Dialog>
   );
