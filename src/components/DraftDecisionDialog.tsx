@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import {
   CheckCircle2,
+  Download,
+  Eye,
   FileText,
   MessageSquareWarning,
 } from "lucide-react";
@@ -196,8 +198,10 @@ export function DraftDecisionDialog({
   const [body, setBody] = useState(initialEmail.body);
   const [attachment, setAttachment] = useState<{
     blob: Blob;
+    dataUri: string;
     name: string;
   } | null>(null);
+  const certificateStorageKey = `mdh-cpg-certificate-${r.id}`;
 
   function onOpenChange(next: boolean) {
     if (next) {
@@ -224,8 +228,16 @@ export function DraftDecisionDialog({
       });
       setAttachment({
         blob: certificate.blob,
+        dataUri: certificate.dataUri,
         name: approvalCertificateFileName(r.title),
       });
+      window.localStorage.setItem(
+        certificateStorageKey,
+        JSON.stringify({
+          dataUri: certificate.dataUri,
+          name: approvalCertificateFileName(r.title),
+        }),
+      );
     } catch (error) {
       console.error("Could not generate the approval certificate", error);
       toast.error("Could not generate the approval certificate. Please try again.");
@@ -356,11 +368,35 @@ export function DraftDecisionDialog({
             <div className="rounded-md border p-3">
               <div className="flex items-start gap-2">
                 <FileText className="mt-0.5 size-4 text-primary" />
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">Attached — certificate of departmental approval</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="truncate text-xs text-muted-foreground">
                     {attachment ? attachment.name : "Preparing the PDF…"}
                   </p>
+                  {attachment && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" asChild>
+                        <a
+                          href={`/certificate-preview?key=${encodeURIComponent(certificateStorageKey)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Eye className="size-4" />
+                          View attachment
+                        </a>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild>
+                        <a
+                          href={`/certificate-preview?key=${encodeURIComponent(certificateStorageKey)}&download=true`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Download className="size-4" />
+                          Download
+                        </a>
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

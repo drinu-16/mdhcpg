@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, FileWarning } from "lucide-react";
 
@@ -36,6 +36,7 @@ export const Route = createFileRoute("/_authenticated/certificate-preview")({
 function CertificatePreviewPage() {
   const { key, download } = Route.useSearch();
   const [certificate, setCertificate] = useState<StoredCertificate | null>(null);
+  const [pdfUrl, setPdfUrl] = useState("");
 
   useEffect(() => {
     if (!key) return;
@@ -48,32 +49,50 @@ function CertificatePreviewPage() {
     }
   }, [key]);
 
-  const triggerDownload = useMemo(
-    () => () => {
-      if (!certificate) return;
-      const link = document.createElement("a");
-      link.href = certificate.dataUri;
-      link.download = certificate.name;
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    },
-    [certificate],
-  );
+  useEffect(() => {
+    if (!certificate) return undefined;
+    const commaIndex = certificate.dataUri.indexOf(",");
+    if (commaIndex < 0) return undefined;
+
+    try {
+      const bytes = window.atob(certificate.dataUri.slice(commaIndex + 1));
+      const buffer = new Uint8Array(bytes.length);
+      for (let index = 0; index < bytes.length; index += 1) {
+        buffer[index] = bytes.charCodeAt(index);
+      }
+      const url = URL.createObjectURL(new Blob([buffer], { type: "application/pdf" }));
+      setPdfUrl(url);
+      return () => URL.revokeObjectURL(url);
+    } catch {
+      setPdfUrl("");
+      return undefined;
+    }
+  }, [certificate]);
+
+  function triggerDownload() {
+    if (!certificate || !pdfUrl) return;
+    const link = document.createElement("a");
+    link.href = pdfUrl;
+    link.download = certificate.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
 
   useEffect(() => {
-    if (certificate && download) triggerDownload();
-  }, [certificate, download, triggerDownload]);
+    if (certificate && pdfUrl && download) triggerDownload();
+  }, [certificate, pdfUrl, download]);
 
-  if (!certificate) {
+  if (!certificate || !pdfUrl) {
     return (
       <main className="flex min-h-screen items-center justify-center p-6">
         <div className="max-w-md space-y-3 text-center">
           <FileWarning className="mx-auto size-8 text-muted-foreground" />
           <h1 className="font-display text-xl font-semibold">Certificate unavailable</h1>
           <p className="text-sm text-muted-foreground">
-            Return to the approval screen and generate the certificate again.
+            {certificate
+              ? "Preparing the PDF preview…"
+              : "Return to the approval screen and generate the certificate again."}
           </p>
         </div>
       </main>
@@ -92,18 +111,12 @@ function CertificatePreviewPage() {
           Download PDF
         </Button>
       </header>
-      <object
-        data={certificate.dataUri}
-        type="application/pdf"
+      <iframe
+        src={pdfUrl}
+        title="Head of Department approval certificate"
         aria-label="Head of Department approval certificate"
         className="min-h-0 flex-1 bg-background"
-      >
-        <div className="flex h-full items-center justify-center p-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            This browser cannot display the PDF preview. Use Download PDF to open the file locally.
-          </p>
-        </div>
-      </object>
+      />
     </main>
   );
 }
