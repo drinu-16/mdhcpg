@@ -34,6 +34,7 @@ import {
 import {
   approveDraftByHead,
   approveDraftForPeerReview,
+  getSignedUrl,
   requestDraftChanges,
   type GuidelineRegistration,
 } from "@/lib/repository";
@@ -58,6 +59,7 @@ export function DraftDecisionDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [draftBusy, setDraftBusy] = useState(false);
 
   const draft = useMemo(() => {
     const byId = new Map(specialties.map((s) => [s.id, s]));
@@ -176,7 +178,7 @@ export function DraftDecisionDialog({
           departments ? ` (Department of ${departments})` : ""
         }, which has been approved by the MDH CPG Committee for peer review.`,
         "",
-        `Attached please find a formal certificate of departmental approval, confirming that this guideline, developed by ${
+        `Attached please find a copy of the guideline document as submitted by the Guideline Development Group, together with a formal certificate of departmental approval, confirming that this guideline, developed by ${
           authors.length ? authors.join(", ") : "the registered authors"
         }, was approved for Peer Review by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}.`,
         "",
@@ -284,6 +286,21 @@ export function DraftDecisionDialog({
     }
   }
 
+  async function openDraft(download: boolean) {
+    if (!r.draft_file_path) return;
+    setDraftBusy(true);
+    try {
+      const url = await getSignedUrl(r.draft_file_path, download);
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not open the guideline document.",
+      );
+    } finally {
+      setDraftBusy(false);
+    }
+  }
+
   function closeDialog() {
     setOpen(false);
   }
@@ -367,6 +384,44 @@ export function DraftDecisionDialog({
               className="min-h-56 font-sans text-sm"
             />
           </div>
+          {isRegistryApproval && (
+            <div className="rounded-md border p-3">
+              <div className="flex items-start gap-2">
+                <FileText className="mt-0.5 size-4 text-primary" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">Attached — guideline document</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {r.draft_file_path
+                      ? r.draft_file_name ||
+                        `Guideline draft${r.draft_version > 1 ? ` (v${r.draft_version})` : ""}`
+                      : "No guideline document was uploaded by the GDG."}
+                  </p>
+                  {r.draft_file_path && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={draftBusy}
+                        onClick={() => openDraft(false)}
+                      >
+                        <Eye className="size-4" />
+                        View attachment
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={draftBusy}
+                        onClick={() => openDraft(true)}
+                      >
+                        <Download className="size-4" />
+                        Download
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
           {isRegistryApproval && (
             <div className="rounded-md border p-3">
               <div className="flex items-start gap-2">
