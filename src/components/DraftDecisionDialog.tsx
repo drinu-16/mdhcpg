@@ -94,9 +94,9 @@ export function DraftDecisionDialog({
         body: [
           greeting,
           "",
-          `The CPG Committee has reviewed the departmentally approved draft of “${r.title}” and approved it for peer review.`,
+          `The CPG Committee has reviewed the departmentally approved draft of "${r.title}" and approved it for peer review.`,
           "",
-          "Kindly proceed with the peer review process as set out in the guideline development pathway.",
+          "The guideline will be submitted for peer review from our end for a duration of 14 days. Any feedback and suggestions will be forwarded to the GDG as required.",
           "",
           "Kind regards,",
           decidedBy,
