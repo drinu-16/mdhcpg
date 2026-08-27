@@ -495,6 +495,46 @@ export function DraftDecisionDialog({
               </div>
             </div>
           )}
+          {isRegistryApproval && (
+            <div className="rounded-md border p-3">
+              <div className="flex items-start gap-2">
+                <FileText className="mt-0.5 size-4 text-primary" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">
+                    Attached — mailshot circular for Registry
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {mailshot ? mailshot.name : "Preparing the Word document…"}
+                  </p>
+                  {mailshot && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" asChild>
+                        <a
+                          href={`/mailshot-preview?key=${encodeURIComponent(mailshotStorageKey)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Eye className="size-4" />
+                          View attachment
+                        </a>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild>
+                        <a
+                          href={`/mailshot-preview?key=${encodeURIComponent(mailshotStorageKey)}&download=true`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Download className="size-4" />
+                          Download
+                        </a>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
 
             This project is in demonstration mode, so the decision is recorded in the app rather than
