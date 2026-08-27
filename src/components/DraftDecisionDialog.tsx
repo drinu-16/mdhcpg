@@ -30,6 +30,12 @@ import {
   certificateStatement,
   formatApprovalDate,
 } from "@/lib/approval-certificate";
+import {
+  buildMailshotContent,
+  buildMailshotDocument,
+  mailshotFileName,
+} from "@/lib/mailshot";
+
 
 import {
   approveDraftByHead,
@@ -178,9 +184,10 @@ export function DraftDecisionDialog({
           departments ? ` (Department of ${departments})` : ""
         }, which has been approved by the MDH CPG Committee for peer review.`,
         "",
-        `Attached please find a copy of the guideline document as submitted by the Guideline Development Group, together with a formal certificate of departmental approval, confirming that this guideline, developed by ${
+        `Attached please find a copy of the guideline document as submitted by the Guideline Development Group, a formal certificate of departmental approval, confirming that this guideline, developed by ${
           authors.length ? authors.join(", ") : "the registered authors"
-        }, was approved for Peer Review by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}.`,
+        }, was approved for Peer Review by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}, together with the mailshot circular prepared for issue.`,
+
         "",
         "The Head(s) of Department and the Guideline Development Group (GDG) are copied on this email.",
         "",
@@ -204,7 +211,9 @@ export function DraftDecisionDialog({
     dataUri: string;
     name: string;
   } | null>(null);
+  const [mailshot, setMailshot] = useState<{ name: string } | null>(null);
   const certificateStorageKey = `mdh-cpg-certificate-${r.id}`;
+  const mailshotStorageKey = `mdh-cpg-mailshot-${r.id}`;
 
   function onOpenChange(next: boolean) {
     if (next) {
@@ -213,7 +222,10 @@ export function DraftDecisionDialog({
       setCc(email.cc);
       setSubject(email.subject);
       setBody(email.body);
-      if (isRegistryApproval) void buildAttachment();
+      if (isRegistryApproval) {
+        void buildAttachment();
+        void buildMailshot();
+      }
     }
     if (!next) closeDialog();
     else setOpen(true);
@@ -248,6 +260,30 @@ export function DraftDecisionDialog({
       toast.error("Could not generate the approval certificate. Please try again.");
     }
   }
+
+  async function buildMailshot() {
+    try {
+      const content = buildMailshotContent({
+        title: r.title,
+        departments: registryDraft.departments,
+        coordinators: r.coordinators,
+        developers: r.developers,
+        headName: registryDraft.headNames,
+        cpgMember: decidedBy,
+      });
+      const doc = await buildMailshotDocument(content);
+      const name = mailshotFileName(r.title);
+      setMailshot({ name });
+      window.localStorage.setItem(
+        mailshotStorageKey,
+        JSON.stringify({ dataUri: doc.dataUri, name, content }),
+      );
+    } catch (error) {
+      console.error("Could not generate the mailshot document", error);
+      toast.error("Could not generate the mailshot document. Please try again.");
+    }
+  }
+
 
   async function send() {
     if (!to.trim()) {
@@ -335,7 +371,7 @@ export function DraftDecisionDialog({
           </DialogTitle>
           <DialogDescription>
             {isRegistryApproval
-              ? "Review the email to Registry. The CPG Committee, the GDG and the Head(s) of Department are copied, and the approval certificate is attached automatically."
+              ? "Review the email to Registry. The CPG Committee, the GDG and the Head(s) of Department are copied, and the guideline, approval certificate and mailshot circular are attached automatically."
               : decision === "approve"
                 ? "The authors are notified of the approval, with the CPG Committee and Head(s) of Department in copy."
                 : "Describe the changes required. The authors are notified, with the CPG Committee and Head(s) of Department in copy."}
@@ -459,6 +495,46 @@ export function DraftDecisionDialog({
               </div>
             </div>
           )}
+          {isRegistryApproval && (
+            <div className="rounded-md border p-3">
+              <div className="flex items-start gap-2">
+                <FileText className="mt-0.5 size-4 text-primary" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">
+                    Attached — mailshot circular for Registry
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {mailshot ? mailshot.name : "Preparing the Word document…"}
+                  </p>
+                  {mailshot && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" asChild>
+                        <a
+                          href={`/mailshot-preview?key=${encodeURIComponent(mailshotStorageKey)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Eye className="size-4" />
+                          View attachment
+                        </a>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild>
+                        <a
+                          href={`/mailshot-preview?key=${encodeURIComponent(mailshotStorageKey)}&download=true`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Download className="size-4" />
+                          Download
+                        </a>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
 
             This project is in demonstration mode, so the decision is recorded in the app rather than
@@ -472,7 +548,7 @@ export function DraftDecisionDialog({
           </Button>
           <Button
             onClick={send}
-            disabled={saving || (isRegistryApproval && !attachment)}
+            disabled={saving || (isRegistryApproval && (!attachment || !mailshot))}
           >
             {saving ? "Sending…" : label}
           </Button>

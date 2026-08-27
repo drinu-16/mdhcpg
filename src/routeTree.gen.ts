@@ -19,6 +19,7 @@ import { Route as AuthenticatedCreateGuidelineRouteImport } from './routes/_auth
 import { Route as AuthenticatedDepartmentApprovalsRouteImport } from './routes/_authenticated/department-approvals'
 import { Route as AuthenticatedFavouritesRouteImport } from './routes/_authenticated/favourites'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
+import { Route as AuthenticatedMailshotPreviewRouteImport } from './routes/_authenticated/mailshot-preview'
 import { Route as AuthenticatedManageRouteImport } from './routes/_authenticated/manage'
 import { Route as AuthenticatedNewGuidelineRegistrationRouteImport } from './routes/_authenticated/new-guideline-registration'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
@@ -78,6 +79,12 @@ const AuthenticatedLibraryRoute = AuthenticatedLibraryRouteImport.update({
   path: '/library',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMailshotPreviewRoute =
+  AuthenticatedMailshotPreviewRouteImport.update({
+    id: '/mailshot-preview',
+    path: '/mailshot-preview',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedManageRoute = AuthenticatedManageRouteImport.update({
   id: '/manage',
   path: '/manage',
@@ -116,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/department-approvals': typeof AuthenticatedDepartmentApprovalsRoute
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
+  '/mailshot-preview': typeof AuthenticatedMailshotPreviewRoute
   '/manage': typeof AuthenticatedManageRoute
   '/new-guideline-registration': typeof AuthenticatedNewGuidelineRegistrationRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -132,6 +140,7 @@ export interface FileRoutesByTo {
   '/department-approvals': typeof AuthenticatedDepartmentApprovalsRoute
   '/favourites': typeof AuthenticatedFavouritesRoute
   '/library': typeof AuthenticatedLibraryRoute
+  '/mailshot-preview': typeof AuthenticatedMailshotPreviewRoute
   '/manage': typeof AuthenticatedManageRoute
   '/new-guideline-registration': typeof AuthenticatedNewGuidelineRegistrationRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -150,6 +159,7 @@ export interface FileRoutesById {
   '/_authenticated/department-approvals': typeof AuthenticatedDepartmentApprovalsRoute
   '/_authenticated/favourites': typeof AuthenticatedFavouritesRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
+  '/_authenticated/mailshot-preview': typeof AuthenticatedMailshotPreviewRoute
   '/_authenticated/manage': typeof AuthenticatedManageRoute
   '/_authenticated/new-guideline-registration': typeof AuthenticatedNewGuidelineRegistrationRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/department-approvals'
     | '/favourites'
     | '/library'
+    | '/mailshot-preview'
     | '/manage'
     | '/new-guideline-registration'
     | '/profile'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/department-approvals'
     | '/favourites'
     | '/library'
+    | '/mailshot-preview'
     | '/manage'
     | '/new-guideline-registration'
     | '/profile'
@@ -201,6 +213,7 @@ export interface FileRouteTypes {
     | '/_authenticated/department-approvals'
     | '/_authenticated/favourites'
     | '/_authenticated/library'
+    | '/_authenticated/mailshot-preview'
     | '/_authenticated/manage'
     | '/_authenticated/new-guideline-registration'
     | '/_authenticated/profile'
@@ -287,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLibraryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mailshot-preview': {
+      id: '/_authenticated/mailshot-preview'
+      path: '/mailshot-preview'
+      fullPath: '/mailshot-preview'
+      preLoaderRoute: typeof AuthenticatedMailshotPreviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/manage': {
       id: '/_authenticated/manage'
       path: '/manage'
@@ -332,6 +352,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDepartmentApprovalsRoute: typeof AuthenticatedDepartmentApprovalsRoute
   AuthenticatedFavouritesRoute: typeof AuthenticatedFavouritesRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
+  AuthenticatedMailshotPreviewRoute: typeof AuthenticatedMailshotPreviewRoute
   AuthenticatedManageRoute: typeof AuthenticatedManageRoute
   AuthenticatedNewGuidelineRegistrationRoute: typeof AuthenticatedNewGuidelineRegistrationRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
@@ -346,6 +367,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDepartmentApprovalsRoute: AuthenticatedDepartmentApprovalsRoute,
   AuthenticatedFavouritesRoute: AuthenticatedFavouritesRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
+  AuthenticatedMailshotPreviewRoute: AuthenticatedMailshotPreviewRoute,
   AuthenticatedManageRoute: AuthenticatedManageRoute,
   AuthenticatedNewGuidelineRegistrationRoute:
     AuthenticatedNewGuidelineRegistrationRoute,
