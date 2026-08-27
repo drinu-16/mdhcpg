@@ -28,11 +28,15 @@ export type MailshotContent = {
 
 export const MAILSHOT_FEEDBACK_EMAIL = "cpg.mdh@gov.mt";
 
-function formatDate(date: Date) {
-  const dd = String(date.getDate()).padStart(2, "0");
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  return `${dd}/${mm}/${date.getFullYear()}`;
-}
+// The circular header block is left exactly as in the Registry template —
+// Registry fills these in themselves.
+export const MAILSHOT_HEADER = {
+  circularNo: "4444444",
+  date: "dd/mm/yyyy",
+  to: "xxxxx",
+  subject: "xxxxx",
+};
+
 
 function formatDeadline(date: Date) {
   return date.toLocaleDateString("en-GB", {
@@ -62,10 +66,10 @@ export function buildMailshotContent(data: MailshotData): MailshotContent {
   }
 
   return {
-    circularNo: `${today.getFullYear()}/____`,
-    date: formatDate(today),
-    to: "All Heads of Department, Clinical Chairpersons and Section Managers",
-    subject: `Peer review — new Clinical Practice Guideline: ${data.title}`,
+    circularNo: MAILSHOT_HEADER.circularNo,
+    date: MAILSHOT_HEADER.date,
+    to: MAILSHOT_HEADER.to,
+    subject: MAILSHOT_HEADER.subject,
     heading: `Guideline on ${data.title}`,
     paragraphs: [
       "Dear Colleagues,",
