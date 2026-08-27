@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, MessageSquareWarning } from "lucide-react";
+import { CheckCircle2, Download, FileText, MessageSquareWarning } from "lucide-react";
+
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { CPG_TEAM, HEADS_OF_DEPARTMENT } from "@/lib/heads-of-department";
+import {
+  approvalCertificateFileName,
+  buildApprovalCertificate,
+  formatApprovalDate,
+} from "@/lib/approval-certificate";
+
 import {
   approveDraftByHead,
   approveDraftForPeerReview,
@@ -133,6 +140,7 @@ export function DraftDecisionDialog({
       .filter(Boolean) as { name: string; email: string }[];
     const departments = chosen.map((s) => s.name).join(", ");
     const authors = [...r.coordinators, ...r.developers].filter(Boolean);
+    const headNames = r.draft_hod_approved_by || heads.map((h) => h.name).join(", ") || "the Head(s) of Department";
 
     const cc = Array.from(
       new Set([
@@ -145,21 +153,14 @@ export function DraftDecisionDialog({
       .filter(Boolean)
       .join(", ");
 
-    const approvalLine = r.draft_hod_approved_by
-      ? `Departmental approval: the draft was reviewed and approved by ${r.draft_hod_approved_by}${
-          r.draft_hod_approved_at
-            ? ` on ${new Date(r.draft_hod_approved_at).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}`
-            : ""
-        }.`
-      : "Departmental approval: the draft has been reviewed and approved by the Head(s) of Department.";
+    const approvedOn = formatApprovalDate(r.draft_hod_approved_at);
 
     return {
       to: "registry@testing123.com",
       cc,
+      departments,
+      authors,
+      headNames,
       subject: `Request for circular — new guideline for peer review: ${r.title}`,
       body: [
         "Dear Registry,",
@@ -168,10 +169,11 @@ export function DraftDecisionDialog({
           departments ? ` (${departments})` : ""
         }, which has been approved by the MDH CPG Committee for peer review.`,
         "",
-        approvalLine,
-        "The approval of the Head(s) of Department is forwarded herewith so that Registry is aware that the guideline has been duly vetted departmentally prior to peer review.",
+        `Attached please find a formal certificate of departmental approval, confirming that this guideline, developed by ${
+          authors.length ? authors.join(", ") : "the registered authors"
+        }, was approved by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}. This is provided so that Registry holds a formal copy of the approval and can be satisfied that the guideline has been duly vetted departmentally prior to peer review.`,
         "",
-        `Guideline Development Group: ${authors.length ? authors.join(", ") : "as per registration"}.`,
+        "The Head(s) of Department and the Guideline Coordinator(s) are copied on this email.",
         "Peer review period: 14 days from the date of the circular.",
         "",
         "Kind regards,",
@@ -180,6 +182,7 @@ export function DraftDecisionDialog({
     };
   }, [r, specialties, decidedBy]);
 
+
   const isRegistryStage = decision === "approve" && stage === "cpg";
 
   const [step, setStep] = useState<"decision" | "registry">("decision");
@@ -187,6 +190,7 @@ export function DraftDecisionDialog({
   const [cc, setCc] = useState(draft.cc);
   const [subject, setSubject] = useState(draft.subject);
   const [body, setBody] = useState(draft.body);
+  const [attachment, setAttachment] = useState<{ url: string; name: string } | null>(null);
 
   function onOpenChange(next: boolean) {
     if (next) {
@@ -202,6 +206,21 @@ export function DraftDecisionDialog({
   }
 
   const [pendingRefresh, setPendingRefresh] = useState(false);
+
+  async function buildAttachment() {
+    const blob = await buildApprovalCertificate({
+      title: r.title,
+      departments: registryDraft.departments,
+      gdg: registryDraft.authors,
+      headName: registryDraft.headNames,
+      approvedOn: r.draft_hod_approved_at,
+      preparedBy: decidedBy,
+    });
+    setAttachment((prev) => {
+      if (prev) URL.revokeObjectURL(prev.url);
+      return { url: URL.createObjectURL(blob), name: approvalCertificateFileName(r.title) };
+    });
+  }
 
   async function send() {
     if (!to.trim()) {
@@ -231,14 +250,16 @@ export function DraftDecisionDialog({
           setCc(registryDraft.cc);
           setSubject(registryDraft.subject);
           setBody(registryDraft.body);
+          await buildAttachment();
           toast.success("Draft approved for peer review", {
-            description: "Review the circular request to Registry before confirming.",
+            description: "Review the circular request and approval certificate before confirming.",
           });
           return;
         }
 
         await onDone?.();
       }
+
 
       setOpen(false);
       if (pendingRefresh) {
@@ -350,7 +371,48 @@ export function DraftDecisionDialog({
               className="min-h-56 font-sans text-sm"
             />
           </div>
+          {step === "registry" && (
+            <div className="rounded-md border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-start gap-2">
+                  <FileText className="mt-0.5 size-4 text-primary" />
+                  <div>
+                    <p className="text-sm font-medium">Attachment — certificate of departmental approval</p>
+                    <p className="text-xs text-muted-foreground">
+                      {attachment ? attachment.name : "Preparing the PDF…"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!attachment}
+                    onClick={() =>
+                      attachment && window.open(attachment.url, "_blank", "noopener,noreferrer")
+                    }
+                  >
+                    View
+                  </Button>
+                  <Button variant="outline" size="sm" disabled={!attachment} asChild={!!attachment}>
+                    {attachment ? (
+                      <a href={attachment.url} download={attachment.name}>
+                        <Download className="mr-1.5 size-4" />
+                        Download
+                      </a>
+                    ) : (
+                      <span>
+                        <Download className="mr-1.5 size-4" />
+                        Download
+                      </span>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
           <p className="rounded-md bg-muted p-3 text-xs text-muted-foreground">
+
             This project is in demonstration mode, so the decision is recorded in the app rather than
             delivered by email.
           </p>
