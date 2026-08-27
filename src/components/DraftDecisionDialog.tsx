@@ -170,7 +170,7 @@ export function DraftDecisionDialog({
         "Dear Colleagues,",
         "",
         `Kindly issue a circular for the new Clinical Practice Guideline "${r.title}"${
-          departments ? ` (Department of "${departments}")` : ""
+          departments ? ` (Department of ${departments})` : ""
         }, which has been approved by the MDH CPG Committee for peer review.`,
         "",
         `Attached please find a formal certificate of departmental approval, confirming that this guideline, developed by ${
