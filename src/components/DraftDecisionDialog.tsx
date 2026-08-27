@@ -371,7 +371,7 @@ export function DraftDecisionDialog({
           </DialogTitle>
           <DialogDescription>
             {isRegistryApproval
-              ? "Review the email to Registry. The CPG Committee, the GDG and the Head(s) of Department are copied, and the approval certificate is attached automatically."
+              ? "Review the email to Registry. The CPG Committee, the GDG and the Head(s) of Department are copied, and the guideline, approval certificate and mailshot circular are attached automatically."
               : decision === "approve"
                 ? "The authors are notified of the approval, with the CPG Committee and Head(s) of Department in copy."
                 : "Describe the changes required. The authors are notified, with the CPG Committee and Head(s) of Department in copy."}
