@@ -196,7 +196,9 @@ export function DraftDecisionDialog({
       setSubject(draft.subject);
       setBody(draft.body);
     }
-    setOpen(next);
+    if (!next) closeDialog();
+    else setOpen(true);
+
   }
 
   const [pendingRefresh, setPendingRefresh] = useState(false);
