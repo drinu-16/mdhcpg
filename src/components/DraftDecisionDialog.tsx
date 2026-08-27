@@ -357,7 +357,7 @@ export function DraftDecisionDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
+          <Button variant="outline" onClick={closeDialog}>
             {step === "registry" ? "Close" : "Cancel"}
           </Button>
           <Button onClick={send} disabled={saving}>
