@@ -53,9 +53,7 @@ export async function buildApprovalCertificate(data: ApprovalCertificateData): P
   doc.setTextColor(20, 20, 20);
 
   const approvedOn = formatApprovalDate(data.approvedOn);
-  const stripTitle = (name: string) =>
-    name.replace(/^\s*(dr|prof|mr|ms|mrs|miss)\.?\s+/i, "").trim();
-  const gdgNames = data.gdg.map(stripTitle).filter(Boolean);
+  const gdgNames = data.gdg.map((n) => n.trim()).filter(Boolean);
   const headRole = data.departments ? ` (Chairperson, Department of ${data.departments})` : "";
   const statement = `This is to acknowledge that the Clinical Practice Guideline (CPG) entitled “${data.title}”${
     data.departments ? ` (${data.departments})` : ""
@@ -64,6 +62,7 @@ export async function buildApprovalCertificate(data: ApprovalCertificateData): P
   }, has been reviewed and approved by ${data.headName}${headRole}${
     approvedOn ? ` on ${approvedOn}` : ""
   }.`;
+
 
   const lines = doc.splitTextToSize(statement, width) as string[];
   doc.text(lines, margin, y, { lineHeightFactor: 1.5 });
