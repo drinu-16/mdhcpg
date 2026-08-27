@@ -218,14 +218,15 @@ export function DraftDecisionDialog({
 
   async function buildAttachment() {
     try {
-      const certificate = await buildApprovalCertificate({
+      const data = {
         title: r.title,
         departments: registryDraft.departments,
         gdg: registryDraft.authors,
         headName: registryDraft.headNames,
         approvedOn: r.draft_hod_approved_at,
         preparedBy: decidedBy,
-      });
+      };
+      const certificate = await buildApprovalCertificate(data);
       setAttachment({
         blob: certificate.blob,
         dataUri: certificate.dataUri,
@@ -236,6 +237,7 @@ export function DraftDecisionDialog({
         JSON.stringify({
           dataUri: certificate.dataUri,
           name: approvalCertificateFileName(r.title),
+          statement: certificateStatement(data),
         }),
       );
     } catch (error) {
