@@ -59,6 +59,7 @@ export function DraftDecisionDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [draftBusy, setDraftBusy] = useState(false);
 
   const draft = useMemo(() => {
     const byId = new Map(specialties.map((s) => [s.id, s]));
