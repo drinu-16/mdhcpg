@@ -19,6 +19,12 @@ import {
 } from "@/components/ui/dialog";
 import { CPG_TEAM, HEADS_OF_DEPARTMENT } from "@/lib/heads-of-department";
 import {
+  approvalCertificateFileName,
+  buildApprovalCertificate,
+  formatApprovalDate,
+} from "@/lib/approval-certificate";
+
+import {
   approveDraftByHead,
   approveDraftForPeerReview,
   requestDraftChanges,
