@@ -33,10 +33,10 @@ export function certificateStatement(data: ApprovalCertificateData) {
   const gdgNames = data.gdg.map((n) => n.trim()).filter(Boolean);
   const headRole = data.departments ? ` (Chairperson, Department of ${data.departments})` : "";
   return `This is to acknowledge that the Clinical Practice Guideline (CPG) entitled “${data.title}”${
-    data.departments ? ` (${data.departments})` : ""
+    data.departments ? ` (Department of ${data.departments})` : ""
   }, developed by the Guideline Development Group (GDG) comprising ${
     gdgNames.length ? gdgNames.join(", ") : "the registered authors"
-  }, has been reviewed and approved by ${data.headName}${headRole}${
+  }, has been reviewed and approved for Peer Review by ${data.headName}${headRole}${
     approvedOn ? ` on ${approvedOn}` : ""
   }.`;
 }
@@ -68,7 +68,7 @@ export async function buildApprovalCertificate(
   y += 40;
 
   doc.setFontSize(14);
-  doc.text("Head of Department Approval", pageWidth / 2, y, { align: "center" });
+  doc.text("Head of Department Approval for Peer Review", pageWidth / 2, y, { align: "center" });
   y += 40;
 
   doc.setFont("times", "normal");
