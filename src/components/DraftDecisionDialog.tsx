@@ -285,6 +285,21 @@ export function DraftDecisionDialog({
     }
   }
 
+  async function openDraft(download: boolean) {
+    if (!r.draft_file_path) return;
+    setDraftBusy(true);
+    try {
+      const url = await getSignedUrl(r.draft_file_path, download);
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not open the guideline document.",
+      );
+    } finally {
+      setDraftBusy(false);
+    }
+  }
+
   function closeDialog() {
     setOpen(false);
   }
