@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DemoRouteImport } from './routes/demo'
+import { Route as AuthenticatedCertificatePreviewRouteImport } from './routes/_authenticated/certificate-preview'
 import { Route as AuthenticatedCpgApprovalsRouteImport } from './routes/_authenticated/cpg-approvals'
 import { Route as AuthenticatedCreateGuidelineRouteImport } from './routes/_authenticated/create-guideline'
 import { Route as AuthenticatedDepartmentApprovalsRouteImport } from './routes/_authenticated/department-approvals'
@@ -43,6 +44,12 @@ const DemoRoute = DemoRouteImport.update({
   path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCertificatePreviewRoute =
+  AuthenticatedCertificatePreviewRouteImport.update({
+    id: '/certificate-preview',
+    path: '/certificate-preview',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCpgApprovalsRoute =
   AuthenticatedCpgApprovalsRouteImport.update({
     id: '/cpg-approvals',
@@ -103,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/demo': typeof DemoRoute
+  '/certificate-preview': typeof AuthenticatedCertificatePreviewRoute
   '/cpg-approvals': typeof AuthenticatedCpgApprovalsRoute
   '/create-guideline': typeof AuthenticatedCreateGuidelineRoute
   '/department-approvals': typeof AuthenticatedDepartmentApprovalsRoute
@@ -118,6 +126,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/demo': typeof DemoRoute
+  '/certificate-preview': typeof AuthenticatedCertificatePreviewRoute
   '/cpg-approvals': typeof AuthenticatedCpgApprovalsRoute
   '/create-guideline': typeof AuthenticatedCreateGuidelineRoute
   '/department-approvals': typeof AuthenticatedDepartmentApprovalsRoute
@@ -135,6 +144,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/demo': typeof DemoRoute
+  '/_authenticated/certificate-preview': typeof AuthenticatedCertificatePreviewRoute
   '/_authenticated/cpg-approvals': typeof AuthenticatedCpgApprovalsRoute
   '/_authenticated/create-guideline': typeof AuthenticatedCreateGuidelineRoute
   '/_authenticated/department-approvals': typeof AuthenticatedDepartmentApprovalsRoute
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/demo'
+    | '/certificate-preview'
     | '/cpg-approvals'
     | '/create-guideline'
     | '/department-approvals'
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/demo'
+    | '/certificate-preview'
     | '/cpg-approvals'
     | '/create-guideline'
     | '/department-approvals'
@@ -183,6 +195,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/demo'
+    | '/_authenticated/certificate-preview'
     | '/_authenticated/cpg-approvals'
     | '/_authenticated/create-guideline'
     | '/_authenticated/department-approvals'
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/demo'
       preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/certificate-preview': {
+      id: '/_authenticated/certificate-preview'
+      path: '/certificate-preview'
+      fullPath: '/certificate-preview'
+      preLoaderRoute: typeof AuthenticatedCertificatePreviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/cpg-approvals': {
       id: '/_authenticated/cpg-approvals'
@@ -306,6 +326,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCertificatePreviewRoute: typeof AuthenticatedCertificatePreviewRoute
   AuthenticatedCpgApprovalsRoute: typeof AuthenticatedCpgApprovalsRoute
   AuthenticatedCreateGuidelineRoute: typeof AuthenticatedCreateGuidelineRoute
   AuthenticatedDepartmentApprovalsRoute: typeof AuthenticatedDepartmentApprovalsRoute
@@ -319,6 +340,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCertificatePreviewRoute: AuthenticatedCertificatePreviewRoute,
   AuthenticatedCpgApprovalsRoute: AuthenticatedCpgApprovalsRoute,
   AuthenticatedCreateGuidelineRoute: AuthenticatedCreateGuidelineRoute,
   AuthenticatedDepartmentApprovalsRoute: AuthenticatedDepartmentApprovalsRoute,
