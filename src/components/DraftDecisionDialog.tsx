@@ -235,18 +235,28 @@ export function DraftDecisionDialog({
   const [pendingRefresh, setPendingRefresh] = useState(false);
 
   async function buildAttachment() {
-    const blob = await buildApprovalCertificate({
-      title: r.title,
-      departments: registryDraft.departments,
-      gdg: registryDraft.authors,
-      headName: registryDraft.headNames,
-      approvedOn: r.draft_hod_approved_at,
-      preparedBy: decidedBy,
-    });
-    setAttachment((prev) => {
-      if (prev) URL.revokeObjectURL(prev.url);
-      return { url: URL.createObjectURL(blob), name: approvalCertificateFileName(r.title) };
-    });
+    try {
+      setCertificateReviewed(false);
+      const blob = await buildApprovalCertificate({
+        title: r.title,
+        departments: registryDraft.departments,
+        gdg: registryDraft.authors,
+        headName: registryDraft.headNames,
+        approvedOn: r.draft_hod_approved_at,
+        preparedBy: decidedBy,
+      });
+      setAttachment((prev) => {
+        if (prev) URL.revokeObjectURL(prev.url);
+        return {
+          blob,
+          url: URL.createObjectURL(blob),
+          name: approvalCertificateFileName(r.title),
+        };
+      });
+    } catch (error) {
+      console.error("Could not generate the approval certificate", error);
+      toast.error("Could not generate the approval certificate. Please try again.");
+    }
   }
 
   async function send() {
