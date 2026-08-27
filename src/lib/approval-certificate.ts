@@ -75,17 +75,7 @@ export async function buildApprovalCertificate(
   doc.setFontSize(11.5);
   doc.setTextColor(20, 20, 20);
 
-  const approvedOn = formatApprovalDate(data.approvedOn);
-  const gdgNames = data.gdg.map((n) => n.trim()).filter(Boolean);
-  const headRole = data.departments ? ` (Chairperson, Department of ${data.departments})` : "";
-  const statement = `This is to acknowledge that the Clinical Practice Guideline (CPG) entitled “${data.title}”${
-    data.departments ? ` (${data.departments})` : ""
-  }, developed by the Guideline Development Group (GDG) comprising ${
-    gdgNames.length ? gdgNames.join(", ") : "the registered authors"
-  }, has been reviewed and approved by ${data.headName}${headRole}${
-    approvedOn ? ` on ${approvedOn}` : ""
-  }.`;
-
+  const statement = certificateStatement(data);
 
   const lines = doc.splitTextToSize(statement, width) as string[];
   doc.text(lines, margin, y, { lineHeightFactor: 1.5 });
