@@ -133,6 +133,7 @@ export function DraftDecisionDialog({
       .filter(Boolean) as { name: string; email: string }[];
     const departments = chosen.map((s) => s.name).join(", ");
     const authors = [...r.coordinators, ...r.developers].filter(Boolean);
+    const headNames = r.draft_hod_approved_by || heads.map((h) => h.name).join(", ") || "the Head(s) of Department";
 
     const cc = Array.from(
       new Set([
@@ -145,21 +146,14 @@ export function DraftDecisionDialog({
       .filter(Boolean)
       .join(", ");
 
-    const approvalLine = r.draft_hod_approved_by
-      ? `Departmental approval: the draft was reviewed and approved by ${r.draft_hod_approved_by}${
-          r.draft_hod_approved_at
-            ? ` on ${new Date(r.draft_hod_approved_at).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}`
-            : ""
-        }.`
-      : "Departmental approval: the draft has been reviewed and approved by the Head(s) of Department.";
+    const approvedOn = formatApprovalDate(r.draft_hod_approved_at);
 
     return {
       to: "registry@testing123.com",
       cc,
+      departments,
+      authors,
+      headNames,
       subject: `Request for circular — new guideline for peer review: ${r.title}`,
       body: [
         "Dear Registry,",
@@ -168,10 +162,11 @@ export function DraftDecisionDialog({
           departments ? ` (${departments})` : ""
         }, which has been approved by the MDH CPG Committee for peer review.`,
         "",
-        approvalLine,
-        "The approval of the Head(s) of Department is forwarded herewith so that Registry is aware that the guideline has been duly vetted departmentally prior to peer review.",
+        `Attached please find a formal certificate of departmental approval, confirming that this guideline, developed by ${
+          authors.length ? authors.join(", ") : "the registered authors"
+        }, was approved by ${headNames}${approvedOn ? ` on ${approvedOn}` : ""}. This is provided so that Registry holds a formal copy of the approval and can be satisfied that the guideline has been duly vetted departmentally prior to peer review.`,
         "",
-        `Guideline Development Group: ${authors.length ? authors.join(", ") : "as per registration"}.`,
+        "The Head(s) of Department and the Guideline Coordinator(s) are copied on this email.",
         "Peer review period: 14 days from the date of the circular.",
         "",
         "Kind regards,",
@@ -179,6 +174,7 @@ export function DraftDecisionDialog({
       ].join("\n"),
     };
   }, [r, specialties, decidedBy]);
+
 
   const isRegistryStage = decision === "approve" && stage === "cpg";
 
