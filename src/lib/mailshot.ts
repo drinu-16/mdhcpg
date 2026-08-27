@@ -94,12 +94,13 @@ export async function buildMailshotDocument(content: MailshotContent) {
       children: [
         new TextRun({
           text,
-          bold: opts?.bold,
-          italics: opts?.italics,
+          bold: opts?.bold ?? false,
+          italics: opts?.italics ?? false,
           size: opts?.size ?? 22,
         }),
       ],
     });
+
 
   const labelled = (label: string, value: string) =>
     new Paragraph({
