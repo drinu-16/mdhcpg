@@ -326,21 +326,44 @@ function CpgApprovalsPage() {
                         onConfirm={() => endPeerReview(r.id)}
                       />
                     )}
-                    {r.status === "peer_review_finished" && (
-                      <ConfirmDialog
-                        trigger={
-                          <Button variant="outline" size="sm">
-                            <Undo2 className="mr-1.5 size-4" aria-hidden="true" />
-                            Reopen peer review
-                          </Button>
-                        }
-                        title="Reopen the peer review process?"
-                        description="The guideline will show as “Approved for Peer Review” again for all parties."
-                        confirmLabel="Reopen peer review"
-                        cancelLabel="Cancel"
-                        onConfirm={() => reopenPeerReview(r.id)}
-                      />
+                    {(r.status === "peer_review_finished" ||
+                      r.status === "peer_feedback_sent") && (
+                      <>
+                        <ConfirmDialog
+                          trigger={
+                            <Button variant="outline" size="sm">
+                              <Undo2 className="mr-1.5 size-4" aria-hidden="true" />
+                              Reopen peer review
+                            </Button>
+                          }
+                          title="Reopen the peer review process?"
+                          description="The guideline will show as “Approved for Peer Review” again for all parties."
+                          confirmLabel="Reopen peer review"
+                          cancelLabel="Cancel"
+                          onConfirm={() => reopenPeerReview(r.id)}
+                        />
+                        <PeerFeedbackDialog
+                          registration={r}
+                          specialties={specialties}
+                          sentBy={committeeName}
+                          onDone={refresh}
+                        />
+                        <ConfirmDialog
+                          trigger={
+                            <Button size="sm">
+                              <BookCheck className="mr-1.5 size-4" aria-hidden="true" />
+                              Submit for final publication
+                            </Button>
+                          }
+                          title="Submit this guideline for final publication?"
+                          description={`“${r.title}” will be submitted for final publication and will show as “Submitted for Final Publication” for the authors, Head(s) of Department and the CPG Committee.`}
+                          confirmLabel="Submit for publication"
+                          cancelLabel="Cancel"
+                          onConfirm={() => submitForPublication(r.id)}
+                        />
+                      </>
                     )}
+
 
                     {canCpgRevertDraft(r.status) && (
                       <ConfirmDialog
