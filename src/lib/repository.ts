@@ -148,6 +148,7 @@ export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   draft_pending_cpg: "Draft approved by Head of Department, awaiting CPG Committee Review",
   draft_cpg_changes_requested: "Draft Changes Requested by CPG Committee",
   approved_for_peer_review: "Approved for Peer Review",
+  peer_review_finished: "Peer Review Process Finished, Awaiting Feedback",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
