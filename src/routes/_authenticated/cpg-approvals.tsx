@@ -9,6 +9,7 @@ import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
 import { DraftFileLink } from "@/components/DraftFileLink";
 import { FinalFileLink } from "@/components/FinalFileLink";
 import { PeerFeedbackDialog } from "@/components/PeerFeedbackDialog";
+import { SubmitPublicationDialog } from "@/components/SubmitPublicationDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,7 +33,6 @@ import {
   peerReviewDaysRemaining,
   registerWithCpgCommittee,
   reopenPeerReviewProcess,
-  submitForFinalPublication,
   revertCpgRegistration,
   revertDraftCpgDecision,
   specialtiesQuery,
@@ -126,20 +126,6 @@ function CpgApprovalsPage() {
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not close the peer review process.",
-      );
-    }
-  }
-
-  async function submitForPublication(id: string) {
-    try {
-      await submitForFinalPublication(id, committeeName);
-      await refresh();
-      toast.success("Submitted for final publication", {
-        description: "The guideline now shows as “Submitted for Final Publication” for all parties.",
-      });
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not submit this guideline for publication.",
       );
     }
   }
