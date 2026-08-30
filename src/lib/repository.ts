@@ -187,6 +187,30 @@ export function registrationStatusLabel(status: string) {
   return REGISTRATION_STATUS_LABELS[status] ?? status;
 }
 
+/** Length of the peer review period, in days. */
+export const PEER_REVIEW_DAYS = 14;
+
+/** When the peer review period ends for a guideline approved for peer review. */
+export function peerReviewEndsAt(r: { status: string; draft_cpg_approved_at: string | null }) {
+  if (r.status !== "approved_for_peer_review" || !r.draft_cpg_approved_at) return null;
+  const end = new Date(r.draft_cpg_approved_at);
+  end.setDate(end.getDate() + PEER_REVIEW_DAYS);
+  return end;
+}
+
+/**
+ * Status shown to every role. Once the 14-day peer review period has elapsed,
+ * the guideline is reported as awaiting peer review feedback.
+ */
+export function displayRegistrationStatus(r: {
+  status: string;
+  draft_cpg_approved_at: string | null;
+}) {
+  const end = peerReviewEndsAt(r);
+  if (end && end.getTime() <= Date.now()) return "peer_review_finished";
+  return r.status;
+}
+
 export type GuidelineRegistration = {
   id: string;
   user_id: string;
