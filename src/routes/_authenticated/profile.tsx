@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   canResubmitDraft,
+  canSubmitFinalDocument,
   deleteRegistration,
   isAuthorEditable,
   isDraftStage,
@@ -34,6 +35,8 @@ import { RegistrationCard } from "@/components/RegistrationCard";
 import { EditRegistrationDialog } from "@/components/EditRegistrationDialog";
 import { SubmitDraftDialog } from "@/components/SubmitDraftDialog";
 import { DraftFileLink } from "@/components/DraftFileLink";
+import { FinalFileLink } from "@/components/FinalFileLink";
+import { SubmitFinalDialog } from "@/components/SubmitFinalDialog";
 import { Upload } from "lucide-react";
 
 type Specialty = { id: string; name: string; slug: string };
@@ -366,6 +369,13 @@ function ProfilePage() {
                               Upload revised draft
                             </Button>
                           }
+                        />
+                      )}
+                      <FinalFileLink registration={r} />
+                      {canSubmitFinalDocument(r.status) && (
+                        <SubmitFinalDialog
+                          registration={r}
+                          submittedBy={fullName || "GDG member"}
                         />
                       )}
                     </div>

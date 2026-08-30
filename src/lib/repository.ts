@@ -150,6 +150,8 @@ export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   approved_for_peer_review: "Approved for Peer Review",
   peer_review_finished: "Peer Review Process Finished, Awaiting Feedback",
   peer_feedback_sent: "Peer Review Feedback Sent to GDG",
+  final_pending_hod: "Guideline Finalised, awaiting Approval from Head of Department",
+  final_hod_approved: "Final Guideline Approved by Head of Department, awaiting Publication",
   submitted_for_publication: "Submitted for Final Publication",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
@@ -174,6 +176,8 @@ export const DRAFT_STATUSES = [
   "approved_for_peer_review",
   "peer_review_finished",
   "peer_feedback_sent",
+  "final_pending_hod",
+  "final_hod_approved",
   "submitted_for_publication",
 ];
 
@@ -184,8 +188,26 @@ export const isDraftStage = (status: string) => DRAFT_STATUSES.includes(status);
 export const canResubmitDraft = (status: string) =>
   status === "draft_changes_requested" || status === "draft_cpg_changes_requested";
 
+/**
+ * The GDG may upload the final revised guideline once peer review has closed
+ * (with or without feedback from the CPG Committee), and may replace it while
+ * the Head of Department has not yet approved it.
+ */
+export const canSubmitFinalDocument = (status: string) =>
+  status === "peer_review_finished" ||
+  status === "peer_feedback_sent" ||
+  status === "final_pending_hod";
+
+/** The Head of Department decides on the final revised guideline at this stage. */
+export const isAwaitingFinalHod = (status: string) => status === "final_pending_hod";
+
+/** The CPG Committee may only publish once the Head of Department has approved the final document. */
+export const canSubmitForPublication = (status: string) => status === "final_hod_approved";
+
 /** An author may still edit or withdraw their own application at these stages. */
 export const isAuthorEditable = (status: string) => isAwaitingHod(status);
+
+
 
 
 
@@ -257,11 +279,17 @@ export type GuidelineRegistration = {
   peer_feedback_at: string | null;
   publication_submitted_at: string | null;
   publication_submitted_by: string | null;
+  final_file_path: string | null;
+  final_file_name: string | null;
+  final_submitted_at: string | null;
+  final_submitted_by: string | null;
+  final_hod_approved_at: string | null;
+  final_hod_approved_by: string | null;
   created_at: string;
 };
 
 const REGISTRATION_COLUMNS =
-  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,draft_sent_at,draft_file_path,draft_file_name,draft_version,draft_hod_approved_at,draft_hod_approved_by,draft_cpg_approved_at,draft_cpg_approved_by,draft_changes_note,draft_changes_by,draft_changes_at,peer_feedback_note,peer_feedback_by,peer_feedback_at,publication_submitted_at,publication_submitted_by,created_at";
+  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,draft_sent_at,draft_file_path,draft_file_name,draft_version,draft_hod_approved_at,draft_hod_approved_by,draft_cpg_approved_at,draft_cpg_approved_by,draft_changes_note,draft_changes_by,draft_changes_at,peer_feedback_note,peer_feedback_by,peer_feedback_at,publication_submitted_at,publication_submitted_by,final_file_path,final_file_name,final_submitted_at,final_submitted_by,final_hod_approved_at,final_hod_approved_by,created_at";
 
 async function fetchRegistrations(): Promise<GuidelineRegistration[]> {
   const { data, error } = await supabase
@@ -508,6 +536,63 @@ export async function submitForFinalPublication(id: string, by: string) {
     .eq("id", id);
   if (error) throw error;
 }
+
+/** Upload the final revised guideline document and return its storage path. */
+export async function uploadFinalFile(registrationId: string, file: File) {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+  const path = `finals/${registrationId}/${Date.now()}-${safeName}`;
+  const { error } = await supabase.storage.from("guidelines").upload(path, file, { upsert: false });
+  if (error) throw error;
+  return path;
+}
+
+/** GDG sends the final revised document for Head of Department approval. */
+export async function submitFinalDocument(
+  id: string,
+  file: { path: string; name: string },
+  by: string,
+) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "final_pending_hod",
+      final_file_path: file.path,
+      final_file_name: file.name,
+      final_submitted_at: new Date().toISOString(),
+      final_submitted_by: by,
+      final_hod_approved_at: null,
+      final_hod_approved_by: null,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Head of Department approves the final revised guideline before publication. */
+export async function approveFinalByHead(id: string, headName: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "final_hod_approved",
+      final_hod_approved_at: new Date().toISOString(),
+      final_hod_approved_by: headName,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Head of Department undoes their approval of the final revised guideline. */
+export async function revertFinalHeadApproval(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "final_pending_hod",
+      final_hod_approved_at: null,
+      final_hod_approved_by: null,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
 
 /** Statuses from which the CPG Committee can reopen peer review. */
 export const canReopenPeerReview = (status: string) =>
