@@ -107,8 +107,38 @@ function CpgApprovalsPage() {
       });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not revert this decision.");
+  }
+
+  async function endPeerReview(id: string) {
+    try {
+      await endPeerReviewProcess(id);
+      await refresh();
+      toast.success("Peer review process closed", {
+        description:
+          "The guideline now shows as “Peer Review Process Finished, Awaiting Feedback” for all parties.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not close the peer review process.",
+      );
     }
   }
+
+  async function reopenPeerReview(id: string) {
+    try {
+      await reopenPeerReviewProcess(id);
+      await refresh();
+      toast.success("Peer review process reopened", {
+        description: "The guideline is back under peer review.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not reopen the peer review process.",
+      );
+    }
+  }
+
+
 
 
 
