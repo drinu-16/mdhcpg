@@ -7,11 +7,14 @@ import { RegistrationCard } from "@/components/RegistrationCard";
 import { RequestChangesDialog } from "@/components/RequestChangesDialog";
 import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
 import { DraftFileLink } from "@/components/DraftFileLink";
+import { FinalFileLink } from "@/components/FinalFileLink";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useDepartmentHead } from "@/hooks/useDepartmentHead";
 import {
   approveByHeadOfDepartment,
+  approveFinalByHead,
   canHeadRevertDraft,
+  revertFinalHeadApproval,
   isAwaitingHod,
   isDraftStage,
   displayRegistrationStatus,
@@ -77,6 +80,31 @@ function DepartmentApprovalsPage() {
       await queryClient.invalidateQueries({ queryKey: ["guideline-registrations"] });
       toast.success("Approval reverted", {
         description: "The application is pending your approval again.",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not revert this approval.");
+    }
+  }
+
+  async function approveFinal(id: string) {
+    try {
+      await approveFinalByHead(id, headName);
+      await refresh();
+      toast.success("Final guideline approved", {
+        description:
+          "The CPG Committee can now submit this guideline for final publication. You can revert this approval later.",
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not approve the final guideline.");
+    }
+  }
+
+  async function revertFinal(id: string) {
+    try {
+      await revertFinalHeadApproval(id);
+      await refresh();
+      toast.success("Final approval reverted", {
+        description: "The final guideline is awaiting your approval again.",
       });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not revert this approval.");
@@ -192,6 +220,50 @@ function DepartmentApprovalsPage() {
                         stage="hod"
                         decision="changes"
                         onDone={refresh}
+                      />
+                    </div>
+                  </div>
+                ) : r.status === "final_pending_hod" ? (
+                  <div className="space-y-3">
+                    <p className="text-xs font-medium text-orange-700">
+                      The GDG has submitted the final revised guideline for your approval, following
+                      the peer review process.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <FinalFileLink registration={r} />
+                      <ConfirmDialog
+                        trigger={<Button>Approve final guideline</Button>}
+                        title="Approve the final guideline?"
+                        description={`Once approved, the CPG Committee may submit “${r.title}” for final publication. You can revert this approval afterwards.`}
+                        confirmLabel="Approve final guideline"
+                        onConfirm={() => approveFinal(r.id)}
+                      />
+                    </div>
+                  </div>
+                ) : r.status === "final_hod_approved" ? (
+                  <div className="space-y-3">
+                    <p className="text-xs text-muted-foreground">
+                      You approved the final guideline
+                      {r.final_hod_approved_at
+                        ? ` on ${new Date(r.final_hod_approved_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`
+                        : ""}
+                      . It is awaiting final publication by the CPG Committee.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <FinalFileLink registration={r} />
+                      <ConfirmDialog
+                        trigger={
+                          <Button variant="outline" size="sm">
+                            <Undo2 className="mr-2 size-4" aria-hidden="true" />
+                            Revert final approval
+                          </Button>
+                        }
+                        title="Revert your final approval?"
+                        description="The guideline returns to “Guideline Finalised, awaiting Approval from Head of Department” and the CPG Committee will not be able to publish it until you approve again."
+                        confirmLabel="Revert approval"
+                        cancelLabel="Keep approval"
+                        variant="destructive"
+                        onConfirm={() => revertFinal(r.id)}
                       />
                     </div>
                   </div>
