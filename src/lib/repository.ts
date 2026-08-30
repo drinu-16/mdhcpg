@@ -200,18 +200,29 @@ export function peerReviewEndsAt(r: { status: string; draft_cpg_approved_at: str
   return end;
 }
 
+/** Whole days still remaining in the peer review period (0 when it has elapsed). */
+export function peerReviewDaysRemaining(r: {
+  status: string;
+  draft_cpg_approved_at: string | null;
+}) {
+  const end = peerReviewEndsAt(r);
+  if (!end) return 0;
+  const ms = end.getTime() - Date.now();
+  return ms <= 0 ? 0 : Math.ceil(ms / 86_400_000);
+}
+
 /**
- * Status shown to every role. Once the 14-day peer review period has elapsed,
- * the guideline is reported as awaiting peer review feedback.
+ * Status shown to every role. The peer review process is closed manually by the
+ * CPG Committee, so the stored status is authoritative.
  */
 export function displayRegistrationStatus(r: {
   status: string;
   draft_cpg_approved_at: string | null;
 }) {
-  const end = peerReviewEndsAt(r);
-  if (end && end.getTime() <= Date.now()) return "peer_review_finished";
   return r.status;
 }
+
+
 
 export type GuidelineRegistration = {
   id: string;
