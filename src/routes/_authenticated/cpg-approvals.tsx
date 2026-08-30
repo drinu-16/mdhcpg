@@ -107,7 +107,9 @@ function CpgApprovalsPage() {
       });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not revert this decision.");
+    }
   }
+
 
   async function endPeerReview(id: string) {
     try {
