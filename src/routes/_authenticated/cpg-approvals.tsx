@@ -364,21 +364,41 @@ function CpgApprovalsPage() {
                           sentBy={committeeName}
                           onDone={refresh}
                         />
-                        <ConfirmDialog
-                          trigger={
-                            <Button size="sm">
-                              <BookCheck className="mr-1.5 size-4" aria-hidden="true" />
-                              Submit for final publication
-                            </Button>
-                          }
-                          title="Submit this guideline for final publication?"
-                          description={`“${r.title}” will be submitted for final publication and will show as “Submitted for Final Publication” for the authors, Head(s) of Department and the CPG Committee.`}
-                          confirmLabel="Submit for publication"
-                          cancelLabel="Cancel"
-                          onConfirm={() => submitForPublication(r.id)}
-                        />
+                        <p className="w-full text-xs text-muted-foreground">
+                          The GDG can now submit the final revised guideline for Head of Department
+                          approval. Final publication becomes available once that approval is given.
+                        </p>
                       </>
                     )}
+
+                    {(r.status === "final_pending_hod" || r.status === "final_hod_approved") && (
+                      <FinalFileLink registration={r} />
+                    )}
+
+                    {r.status === "final_pending_hod" && (
+                      <p className="w-full text-xs text-muted-foreground">
+                        The final revised guideline is awaiting approval from the Head(s) of
+                        Department. Final publication becomes available once that approval is given.
+                      </p>
+                    )}
+
+                    {canSubmitForPublication(r.status) && (
+                      <ConfirmDialog
+                        trigger={
+                          <Button size="sm">
+                            <BookCheck className="mr-1.5 size-4" aria-hidden="true" />
+                            Submit for final publication
+                          </Button>
+                        }
+                        title="Submit this guideline for final publication?"
+                        description={`“${r.title}” has been approved by ${r.final_hod_approved_by ?? "the Head of Department"} and will show as “Submitted for Final Publication” for the authors, Head(s) of Department and the CPG Committee.`}
+                        confirmLabel="Submit for publication"
+                        cancelLabel="Cancel"
+                        onConfirm={() => submitForPublication(r.id)}
+                      />
+                    )}
+
+
 
 
                     {canCpgRevertDraft(r.status) && (
