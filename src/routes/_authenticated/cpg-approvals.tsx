@@ -385,20 +385,14 @@ function CpgApprovalsPage() {
                     )}
 
                     {canSubmitForPublication(r.status) && (
-                      <ConfirmDialog
-                        trigger={
-                          <Button size="sm">
-                            <BookCheck className="mr-1.5 size-4" aria-hidden="true" />
-                            Submit for final publication
-                          </Button>
-                        }
-                        title="Submit this guideline for final publication?"
-                        description={`“${r.title}” has been approved by ${r.final_hod_approved_by ?? "the Head of Department"} and will show as “Submitted for Final Publication” for the authors, Head(s) of Department and the CPG Committee.`}
-                        confirmLabel="Submit for publication"
-                        cancelLabel="Cancel"
-                        onConfirm={() => submitForPublication(r.id)}
+                      <SubmitPublicationDialog
+                        registration={r}
+                        specialties={specialties}
+                        submittedBy={committeeName}
+                        onDone={refresh}
                       />
                     )}
+
 
 
 
