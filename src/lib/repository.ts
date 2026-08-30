@@ -170,9 +170,11 @@ export const DRAFT_STATUSES = [
   "draft_pending_cpg",
   "draft_cpg_changes_requested",
   "approved_for_peer_review",
+  "peer_review_finished",
 ];
 
 export const isDraftStage = (status: string) => DRAFT_STATUSES.includes(status);
+
 
 /** Authors may upload a revised draft at these stages. */
 export const canResubmitDraft = (status: string) =>
@@ -198,18 +200,29 @@ export function peerReviewEndsAt(r: { status: string; draft_cpg_approved_at: str
   return end;
 }
 
+/** Whole days still remaining in the peer review period (0 when it has elapsed). */
+export function peerReviewDaysRemaining(r: {
+  status: string;
+  draft_cpg_approved_at: string | null;
+}) {
+  const end = peerReviewEndsAt(r);
+  if (!end) return 0;
+  const ms = end.getTime() - Date.now();
+  return ms <= 0 ? 0 : Math.ceil(ms / 86_400_000);
+}
+
 /**
- * Status shown to every role. Once the 14-day peer review period has elapsed,
- * the guideline is reported as awaiting peer review feedback.
+ * Status shown to every role. The peer review process is closed manually by the
+ * CPG Committee, so the stored status is authoritative.
  */
 export function displayRegistrationStatus(r: {
   status: string;
   draft_cpg_approved_at: string | null;
 }) {
-  const end = peerReviewEndsAt(r);
-  if (end && end.getTime() <= Date.now()) return "peer_review_finished";
   return r.status;
 }
+
+
 
 export type GuidelineRegistration = {
   id: string;
@@ -450,6 +463,25 @@ export const canHeadRevertDraft = (status: string) =>
 /** Draft statuses the CPG Committee can undo. */
 export const canCpgRevertDraft = (status: string) =>
   status === "approved_for_peer_review" || status === "draft_cpg_changes_requested";
+
+/** CPG Committee closes the peer review process. */
+export async function endPeerReviewProcess(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({ status: "peer_review_finished" } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** CPG Committee reopens the peer review process. */
+export async function reopenPeerReviewProcess(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({ status: "approved_for_peer_review" } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
 
 
 export type RegistrationEdit = {

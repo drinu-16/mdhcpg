@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Undo2 } from "lucide-react";
+import { CheckCircle2, Undo2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RemindHeadDialog } from "@/components/RemindHeadDialog";
 import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
@@ -23,15 +23,19 @@ import { useProfile } from "@/hooks/useProfile";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   canCpgRevertDraft,
+  endPeerReviewProcess,
   isAwaitingHod,
   isDraftStage,
+  peerReviewDaysRemaining,
   registerWithCpgCommittee,
+  reopenPeerReviewProcess,
   revertCpgRegistration,
   revertDraftCpgDecision,
   specialtiesQuery,
   visibleRegistrationsQuery,
   type GuidelineRegistration,
 } from "@/lib/repository";
+
 
 
 export const Route = createFileRoute("/_authenticated/cpg-approvals")({
@@ -105,6 +109,38 @@ function CpgApprovalsPage() {
       toast.error(error instanceof Error ? error.message : "Could not revert this decision.");
     }
   }
+
+
+  async function endPeerReview(id: string) {
+    try {
+      await endPeerReviewProcess(id);
+      await refresh();
+      toast.success("Peer review process closed", {
+        description:
+          "The guideline now shows as “Peer Review Process Finished, Awaiting Feedback” for all parties.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not close the peer review process.",
+      );
+    }
+  }
+
+  async function reopenPeerReview(id: string) {
+    try {
+      await reopenPeerReviewProcess(id);
+      await refresh();
+      toast.success("Peer review process reopened", {
+        description: "The guideline is back under peer review.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not reopen the peer review process.",
+      );
+    }
+  }
+
+
 
 
 
@@ -266,6 +302,46 @@ function CpgApprovalsPage() {
                         />
                       </>
                     )}
+                    {r.status === "approved_for_peer_review" && (
+                      <ConfirmDialog
+                        trigger={
+                          <Button size="sm">
+                            <CheckCircle2 className="mr-1.5 size-4" aria-hidden="true" />
+                            End Peer Review Process
+                          </Button>
+                        }
+                        title={
+                          peerReviewDaysRemaining(r) > 0
+                            ? "Peer review period is not over yet"
+                            : "End the peer review process?"
+                        }
+                        description={
+                          peerReviewDaysRemaining(r) > 0
+                            ? `The 14-day peer review period for “${r.title}” still has ${peerReviewDaysRemaining(r)} day${peerReviewDaysRemaining(r) === 1 ? "" : "s"} left. Ending it now closes peer review early. Do you wish to proceed?`
+                            : `The peer review period for “${r.title}” has elapsed. The status will change to “Peer Review Process Finished, Awaiting Feedback” for the authors, Head(s) of Department and the CPG Committee.`
+                        }
+                        confirmLabel="End peer review"
+                        cancelLabel="Cancel"
+                        variant={peerReviewDaysRemaining(r) > 0 ? "destructive" : "default"}
+                        onConfirm={() => endPeerReview(r.id)}
+                      />
+                    )}
+                    {r.status === "peer_review_finished" && (
+                      <ConfirmDialog
+                        trigger={
+                          <Button variant="outline" size="sm">
+                            <Undo2 className="mr-1.5 size-4" aria-hidden="true" />
+                            Reopen peer review
+                          </Button>
+                        }
+                        title="Reopen the peer review process?"
+                        description="The guideline will show as “Approved for Peer Review” again for all parties."
+                        confirmLabel="Reopen peer review"
+                        cancelLabel="Cancel"
+                        onConfirm={() => reopenPeerReview(r.id)}
+                      />
+                    )}
+
                     {canCpgRevertDraft(r.status) && (
                       <ConfirmDialog
                         trigger={
