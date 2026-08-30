@@ -7,6 +7,7 @@ import { RegistrationCard } from "@/components/RegistrationCard";
 import { RemindHeadDialog } from "@/components/RemindHeadDialog";
 import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
 import { DraftFileLink } from "@/components/DraftFileLink";
+import { FinalFileLink } from "@/components/FinalFileLink";
 import { PeerFeedbackDialog } from "@/components/PeerFeedbackDialog";
 import {
   AlertDialog,
@@ -24,6 +25,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   canCpgRevertDraft,
+  canSubmitForPublication,
   endPeerReviewProcess,
   isAwaitingHod,
   isDraftStage,
