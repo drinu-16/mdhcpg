@@ -279,11 +279,17 @@ export type GuidelineRegistration = {
   peer_feedback_at: string | null;
   publication_submitted_at: string | null;
   publication_submitted_by: string | null;
+  final_file_path: string | null;
+  final_file_name: string | null;
+  final_submitted_at: string | null;
+  final_submitted_by: string | null;
+  final_hod_approved_at: string | null;
+  final_hod_approved_by: string | null;
   created_at: string;
 };
 
 const REGISTRATION_COLUMNS =
-  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,draft_sent_at,draft_file_path,draft_file_name,draft_version,draft_hod_approved_at,draft_hod_approved_by,draft_cpg_approved_at,draft_cpg_approved_by,draft_changes_note,draft_changes_by,draft_changes_at,peer_feedback_note,peer_feedback_by,peer_feedback_at,publication_submitted_at,publication_submitted_by,created_at";
+  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,draft_sent_at,draft_file_path,draft_file_name,draft_version,draft_hod_approved_at,draft_hod_approved_by,draft_cpg_approved_at,draft_cpg_approved_by,draft_changes_note,draft_changes_by,draft_changes_at,peer_feedback_note,peer_feedback_by,peer_feedback_at,publication_submitted_at,publication_submitted_by,final_file_path,final_file_name,final_submitted_at,final_submitted_by,final_hod_approved_at,final_hod_approved_by,created_at";
 
 async function fetchRegistrations(): Promise<GuidelineRegistration[]> {
   const { data, error } = await supabase
