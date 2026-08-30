@@ -102,6 +102,11 @@ export type Database = {
           hod_approved_at: string | null
           hod_approved_by: string | null
           id: string
+          peer_feedback_at: string | null
+          peer_feedback_by: string | null
+          peer_feedback_note: string | null
+          publication_submitted_at: string | null
+          publication_submitted_by: string | null
           status: string
           title: string
           updated_at: string
@@ -130,6 +135,11 @@ export type Database = {
           hod_approved_at?: string | null
           hod_approved_by?: string | null
           id?: string
+          peer_feedback_at?: string | null
+          peer_feedback_by?: string | null
+          peer_feedback_note?: string | null
+          publication_submitted_at?: string | null
+          publication_submitted_by?: string | null
           status?: string
           title: string
           updated_at?: string
@@ -158,6 +168,11 @@ export type Database = {
           hod_approved_at?: string | null
           hod_approved_by?: string | null
           id?: string
+          peer_feedback_at?: string | null
+          peer_feedback_by?: string | null
+          peer_feedback_note?: string | null
+          publication_submitted_at?: string | null
+          publication_submitted_by?: string | null
           status?: string
           title?: string
           updated_at?: string
