@@ -150,6 +150,8 @@ export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   approved_for_peer_review: "Approved for Peer Review",
   peer_review_finished: "Peer Review Process Finished, Awaiting Feedback",
   peer_feedback_sent: "Peer Review Feedback Sent to GDG",
+  final_pending_hod: "Guideline Finalised, awaiting Approval from Head of Department",
+  final_hod_approved: "Final Guideline Approved by Head of Department, awaiting Publication",
   submitted_for_publication: "Submitted for Final Publication",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
@@ -174,6 +176,8 @@ export const DRAFT_STATUSES = [
   "approved_for_peer_review",
   "peer_review_finished",
   "peer_feedback_sent",
+  "final_pending_hod",
+  "final_hod_approved",
   "submitted_for_publication",
 ];
 
@@ -184,8 +188,26 @@ export const isDraftStage = (status: string) => DRAFT_STATUSES.includes(status);
 export const canResubmitDraft = (status: string) =>
   status === "draft_changes_requested" || status === "draft_cpg_changes_requested";
 
+/**
+ * The GDG may upload the final revised guideline once peer review has closed
+ * (with or without feedback from the CPG Committee), and may replace it while
+ * the Head of Department has not yet approved it.
+ */
+export const canSubmitFinalDocument = (status: string) =>
+  status === "peer_review_finished" ||
+  status === "peer_feedback_sent" ||
+  status === "final_pending_hod";
+
+/** The Head of Department decides on the final revised guideline at this stage. */
+export const isAwaitingFinalHod = (status: string) => status === "final_pending_hod";
+
+/** The CPG Committee may only publish once the Head of Department has approved the final document. */
+export const canSubmitForPublication = (status: string) => status === "final_hod_approved";
+
 /** An author may still edit or withdraw their own application at these stages. */
 export const isAuthorEditable = (status: string) => isAwaitingHod(status);
+
+
 
 
 
