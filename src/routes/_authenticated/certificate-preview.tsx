@@ -9,6 +9,8 @@ type StoredCertificate = {
   dataUri: string;
   name: string;
   statement?: string;
+  heading?: string;
+  footnote?: string;
 };
 
 export const Route = createFileRoute("/_authenticated/certificate-preview")({
@@ -78,7 +80,7 @@ function CertificatePreviewPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="truncate font-display text-base font-semibold">
-              Head of Department Approval
+              {certificate.heading ?? "Head of Department Approval"}
             </h1>
             <p className="truncate text-xs text-muted-foreground">{certificate.name}</p>
           </div>
@@ -100,13 +102,13 @@ function CertificatePreviewPage() {
           </header>
 
           <h2 className="text-center font-display text-lg font-semibold text-primary">
-            Head of Department Approval for Peer Review
+            {certificate.heading ?? "Head of Department Approval for Peer Review"}
           </h2>
 
           <p className="text-[15px] leading-8 text-foreground">{certificate.statement}</p>
 
           <p className="text-xs italic leading-relaxed text-muted-foreground">
-            {CERTIFICATE_FOOTNOTE}
+            {certificate.footnote ?? CERTIFICATE_FOOTNOTE}
           </p>
         </article>
       </div>

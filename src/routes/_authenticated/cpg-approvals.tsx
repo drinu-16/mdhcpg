@@ -2,13 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { BookCheck, CheckCircle2, Undo2 } from "lucide-react";
+import { CheckCircle2, Undo2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RemindHeadDialog } from "@/components/RemindHeadDialog";
 import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
 import { DraftFileLink } from "@/components/DraftFileLink";
 import { FinalFileLink } from "@/components/FinalFileLink";
 import { PeerFeedbackDialog } from "@/components/PeerFeedbackDialog";
+import { SubmitPublicationDialog } from "@/components/SubmitPublicationDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,7 +33,6 @@ import {
   peerReviewDaysRemaining,
   registerWithCpgCommittee,
   reopenPeerReviewProcess,
-  submitForFinalPublication,
   revertCpgRegistration,
   revertDraftCpgDecision,
   specialtiesQuery,
@@ -126,20 +126,6 @@ function CpgApprovalsPage() {
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not close the peer review process.",
-      );
-    }
-  }
-
-  async function submitForPublication(id: string) {
-    try {
-      await submitForFinalPublication(id, committeeName);
-      await refresh();
-      toast.success("Submitted for final publication", {
-        description: "The guideline now shows as “Submitted for Final Publication” for all parties.",
-      });
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not submit this guideline for publication.",
       );
     }
   }
@@ -385,20 +371,14 @@ function CpgApprovalsPage() {
                     )}
 
                     {canSubmitForPublication(r.status) && (
-                      <ConfirmDialog
-                        trigger={
-                          <Button size="sm">
-                            <BookCheck className="mr-1.5 size-4" aria-hidden="true" />
-                            Submit for final publication
-                          </Button>
-                        }
-                        title="Submit this guideline for final publication?"
-                        description={`“${r.title}” has been approved by ${r.final_hod_approved_by ?? "the Head of Department"} and will show as “Submitted for Final Publication” for the authors, Head(s) of Department and the CPG Committee.`}
-                        confirmLabel="Submit for publication"
-                        cancelLabel="Cancel"
-                        onConfirm={() => submitForPublication(r.id)}
+                      <SubmitPublicationDialog
+                        registration={r}
+                        specialties={specialties}
+                        submittedBy={committeeName}
+                        onDone={refresh}
                       />
                     )}
+
 
 
 
