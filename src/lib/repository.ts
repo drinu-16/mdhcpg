@@ -149,6 +149,8 @@ export const REGISTRATION_STATUS_LABELS: Record<string, string> = {
   draft_cpg_changes_requested: "Draft Changes Requested by CPG Committee",
   approved_for_peer_review: "Approved for Peer Review",
   peer_review_finished: "Peer Review Process Finished, Awaiting Feedback",
+  peer_feedback_sent: "Peer Review Feedback Sent to GDG",
+  submitted_for_publication: "Submitted for Final Publication",
   pending_cpg: "Approved by Head of Department, Pending Registration with CPG Committee",
   registered: "Guideline Approved and Registered with CPG Committee",
 };
@@ -171,6 +173,8 @@ export const DRAFT_STATUSES = [
   "draft_cpg_changes_requested",
   "approved_for_peer_review",
   "peer_review_finished",
+  "peer_feedback_sent",
+  "submitted_for_publication",
 ];
 
 export const isDraftStage = (status: string) => DRAFT_STATUSES.includes(status);
@@ -248,11 +252,16 @@ export type GuidelineRegistration = {
   draft_changes_note: string | null;
   draft_changes_by: string | null;
   draft_changes_at: string | null;
+  peer_feedback_note: string | null;
+  peer_feedback_by: string | null;
+  peer_feedback_at: string | null;
+  publication_submitted_at: string | null;
+  publication_submitted_by: string | null;
   created_at: string;
 };
 
 const REGISTRATION_COLUMNS =
-  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,draft_sent_at,draft_file_path,draft_file_name,draft_version,draft_hod_approved_at,draft_hod_approved_by,draft_cpg_approved_at,draft_cpg_approved_by,draft_changes_note,draft_changes_by,draft_changes_at,created_at";
+  "id,user_id,title,coordinators,coordinator_emails,developers,developer_emails,department_ids,status,hod_approved_at,hod_approved_by,cpg_approved_at,draft_sent_at,draft_file_path,draft_file_name,draft_version,draft_hod_approved_at,draft_hod_approved_by,draft_cpg_approved_at,draft_cpg_approved_by,draft_changes_note,draft_changes_by,draft_changes_at,peer_feedback_note,peer_feedback_by,peer_feedback_at,publication_submitted_at,publication_submitted_by,created_at";
 
 async function fetchRegistrations(): Promise<GuidelineRegistration[]> {
   const { data, error } = await supabase
@@ -472,6 +481,37 @@ export async function endPeerReviewProcess(id: string) {
     .eq("id", id);
   if (error) throw error;
 }
+
+/** CPG Committee records the peer review feedback sent to the GDG. */
+export async function sendPeerReviewFeedback(id: string, note: string, by: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "peer_feedback_sent",
+      peer_feedback_note: note,
+      peer_feedback_by: by,
+      peer_feedback_at: new Date().toISOString(),
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** CPG Committee submits the guideline for final publication. */
+export async function submitForFinalPublication(id: string, by: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "submitted_for_publication",
+      publication_submitted_at: new Date().toISOString(),
+      publication_submitted_by: by,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Statuses from which the CPG Committee can reopen peer review. */
+export const canReopenPeerReview = (status: string) =>
+  status === "peer_review_finished" || status === "peer_feedback_sent";
 
 /** CPG Committee reopens the peer review process. */
 export async function reopenPeerReviewProcess(id: string) {
