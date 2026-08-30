@@ -464,6 +464,25 @@ export const canHeadRevertDraft = (status: string) =>
 export const canCpgRevertDraft = (status: string) =>
   status === "approved_for_peer_review" || status === "draft_cpg_changes_requested";
 
+/** CPG Committee closes the peer review process. */
+export async function endPeerReviewProcess(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({ status: "peer_review_finished" } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** CPG Committee reopens the peer review process. */
+export async function reopenPeerReviewProcess(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({ status: "approved_for_peer_review" } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+
 
 export type RegistrationEdit = {
   title: string;
