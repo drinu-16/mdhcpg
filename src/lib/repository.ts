@@ -170,9 +170,11 @@ export const DRAFT_STATUSES = [
   "draft_pending_cpg",
   "draft_cpg_changes_requested",
   "approved_for_peer_review",
+  "peer_review_finished",
 ];
 
 export const isDraftStage = (status: string) => DRAFT_STATUSES.includes(status);
+
 
 /** Authors may upload a revised draft at these stages. */
 export const canResubmitDraft = (status: string) =>
