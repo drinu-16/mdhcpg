@@ -28,6 +28,12 @@ export function formatApprovalDate(value: string | null) {
 export const CERTIFICATE_FOOTNOTE =
   "*This is an automatically generated document that can only be created when the relevant Head of Department approves a guideline for peer review with the CPG Committee*";
 
+export const FINAL_CERTIFICATE_FOOTNOTE =
+  "*This is an automatically generated document that can only be created when the relevant Head of Department approves the final revised guideline for publication*";
+
+export const CERTIFICATE_HEADING = "Head of Department Approval for Peer Review";
+export const FINAL_CERTIFICATE_HEADING = "Head of Department Approval for Final Publication";
+
 export function certificateStatement(data: ApprovalCertificateData) {
   const approvedOn = formatApprovalDate(data.approvedOn);
   const gdgNames = data.gdg.map((n) => n.trim()).filter(Boolean);
@@ -40,6 +46,20 @@ export function certificateStatement(data: ApprovalCertificateData) {
     approvedOn ? ` on ${approvedOn}` : ""
   }.`;
 }
+
+export function finalCertificateStatement(data: ApprovalCertificateData) {
+  const approvedOn = formatApprovalDate(data.approvedOn);
+  const gdgNames = data.gdg.map((n) => n.trim()).filter(Boolean);
+  const headRole = data.departments ? ` (Chairperson, Department of ${data.departments})` : "";
+  return `This is to acknowledge that the Clinical Practice Guideline (CPG) entitled “${data.title}”${
+    data.departments ? ` (Department of ${data.departments})` : ""
+  }, developed by the Guideline Development Group (GDG) comprising ${
+    gdgNames.length ? gdgNames.join(", ") : "the registered authors"
+  }, has completed the peer review process and the final revised version has been reviewed and approved for publication by ${data.headName}${headRole}${
+    approvedOn ? ` on ${approvedOn}` : ""
+  }.`;
+}
+
 
 export async function buildApprovalCertificate(
   data: ApprovalCertificateData,
