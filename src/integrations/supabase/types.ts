@@ -99,6 +99,12 @@ export type Database = {
           draft_hod_approved_by: string | null
           draft_sent_at: string | null
           draft_version: number
+          final_file_name: string | null
+          final_file_path: string | null
+          final_hod_approved_at: string | null
+          final_hod_approved_by: string | null
+          final_submitted_at: string | null
+          final_submitted_by: string | null
           hod_approved_at: string | null
           hod_approved_by: string | null
           id: string
@@ -132,6 +138,12 @@ export type Database = {
           draft_hod_approved_by?: string | null
           draft_sent_at?: string | null
           draft_version?: number
+          final_file_name?: string | null
+          final_file_path?: string | null
+          final_hod_approved_at?: string | null
+          final_hod_approved_by?: string | null
+          final_submitted_at?: string | null
+          final_submitted_by?: string | null
           hod_approved_at?: string | null
           hod_approved_by?: string | null
           id?: string
@@ -165,6 +177,12 @@ export type Database = {
           draft_hod_approved_by?: string | null
           draft_sent_at?: string | null
           draft_version?: number
+          final_file_name?: string | null
+          final_file_path?: string | null
+          final_hod_approved_at?: string | null
+          final_hod_approved_by?: string | null
+          final_submitted_at?: string | null
+          final_submitted_by?: string | null
           hod_approved_at?: string | null
           hod_approved_by?: string | null
           id?: string
