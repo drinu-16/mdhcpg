@@ -5,6 +5,7 @@ import {
   deleteRegistration,
   isAuthorEditable,
   isDraftStage,
+  displayRegistrationStatus,
   registrationStatusLabel,
   myRegistrationsQuery,
   specialtiesQuery,
@@ -347,7 +348,7 @@ function ProfilePage() {
                   />
                 ) : isDraftStage(r.status) ? (
                   <div className="space-y-3">
-                    <p className="text-xs text-muted-foreground">{registrationStatusLabel(r.status)}</p>
+                    <p className="text-xs text-muted-foreground">{registrationStatusLabel(displayRegistrationStatus(r))}</p>
                     {r.draft_changes_note && (
                       <p className="whitespace-pre-line rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
                         Changes requested{r.draft_changes_by ? ` by ${r.draft_changes_by}` : ""}:{"\n"}
