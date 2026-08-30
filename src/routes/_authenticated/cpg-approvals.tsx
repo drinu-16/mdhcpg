@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Undo2 } from "lucide-react";
+import { BookCheck, CheckCircle2, Undo2 } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RemindHeadDialog } from "@/components/RemindHeadDialog";
 import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
 import { DraftFileLink } from "@/components/DraftFileLink";
+import { PeerFeedbackDialog } from "@/components/PeerFeedbackDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +30,7 @@ import {
   peerReviewDaysRemaining,
   registerWithCpgCommittee,
   reopenPeerReviewProcess,
+  submitForFinalPublication,
   revertCpgRegistration,
   revertDraftCpgDecision,
   specialtiesQuery,
@@ -122,6 +124,20 @@ function CpgApprovalsPage() {
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not close the peer review process.",
+      );
+    }
+  }
+
+  async function submitForPublication(id: string) {
+    try {
+      await submitForFinalPublication(id, committeeName);
+      await refresh();
+      toast.success("Submitted for final publication", {
+        description: "The guideline now shows as “Submitted for Final Publication” for all parties.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not submit this guideline for publication.",
       );
     }
   }
@@ -326,21 +342,44 @@ function CpgApprovalsPage() {
                         onConfirm={() => endPeerReview(r.id)}
                       />
                     )}
-                    {r.status === "peer_review_finished" && (
-                      <ConfirmDialog
-                        trigger={
-                          <Button variant="outline" size="sm">
-                            <Undo2 className="mr-1.5 size-4" aria-hidden="true" />
-                            Reopen peer review
-                          </Button>
-                        }
-                        title="Reopen the peer review process?"
-                        description="The guideline will show as “Approved for Peer Review” again for all parties."
-                        confirmLabel="Reopen peer review"
-                        cancelLabel="Cancel"
-                        onConfirm={() => reopenPeerReview(r.id)}
-                      />
+                    {(r.status === "peer_review_finished" ||
+                      r.status === "peer_feedback_sent") && (
+                      <>
+                        <ConfirmDialog
+                          trigger={
+                            <Button variant="outline" size="sm">
+                              <Undo2 className="mr-1.5 size-4" aria-hidden="true" />
+                              Reopen peer review
+                            </Button>
+                          }
+                          title="Reopen the peer review process?"
+                          description="The guideline will show as “Approved for Peer Review” again for all parties."
+                          confirmLabel="Reopen peer review"
+                          cancelLabel="Cancel"
+                          onConfirm={() => reopenPeerReview(r.id)}
+                        />
+                        <PeerFeedbackDialog
+                          registration={r}
+                          specialties={specialties}
+                          sentBy={committeeName}
+                          onDone={refresh}
+                        />
+                        <ConfirmDialog
+                          trigger={
+                            <Button size="sm">
+                              <BookCheck className="mr-1.5 size-4" aria-hidden="true" />
+                              Submit for final publication
+                            </Button>
+                          }
+                          title="Submit this guideline for final publication?"
+                          description={`“${r.title}” will be submitted for final publication and will show as “Submitted for Final Publication” for the authors, Head(s) of Department and the CPG Committee.`}
+                          confirmLabel="Submit for publication"
+                          cancelLabel="Cancel"
+                          onConfirm={() => submitForPublication(r.id)}
+                        />
+                      </>
                     )}
+
 
                     {canCpgRevertDraft(r.status) && (
                       <ConfirmDialog
