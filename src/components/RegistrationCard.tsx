@@ -17,7 +17,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import type { GuidelineRegistration } from "@/lib/repository";
-import { registrationStatusLabel } from "@/lib/repository";
+import { displayRegistrationStatus, registrationStatusLabel } from "@/lib/repository";
 import { getHeadOfDepartment } from "@/lib/heads-of-department";
 
 type Specialty = { id: string; name: string; slug: string };
@@ -31,6 +31,7 @@ function statusTone(status: string) {
     return "bg-amber-500 text-white";
   if (status === "draft_pending_cpg") return "bg-blue-100 text-blue-900";
   if (status === "approved_for_peer_review") return "bg-emerald-700 text-white";
+  if (status === "peer_review_finished") return "bg-teal-800 text-white";
   return "bg-orange-700 text-white";
 }
 
@@ -42,6 +43,7 @@ function StatusIcon({ status }: { status: string }) {
   if (status === "draft_changes_requested" || status === "draft_cpg_changes_requested")
     return <MessageSquareWarning className="size-3.5" />;
   if (status === "approved_for_peer_review") return <ShieldCheck className="size-3.5" />;
+  if (status === "peer_review_finished") return <MessageSquareWarning className="size-3.5" />;
   if (status === "draft_pending_cpg") return <CheckCircle2 className="size-3.5" />;
   return <Clock className="size-3.5" />;
 }
@@ -59,6 +61,7 @@ export function RegistrationCard({
   showStatusTag?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const shownStatus = displayRegistrationStatus(r);
   const byId = new Map(specialties.map((s) => [s.id, s]));
 
   return (
@@ -74,10 +77,10 @@ export function RegistrationCard({
           <div className="flex items-center gap-2">
             {showStatusTag && (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusTone(r.status)}`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusTone(shownStatus)}`}
               >
-                <StatusIcon status={r.status} />
-                {registrationStatusLabel(r.status)}
+                <StatusIcon status={shownStatus} />
+                {registrationStatusLabel(shownStatus)}
               </span>
             )}
             <CollapsibleTrigger asChild>

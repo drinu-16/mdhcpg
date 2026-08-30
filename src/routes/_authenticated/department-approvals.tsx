@@ -14,6 +14,7 @@ import {
   canHeadRevertDraft,
   isAwaitingHod,
   isDraftStage,
+  displayRegistrationStatus,
   registrationStatusLabel,
   revertDraftHeadDecision,
   revertHeadOfDepartmentApproval,
@@ -197,7 +198,7 @@ function DepartmentApprovalsPage() {
                 ) : isDraftStage(r.status) ? (
                   <div className="space-y-2">
                     <p className="text-xs text-muted-foreground">
-                      {registrationStatusLabel(r.status)}
+                      {registrationStatusLabel(displayRegistrationStatus(r))}
                       {r.draft_changes_note ? " — changes requested:" : ""}
                     </p>
                     {r.draft_changes_note && (
