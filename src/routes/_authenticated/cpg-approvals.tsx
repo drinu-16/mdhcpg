@@ -23,15 +23,19 @@ import { useProfile } from "@/hooks/useProfile";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   canCpgRevertDraft,
+  endPeerReviewProcess,
   isAwaitingHod,
   isDraftStage,
+  peerReviewDaysRemaining,
   registerWithCpgCommittee,
+  reopenPeerReviewProcess,
   revertCpgRegistration,
   revertDraftCpgDecision,
   specialtiesQuery,
   visibleRegistrationsQuery,
   type GuidelineRegistration,
 } from "@/lib/repository";
+
 
 
 export const Route = createFileRoute("/_authenticated/cpg-approvals")({
