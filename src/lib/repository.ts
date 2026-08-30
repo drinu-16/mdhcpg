@@ -537,6 +537,63 @@ export async function submitForFinalPublication(id: string, by: string) {
   if (error) throw error;
 }
 
+/** Upload the final revised guideline document and return its storage path. */
+export async function uploadFinalFile(registrationId: string, file: File) {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+  const path = `finals/${registrationId}/${Date.now()}-${safeName}`;
+  const { error } = await supabase.storage.from("guidelines").upload(path, file, { upsert: false });
+  if (error) throw error;
+  return path;
+}
+
+/** GDG sends the final revised document for Head of Department approval. */
+export async function submitFinalDocument(
+  id: string,
+  file: { path: string; name: string },
+  by: string,
+) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "final_pending_hod",
+      final_file_path: file.path,
+      final_file_name: file.name,
+      final_submitted_at: new Date().toISOString(),
+      final_submitted_by: by,
+      final_hod_approved_at: null,
+      final_hod_approved_by: null,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Head of Department approves the final revised guideline before publication. */
+export async function approveFinalByHead(id: string, headName: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "final_hod_approved",
+      final_hod_approved_at: new Date().toISOString(),
+      final_hod_approved_by: headName,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Head of Department undoes their approval of the final revised guideline. */
+export async function revertFinalHeadApproval(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "final_pending_hod",
+      final_hod_approved_at: null,
+      final_hod_approved_by: null,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+
 /** Statuses from which the CPG Committee can reopen peer review. */
 export const canReopenPeerReview = (status: string) =>
   status === "peer_review_finished" || status === "peer_feedback_sent";
