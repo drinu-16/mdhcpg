@@ -1,30 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { UploadCloud, ShieldAlert } from "lucide-react";
+import { UploadCloud, ShieldAlert, Pencil, Trash2, Eye, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { GuidelineCard } from "@/components/GuidelineCard";
+import { Badge } from "@/components/ui/badge";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { EditGuidelineDialog } from "@/components/EditGuidelineDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { guidelinesQuery, specialtiesQuery } from "@/lib/repository";
+import {
+  deleteGuideline,
+  formatSize,
+  getSignedUrl,
+  guidelinesQuery,
+  matchesQuery,
+  specialtiesQuery,
+  uploadRepositoryFile,
+  type Guideline,
+} from "@/lib/repository";
 
 export const Route = createFileRoute("/_authenticated/manage")({
   head: () => ({
     meta: [
-      { title: "Manage the guideline repository" },
+      { title: "Manage the CPG repository" },
       {
         name: "description",
-        content: "Admin tools to upload PDF guidelines, tag them and assign them to a specialty.",
+        content:
+          "CPG Committee tools to add guidelines, replace stored documents and remove entries from the repository.",
       },
-      { property: "og:title", content: "Manage the guideline repository" },
+      { property: "og:title", content: "Manage the CPG repository" },
       {
         property: "og:description",
-        content: "Admin tools to upload and catalogue PDF clinical guidelines.",
+        content: "Add, edit and remove clinical practice guidelines in the MDH CPG repository.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ManagePage,
@@ -42,18 +56,28 @@ function ManagePage() {
   const [publisher, setPublisher] = useState("");
   const [version, setVersion] = useState("");
   const [year, setYear] = useState("");
+  const [publishedOn, setPublishedOn] = useState("");
+  const [coordinators, setCoordinators] = useState("");
+  const [developers, setDevelopers] = useState("");
   const [tags, setTags] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [pathwayFile, setPathwayFile] = useState<File | null>(null);
+  const [filter, setFilter] = useState("");
+  const [editing, setEditing] = useState<Guideline | null>(null);
+
+  const visible = useMemo(
+    () => guidelines.filter((g) => matchesQuery(g, filter)),
+    [guidelines, filter],
+  );
 
   const upload = useMutation({
     mutationFn: async () => {
       if (!file) throw new Error("Choose a PDF file first.");
       if (file.type !== "application/pdf") throw new Error("Only PDF files are supported.");
-      const path = `${specialtyId || "general"}/${crypto.randomUUID()}.pdf`;
-      const { error: uploadError } = await supabase.storage
-        .from("guidelines")
-        .upload(path, file, { contentType: "application/pdf" });
-      if (uploadError) throw uploadError;
+      const folder = specialties.find((s) => s.id === specialtyId)?.slug ?? "general";
+      const path = await uploadRepositoryFile(file, folder, "guideline");
+      let pathwayPath = "";
+      if (pathwayFile) pathwayPath = await uploadRepositoryFile(pathwayFile, folder, "pathway");
 
       const { error } = await supabase.from("guidelines").insert({
         title,
@@ -62,16 +86,22 @@ function ManagePage() {
         publisher: publisher || null,
         version: version || null,
         year: year ? Number(year) : null,
+        published_on: publishedOn || null,
+        coordinators: coordinators || null,
+        developers: developers || null,
         tags: tags
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
         file_path: path,
         file_size: file.size,
-        
+        pathway_file_path: pathwayPath,
+        pathway_file_size: pathwayFile ? pathwayFile.size : null,
       });
       if (error) {
-        await supabase.storage.from("guidelines").remove([path]);
+        await supabase.storage
+          .from("guidelines")
+          .remove([path, ...(pathwayPath ? [pathwayPath] : [])]);
         throw error;
       }
     },
@@ -83,11 +113,33 @@ function ManagePage() {
       setPublisher("");
       setVersion("");
       setYear("");
+      setPublishedOn("");
+      setCoordinators("");
+      setDevelopers("");
       setTags("");
       setFile(null);
+      setPathwayFile(null);
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const remove = useMutation({
+    mutationFn: (g: Guideline) => deleteGuideline(g),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["guidelines"] });
+      toast.success("Guideline removed from the repository");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  async function view(path: string) {
+    try {
+      const url = await getSignedUrl(path);
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
 
@@ -96,9 +148,9 @@ function ManagePage() {
       <div className="surface-card flex items-start gap-3 p-5">
         <ShieldAlert className="mt-0.5 size-5 text-destructive" />
         <div>
-          <h1 className="text-sm font-semibold">Admins only</h1>
+          <h1 className="text-sm font-semibold">CPG Committee members only</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Uploading and removing guidelines is restricted to repository administrators.
+            Adding, editing and removing guidelines is restricted to the CPG Committee.
           </p>
         </div>
       </div>
@@ -110,7 +162,7 @@ function ManagePage() {
       <div>
         <h1 className="font-display text-2xl font-semibold tracking-tight">Manage repository</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Upload a PDF guideline and catalogue it under a specialty.
+          Add a guideline with its pathway, replace stored documents or remove an entry.
         </p>
       </div>
 
@@ -179,7 +231,17 @@ function ManagePage() {
           />
         </div>
 
-        <div className="space-y-2 sm:col-span-2">
+        <div className="space-y-2">
+          <Label htmlFor="published">Published on</Label>
+          <Input
+            id="published"
+            type="date"
+            value={publishedOn}
+            onChange={(e) => setPublishedOn(e.target.value)}
+          />
+        </div>
+
+        <div className="space-y-2">
           <Label htmlFor="tags">Tags (comma separated)</Label>
           <Input
             id="tags"
@@ -189,14 +251,42 @@ function ManagePage() {
           />
         </div>
 
+        <div className="space-y-2">
+          <Label htmlFor="coordinators">Guideline Coordinator(s)</Label>
+          <Input
+            id="coordinators"
+            value={coordinators}
+            onChange={(e) => setCoordinators(e.target.value)}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="developers">Guideline Developer(s)</Label>
+          <Input
+            id="developers"
+            value={developers}
+            onChange={(e) => setDevelopers(e.target.value)}
+          />
+        </div>
+
         <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="pdf">PDF file</Label>
+          <Label htmlFor="pdf">Full guideline PDF</Label>
           <Input
             id="pdf"
             type="file"
             accept="application/pdf"
             required
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          />
+        </div>
+
+        <div className="space-y-2 sm:col-span-2">
+          <Label htmlFor="pathway-pdf">Guideline pathway PDF (optional)</Label>
+          <Input
+            id="pathway-pdf"
+            type="file"
+            accept="application/pdf"
+            onChange={(e) => setPathwayFile(e.target.files?.[0] ?? null)}
           />
         </div>
 
@@ -208,16 +298,90 @@ function ManagePage() {
         </div>
       </form>
 
-      <section>
-        <h2 className="font-display text-lg font-semibold tracking-tight">
-          All guidelines ({guidelines.length})
-        </h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {guidelines.map((g) => (
-            <GuidelineCard key={g.id} guideline={g} />
-          ))}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-semibold tracking-tight">
+            All guidelines ({visible.length})
+          </h2>
+          <div className="relative w-full max-w-sm">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="pl-9"
+              placeholder="Filter guidelines…"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+          </div>
         </div>
+
+        <ul className="space-y-2">
+          {visible.map((g) => (
+            <li key={g.id} className="surface-card flex flex-wrap items-center gap-3 p-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold leading-snug">{g.title}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {[
+                    g.specialties?.name,
+                    g.publisher,
+                    g.year ? String(g.year) : null,
+                    g.version,
+                    formatSize(g.file_size),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+
+              <Badge variant="secondary" className="font-normal">
+                {g.pathway_file_path ? "Guideline + pathway" : "Guideline only"}
+              </Badge>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!g.file_path}
+                  onClick={() => view(g.file_path)}
+                >
+                  <Eye className="size-4" /> View
+                </Button>
+                {g.pathway_file_path && (
+                  <Button size="sm" variant="outline" onClick={() => view(g.pathway_file_path)}>
+                    <Eye className="size-4" /> Pathway
+                  </Button>
+                )}
+                <Button size="sm" variant="outline" onClick={() => setEditing(g)}>
+                  <Pencil className="size-4" /> Edit
+                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button size="sm" variant="ghost" className="text-destructive">
+                      <Trash2 className="size-4" /> Remove
+                    </Button>
+                  }
+                  title="Remove this guideline?"
+                  description={`“${g.title}” and its stored documents will be permanently deleted from the repository.`}
+                  confirmLabel="Remove guideline"
+                  variant="destructive"
+                  onConfirm={() => remove.mutateAsync(g)}
+                />
+              </div>
+            </li>
+          ))}
+          {!visible.length && (
+            <li className="text-sm text-muted-foreground">No guidelines match this filter.</li>
+          )}
+        </ul>
       </section>
+
+      {editing && (
+        <EditGuidelineDialog
+          guideline={editing}
+          specialties={specialties}
+          open={!!editing}
+          onOpenChange={(o) => !o && setEditing(null)}
+        />
+      )}
     </div>
   );
 }
