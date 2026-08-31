@@ -126,6 +126,62 @@ export function formatSize(bytes: number | null) {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+/** Upload (or replace) a repository document and return its storage path. */
+export async function uploadRepositoryFile(
+  file: File,
+  folder: string,
+  kind: "guideline" | "pathway",
+) {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "pdf";
+  const path = `${folder || "general"}/${kind}-${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from("guidelines")
+    .upload(path, file, { contentType: file.type || "application/pdf" });
+  if (error) throw error;
+  return path;
+}
+
+export type GuidelineFields = {
+  title: string;
+  summary: string | null;
+  specialty_id: string | null;
+  publisher: string | null;
+  version: string | null;
+  year: number | null;
+  tags: string[];
+  published_on: string | null;
+  coordinators: string | null;
+  developers: string | null;
+  file_path?: string;
+  file_size?: number | null;
+  pathway_file_path?: string;
+  pathway_file_size?: number | null;
+};
+
+/** Update the catalogue entry of an existing guideline. */
+export async function updateGuideline(id: string, fields: Partial<GuidelineFields>) {
+  const { error } = await supabase
+    .from("guidelines")
+    .update(fields as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** Remove a guideline together with its stored documents. */
+export async function deleteGuideline(g: Pick<Guideline, "id" | "file_path" | "pathway_file_path">) {
+  const paths = [g.file_path, g.pathway_file_path].filter(Boolean) as string[];
+  if (paths.length) await supabase.storage.from("guidelines").remove(paths);
+  const { error } = await supabase.from("guidelines").delete().eq("id", g.id);
+  if (error) throw error;
+}
+
+/** Delete a stored file, ignoring failures for already-missing objects. */
+export async function removeStoredFile(path: string) {
+  if (!path) return;
+  await supabase.storage.from("guidelines").remove([path]);
+}
+
+
 export type RegistrationStatus =
   | "pending_hod"
   | "changes_requested"
