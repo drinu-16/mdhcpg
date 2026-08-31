@@ -57,13 +57,22 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             </Button>
           )}
           {isAdmin && (
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/cpg-approvals">
-                <ShieldCheck className="size-4" />
-                <span className="hidden lg:inline">New guideline applications</span>
-              </Link>
-            </Button>
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/cpg-approvals">
+                  <ShieldCheck className="size-4" />
+                  <span className="hidden lg:inline">New guideline applications</span>
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/manage">
+                  <FolderCog className="size-4" />
+                  <span className="hidden lg:inline">Manage repository</span>
+                </Link>
+              </Button>
+            </>
           )}
+
 
           <Button asChild variant="ghost" size="sm">
             <Link to="/demo">
