@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ClipboardCheck, LogOut, Search, ShieldCheck, Star, Stethoscope, User, Users } from "lucide-react";
+import { ClipboardCheck, FolderCog, LogOut, Search, ShieldCheck, Star, Stethoscope, User, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/useProfile";
