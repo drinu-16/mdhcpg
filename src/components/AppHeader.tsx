@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ClipboardCheck, LogOut, Search, ShieldCheck, Star, Stethoscope, User, Users } from "lucide-react";
+import { ClipboardCheck, FolderCog, LogOut, Search, ShieldCheck, Star, Stethoscope, User, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/useProfile";
@@ -57,13 +57,22 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             </Button>
           )}
           {isAdmin && (
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/cpg-approvals">
-                <ShieldCheck className="size-4" />
-                <span className="hidden lg:inline">New guideline applications</span>
-              </Link>
-            </Button>
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/cpg-approvals">
+                  <ShieldCheck className="size-4" />
+                  <span className="hidden lg:inline">New guideline applications</span>
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/manage">
+                  <FolderCog className="size-4" />
+                  <span className="hidden lg:inline">Manage repository</span>
+                </Link>
+              </Button>
+            </>
           )}
+
 
           <Button asChild variant="ghost" size="sm">
             <Link to="/demo">
