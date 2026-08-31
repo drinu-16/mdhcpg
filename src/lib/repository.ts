@@ -175,6 +175,30 @@ export async function deleteGuideline(g: Pick<Guideline, "id" | "file_path" | "p
   if (error) throw error;
 }
 
+/** Copy an already-stored document into the public repository folder structure. */
+export async function copyStoredFile(
+  fromPath: string,
+  folder: string,
+  kind: "guideline" | "pathway",
+) {
+  const ext = fromPath.split(".").pop()?.toLowerCase() || "pdf";
+  const path = `${folder || "general"}/${kind}-${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("guidelines").copy(fromPath, path);
+  if (error) throw error;
+  return path;
+}
+
+/** Size in bytes of a stored document, when the storage API reports it. */
+export async function storedFileSize(path: string) {
+  const slash = path.lastIndexOf("/");
+  const dir = slash === -1 ? "" : path.slice(0, slash);
+  const name = path.slice(slash + 1);
+  const { data } = await supabase.storage.from("guidelines").list(dir, { search: name });
+  const found = data?.find((f) => f.name === name);
+  const size = (found?.metadata as { size?: number } | null)?.size;
+  return typeof size === "number" ? size : null;
+}
+
 /** Delete a stored file, ignoring failures for already-missing objects. */
 export async function removeStoredFile(path: string) {
   if (!path) return;
