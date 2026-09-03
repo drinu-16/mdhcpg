@@ -28,7 +28,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/manage")({
   validateSearch: (search: Record<string, unknown>) => ({
-    from: typeof search.from === "string" ? search.from : undefined,
+    from: typeof search['from'] === "string" ? (search['from'] as string) : undefined,
   }),
   head: () => ({
     meta: [
