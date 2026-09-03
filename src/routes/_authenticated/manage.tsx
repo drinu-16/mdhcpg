@@ -52,9 +52,11 @@ export const Route = createFileRoute("/_authenticated/manage")({
 
 function ManagePage() {
   const { isAdmin, loading } = useAuth();
+  const { from } = Route.useSearch();
   const queryClient = useQueryClient();
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: guidelines = [] } = useQuery(guidelinesQuery);
+  const { data: registrations = [] } = useQuery(visibleRegistrationsQuery);
 
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -70,18 +72,60 @@ function ManagePage() {
   const [pathwayFile, setPathwayFile] = useState<File | null>(null);
   const [filter, setFilter] = useState("");
   const [editing, setEditing] = useState<Guideline | null>(null);
+  /** Final document of the approved registration, reused as the repository PDF. */
+  const [sourceFinal, setSourceFinal] = useState<{ path: string; name: string } | null>(null);
+
+  const source = useMemo(
+    () => (from ? registrations.find((r) => r.id === from) : undefined),
+    [from, registrations],
+  );
+
+  const prefilled = useRef<string | null>(null);
+  useEffect(() => {
+    if (!source || prefilled.current === source.id) return;
+    prefilled.current = source.id;
+    setTitle(source.title);
+    setSpecialtyId(source.department_ids?.[0] ?? "");
+    setPublisher("Mater Dei Hospital");
+    setVersion("1.0");
+    const today = new Date();
+    setYear(String(today.getFullYear()));
+    setPublishedOn(today.toISOString().slice(0, 10));
+    setCoordinators((source.coordinators ?? []).join(", "));
+    setDevelopers((source.developers ?? []).join(", "));
+    if (source.final_file_path) {
+      setSourceFinal({
+        path: source.final_file_path,
+        name: source.final_file_name ?? "Final guideline",
+      });
+    }
+  }, [source]);
 
   const visible = useMemo(
     () => guidelines.filter((g) => matchesQuery(g, filter)),
     [guidelines, filter],
   );
 
+  async function viewFinal() {
+    if (!sourceFinal) return;
+    try {
+      const url = await getSignedUrl(sourceFinal.path);
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }
+
   const upload = useMutation({
     mutationFn: async () => {
-      if (!file) throw new Error("Choose a PDF file first.");
-      if (file.type !== "application/pdf") throw new Error("Only PDF files are supported.");
+      if (!file && !sourceFinal) throw new Error("Choose a PDF file first.");
+      if (file && file.type !== "application/pdf")
+        throw new Error("Only PDF files are supported.");
       const folder = specialties.find((s) => s.id === specialtyId)?.slug ?? "general";
-      const path = await uploadRepositoryFile(file, folder, "guideline");
+      const path = file
+        ? await uploadRepositoryFile(file, folder, "guideline")
+        : await copyStoredFile(sourceFinal!.path, folder, "guideline");
+      const size = file ? file.size : await storedFileSize(sourceFinal!.path);
       let pathwayPath = "";
       if (pathwayFile) pathwayPath = await uploadRepositoryFile(pathwayFile, folder, "pathway");
 
@@ -100,7 +144,7 @@ function ManagePage() {
           .map((t) => t.trim())
           .filter(Boolean),
         file_path: path,
-        file_size: file.size,
+        file_size: size,
         pathway_file_path: pathwayPath,
         pathway_file_size: pathwayFile ? pathwayFile.size : null,
       });
@@ -125,6 +169,7 @@ function ManagePage() {
       setTags("");
       setFile(null);
       setPathwayFile(null);
+      setSourceFinal(null);
     },
     onError: (e: Error) => toast.error(e.message),
   });
