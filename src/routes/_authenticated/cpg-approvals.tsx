@@ -25,6 +25,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
+  canAddToRepository,
   canCpgRevertDraft,
   canSubmitForPublication,
   endPeerReviewProcess,
@@ -35,6 +36,7 @@ import {
   reopenPeerReviewProcess,
   revertCpgRegistration,
   revertDraftCpgDecision,
+  revertPublicationSubmission,
   specialtiesQuery,
   visibleRegistrationsQuery,
   type GuidelineRegistration,
