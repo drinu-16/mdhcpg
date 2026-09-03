@@ -114,6 +114,7 @@ export type Database = {
           publication_submitted_at: string | null
           publication_submitted_by: string | null
           status: string
+          tags: string[]
           title: string
           updated_at: string
           user_id: string
@@ -153,6 +154,7 @@ export type Database = {
           publication_submitted_at?: string | null
           publication_submitted_by?: string | null
           status?: string
+          tags?: string[]
           title: string
           updated_at?: string
           user_id: string
@@ -192,6 +194,7 @@ export type Database = {
           publication_submitted_at?: string | null
           publication_submitted_by?: string | null
           status?: string
+          tags?: string[]
           title?: string
           updated_at?: string
           user_id?: string

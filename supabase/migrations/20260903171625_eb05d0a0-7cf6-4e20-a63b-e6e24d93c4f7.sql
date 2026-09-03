@@ -1,0 +1,1 @@
+ALTER TABLE public.guideline_registrations ADD COLUMN IF NOT EXISTS tags text[] NOT NULL DEFAULT '{}'::text[];
