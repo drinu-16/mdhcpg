@@ -144,6 +144,23 @@ function CpgApprovalsPage() {
     }
   }
 
+  async function revertPublication(id: string) {
+    try {
+      await revertPublicationSubmission(id);
+      await refresh();
+      toast.success("Publication submission reverted", {
+        description:
+          "The guideline is back to “Final Guideline Approved by Head of Department, awaiting Publication”.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not revert the publication submission.",
+      );
+    }
+  }
+
+
+
 
 
 
