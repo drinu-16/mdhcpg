@@ -378,7 +378,9 @@ function CpgApprovalsPage() {
                       </>
                     )}
 
-                    {(r.status === "final_pending_hod" || r.status === "final_hod_approved") && (
+                    {(r.status === "final_pending_hod" ||
+                      r.status === "final_hod_approved" ||
+                      r.status === "submitted_for_publication") && (
                       <FinalFileLink registration={r} />
                     )}
 
@@ -397,6 +399,36 @@ function CpgApprovalsPage() {
                         onDone={refresh}
                       />
                     )}
+
+                    {canAddToRepository(r.status) && (
+                      <>
+                        <Button size="sm" asChild>
+                          <Link to="/manage" search={{ from: r.id }}>
+                            <FolderPlus className="mr-1.5 size-4" aria-hidden="true" />
+                            Add to repository
+                          </Link>
+                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button variant="outline" size="sm">
+                              <Undo2 className="mr-1.5 size-4" aria-hidden="true" />
+                              Revert publication
+                            </Button>
+                          }
+                          title="Revert the submission for final publication?"
+                          description={`“${r.title}” will return to “Final Guideline Approved by Head of Department, awaiting Publication” so it can be submitted again.`}
+                          confirmLabel="Revert publication"
+                          cancelLabel="Keep submission"
+                          variant="destructive"
+                          onConfirm={() => revertPublication(r.id)}
+                        />
+                        <p className="w-full text-xs text-muted-foreground">
+                          “Add to repository” opens the repository form pre-filled with this
+                          guideline’s details and final document — verify or edit, then publish.
+                        </p>
+                      </>
+                    )}
+
 
 
 
