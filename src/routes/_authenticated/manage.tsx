@@ -217,6 +217,17 @@ function ManagePage() {
         </p>
       </div>
 
+      {source && (
+        <div className="surface-card p-4 text-sm">
+          <p className="font-semibold">Publishing a guideline submitted for final publication</p>
+          <p className="mt-1 text-muted-foreground">
+            The details below are pre-filled from “{source.title}” and the approved final document is
+            already attached. Verify or edit them, then publish.
+          </p>
+        </div>
+      )}
+
+
       <form
         className="surface-card grid gap-4 p-5 sm:grid-cols-2"
         onSubmit={(e) => {
