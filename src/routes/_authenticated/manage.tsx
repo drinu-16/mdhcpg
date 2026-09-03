@@ -326,10 +326,22 @@ function ManagePage() {
             id="pdf"
             type="file"
             accept="application/pdf"
-            required
+            required={!sourceFinal}
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
+          {sourceFinal && !file && (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span>
+                Using the approved final document: <strong>{sourceFinal.name}</strong>. Choose a file
+                above only if you wish to replace it.
+              </span>
+              <Button type="button" size="sm" variant="outline" onClick={viewFinal}>
+                <FileCheck2 className="mr-1.5 size-4" /> View
+              </Button>
+            </div>
+          )}
         </div>
+
 
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="pathway-pdf">Guideline pathway PDF (optional)</Label>
