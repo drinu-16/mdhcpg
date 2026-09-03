@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { UploadCloud, ShieldAlert, Pencil, Trash2, Eye, Search } from "lucide-react";
+import { UploadCloud, ShieldAlert, Pencil, Trash2, Eye, Search, FileCheck2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,17 +13,23 @@ import { EditGuidelineDialog } from "@/components/EditGuidelineDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
+  copyStoredFile,
   deleteGuideline,
   formatSize,
   getSignedUrl,
   guidelinesQuery,
   matchesQuery,
   specialtiesQuery,
+  storedFileSize,
   uploadRepositoryFile,
+  visibleRegistrationsQuery,
   type Guideline,
 } from "@/lib/repository";
 
 export const Route = createFileRoute("/_authenticated/manage")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    from: typeof search.from === "string" ? search.from : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Manage the CPG repository" },
