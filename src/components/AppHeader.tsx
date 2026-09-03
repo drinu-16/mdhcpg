@@ -65,7 +65,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
                 </Link>
               </Button>
               <Button asChild variant="ghost" size="sm">
-                <Link to="/manage">
+                <Link to="/manage" search={{ from: undefined }}>
                   <FolderCog className="size-4" />
                   <span className="hidden lg:inline">Manage repository</span>
                 </Link>
