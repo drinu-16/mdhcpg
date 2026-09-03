@@ -617,6 +617,22 @@ export async function submitForFinalPublication(id: string, by: string) {
   if (error) throw error;
 }
 
+/** CPG Committee undoes the submission for final publication. */
+export async function revertPublicationSubmission(id: string) {
+  const { error } = await supabase
+    .from("guideline_registrations")
+    .update({
+      status: "final_hod_approved",
+      publication_submitted_at: null,
+      publication_submitted_by: null,
+    } as never)
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/** The guideline has been submitted for publication and may be added to the repository. */
+export const canAddToRepository = (status: string) => status === "submitted_for_publication";
+
 /** Upload the final revised guideline document and return its storage path. */
 export async function uploadFinalFile(registrationId: string, file: File) {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
