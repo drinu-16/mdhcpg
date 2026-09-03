@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { UploadCloud, ShieldAlert, Pencil, Trash2, Eye, Search } from "lucide-react";
+import { UploadCloud, ShieldAlert, Pencil, Trash2, Eye, Search, FileCheck2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,17 +13,23 @@ import { EditGuidelineDialog } from "@/components/EditGuidelineDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
+  copyStoredFile,
   deleteGuideline,
   formatSize,
   getSignedUrl,
   guidelinesQuery,
   matchesQuery,
   specialtiesQuery,
+  storedFileSize,
   uploadRepositoryFile,
+  visibleRegistrationsQuery,
   type Guideline,
 } from "@/lib/repository";
 
 export const Route = createFileRoute("/_authenticated/manage")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    from: typeof search['from'] === "string" ? (search['from'] as string) : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Manage the CPG repository" },
@@ -46,9 +52,11 @@ export const Route = createFileRoute("/_authenticated/manage")({
 
 function ManagePage() {
   const { isAdmin, loading } = useAuth();
+  const { from } = Route.useSearch();
   const queryClient = useQueryClient();
   const { data: specialties = [] } = useQuery(specialtiesQuery);
   const { data: guidelines = [] } = useQuery(guidelinesQuery);
+  const { data: registrations = [] } = useQuery(visibleRegistrationsQuery);
 
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -64,18 +72,60 @@ function ManagePage() {
   const [pathwayFile, setPathwayFile] = useState<File | null>(null);
   const [filter, setFilter] = useState("");
   const [editing, setEditing] = useState<Guideline | null>(null);
+  /** Final document of the approved registration, reused as the repository PDF. */
+  const [sourceFinal, setSourceFinal] = useState<{ path: string; name: string } | null>(null);
+
+  const source = useMemo(
+    () => (from ? registrations.find((r) => r.id === from) : undefined),
+    [from, registrations],
+  );
+
+  const prefilled = useRef<string | null>(null);
+  useEffect(() => {
+    if (!source || prefilled.current === source.id) return;
+    prefilled.current = source.id;
+    setTitle(source.title);
+    setSpecialtyId(source.department_ids?.[0] ?? "");
+    setPublisher("Mater Dei Hospital");
+    setVersion("1.0");
+    const today = new Date();
+    setYear(String(today.getFullYear()));
+    setPublishedOn(today.toISOString().slice(0, 10));
+    setCoordinators((source.coordinators ?? []).join(", "));
+    setDevelopers((source.developers ?? []).join(", "));
+    if (source.final_file_path) {
+      setSourceFinal({
+        path: source.final_file_path,
+        name: source.final_file_name ?? "Final guideline",
+      });
+    }
+  }, [source]);
 
   const visible = useMemo(
     () => guidelines.filter((g) => matchesQuery(g, filter)),
     [guidelines, filter],
   );
 
+  async function viewFinal() {
+    if (!sourceFinal) return;
+    try {
+      const url = await getSignedUrl(sourceFinal.path);
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }
+
   const upload = useMutation({
     mutationFn: async () => {
-      if (!file) throw new Error("Choose a PDF file first.");
-      if (file.type !== "application/pdf") throw new Error("Only PDF files are supported.");
+      if (!file && !sourceFinal) throw new Error("Choose a PDF file first.");
+      if (file && file.type !== "application/pdf")
+        throw new Error("Only PDF files are supported.");
       const folder = specialties.find((s) => s.id === specialtyId)?.slug ?? "general";
-      const path = await uploadRepositoryFile(file, folder, "guideline");
+      const path = file
+        ? await uploadRepositoryFile(file, folder, "guideline")
+        : await copyStoredFile(sourceFinal!.path, folder, "guideline");
+      const size = file ? file.size : await storedFileSize(sourceFinal!.path);
       let pathwayPath = "";
       if (pathwayFile) pathwayPath = await uploadRepositoryFile(pathwayFile, folder, "pathway");
 
@@ -94,7 +144,7 @@ function ManagePage() {
           .map((t) => t.trim())
           .filter(Boolean),
         file_path: path,
-        file_size: file.size,
+        file_size: size,
         pathway_file_path: pathwayPath,
         pathway_file_size: pathwayFile ? pathwayFile.size : null,
       });
@@ -119,6 +169,7 @@ function ManagePage() {
       setTags("");
       setFile(null);
       setPathwayFile(null);
+      setSourceFinal(null);
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -165,6 +216,17 @@ function ManagePage() {
           Add a guideline with its pathway, replace stored documents or remove an entry.
         </p>
       </div>
+
+      {source && (
+        <div className="surface-card p-4 text-sm">
+          <p className="font-semibold">Publishing a guideline submitted for final publication</p>
+          <p className="mt-1 text-muted-foreground">
+            The details below are pre-filled from “{source.title}” and the approved final document is
+            already attached. Verify or edit them, then publish.
+          </p>
+        </div>
+      )}
+
 
       <form
         className="surface-card grid gap-4 p-5 sm:grid-cols-2"
@@ -275,10 +337,22 @@ function ManagePage() {
             id="pdf"
             type="file"
             accept="application/pdf"
-            required
+            required={!sourceFinal}
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
+          {sourceFinal && !file && (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span>
+                Using the approved final document: <strong>{sourceFinal.name}</strong>. Choose a file
+                above only if you wish to replace it.
+              </span>
+              <Button type="button" size="sm" variant="outline" onClick={viewFinal}>
+                <FileCheck2 className="mr-1.5 size-4" /> View
+              </Button>
+            </div>
+          )}
         </div>
+
 
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="pathway-pdf">Guideline pathway PDF (optional)</Label>

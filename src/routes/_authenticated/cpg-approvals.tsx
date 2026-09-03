@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Undo2 } from "lucide-react";
+import { CheckCircle2, Undo2, FolderPlus } from "lucide-react";
 import { RegistrationCard } from "@/components/RegistrationCard";
 import { RemindHeadDialog } from "@/components/RemindHeadDialog";
 import { DraftDecisionDialog } from "@/components/DraftDecisionDialog";
@@ -25,6 +25,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
+  canAddToRepository,
   canCpgRevertDraft,
   canSubmitForPublication,
   endPeerReviewProcess,
@@ -35,6 +36,7 @@ import {
   reopenPeerReviewProcess,
   revertCpgRegistration,
   revertDraftCpgDecision,
+  revertPublicationSubmission,
   specialtiesQuery,
   visibleRegistrationsQuery,
   type GuidelineRegistration,
@@ -143,6 +145,23 @@ function CpgApprovalsPage() {
       );
     }
   }
+
+  async function revertPublication(id: string) {
+    try {
+      await revertPublicationSubmission(id);
+      await refresh();
+      toast.success("Publication submission reverted", {
+        description:
+          "The guideline is back to “Final Guideline Approved by Head of Department, awaiting Publication”.",
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not revert the publication submission.",
+      );
+    }
+  }
+
+
 
 
 
@@ -359,7 +378,9 @@ function CpgApprovalsPage() {
                       </>
                     )}
 
-                    {(r.status === "final_pending_hod" || r.status === "final_hod_approved") && (
+                    {(r.status === "final_pending_hod" ||
+                      r.status === "final_hod_approved" ||
+                      r.status === "submitted_for_publication") && (
                       <FinalFileLink registration={r} />
                     )}
 
@@ -378,6 +399,36 @@ function CpgApprovalsPage() {
                         onDone={refresh}
                       />
                     )}
+
+                    {canAddToRepository(r.status) && (
+                      <>
+                        <Button size="sm" asChild>
+                          <Link to="/manage" search={{ from: r.id }}>
+                            <FolderPlus className="mr-1.5 size-4" aria-hidden="true" />
+                            Add to repository
+                          </Link>
+                        </Button>
+                        <ConfirmDialog
+                          trigger={
+                            <Button variant="outline" size="sm">
+                              <Undo2 className="mr-1.5 size-4" aria-hidden="true" />
+                              Revert publication
+                            </Button>
+                          }
+                          title="Revert the submission for final publication?"
+                          description={`“${r.title}” will return to “Final Guideline Approved by Head of Department, awaiting Publication” so it can be submitted again.`}
+                          confirmLabel="Revert publication"
+                          cancelLabel="Keep submission"
+                          variant="destructive"
+                          onConfirm={() => revertPublication(r.id)}
+                        />
+                        <p className="w-full text-xs text-muted-foreground">
+                          “Add to repository” opens the repository form pre-filled with this
+                          guideline’s details and final document — verify or edit, then publish.
+                        </p>
+                      </>
+                    )}
+
 
 
 
