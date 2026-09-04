@@ -11,6 +11,7 @@ import { getHeadOfDepartment } from "@/lib/heads-of-department";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Plus, Save, Trash2 } from "lucide-react";
+import { TagsInput } from "@/components/TagsInput";
 
 const personSchema = z.object({
   name: z
@@ -34,6 +35,9 @@ const registrationSchema = z.object({
   departments: z
     .array(z.string().min(1, { message: "Please select a department" }))
     .min(1, { message: "At least one department is required" }),
+  tags: z
+    .array(z.string().min(1).max(40, { message: "Tags must be less than 40 characters" }))
+    .max(20, { message: "Please use no more than 20 tags" }),
 });
 
 type RegistrationForm = z.infer<typeof registrationSchema>;
@@ -69,6 +73,7 @@ type Draft = {
   coordinators: Person[];
   developers: Person[];
   departments: string[];
+  tags: string[];
   savedAt: string;
 };
 
@@ -82,6 +87,7 @@ function NewGuidelineRegistrationPage() {
   const [coordinators, setCoordinators] = useState<Person[]>([{ ...EMPTY_PERSON }]);
   const [developers, setDevelopers] = useState<Person[]>([{ ...EMPTY_PERSON }]);
   const [departments, setDepartments] = useState<string[]>([""]);
+  const [tags, setTags] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof RegistrationForm, string>>>({});
   const [savedAt, setSavedAt] = useState<string | null>(null);
@@ -95,6 +101,7 @@ function NewGuidelineRegistrationPage() {
       setCoordinators(draft.coordinators?.length ? draft.coordinators : [{ ...EMPTY_PERSON }]);
       setDevelopers(draft.developers?.length ? draft.developers : [{ ...EMPTY_PERSON }]);
       setDepartments(draft.departments?.length ? draft.departments : [""]);
+      setTags(draft.tags ?? []);
       setSavedAt(draft.savedAt ?? null);
     } catch {
       /* ignore malformed drafts */
@@ -106,6 +113,7 @@ function NewGuidelineRegistrationPage() {
     setCoordinators([{ ...EMPTY_PERSON }]);
     setDevelopers([{ ...EMPTY_PERSON }]);
     setDepartments([""]);
+    setTags([]);
     setErrors({});
   }
 
@@ -115,6 +123,7 @@ function NewGuidelineRegistrationPage() {
       coordinators,
       developers,
       departments,
+      tags,
       savedAt: new Date().toISOString(),
     };
     try {
@@ -156,6 +165,7 @@ function NewGuidelineRegistrationPage() {
       coordinators: coordinators.map((p) => ({ name: p.name.trim(), email: p.email.trim() })),
       developers: developers.map((p) => ({ name: p.name.trim(), email: p.email.trim() })),
       departments,
+      tags,
     };
     const result = registrationSchema.safeParse(payload);
 
@@ -182,6 +192,7 @@ function NewGuidelineRegistrationPage() {
       developers: result.data.developers.map((p) => p.name),
       developer_emails: result.data.developers.map((p) => p.email),
       department_ids: result.data.departments,
+      tags: result.data.tags,
     } as any);
     setSubmitting(false);
     if (error) {
@@ -319,6 +330,11 @@ function NewGuidelineRegistrationPage() {
               </Button>
             </div>
             {errors.departments && <p className="text-sm text-red-600">{errors.departments}</p>}
+          </div>
+
+          <div className="space-y-2">
+            <TagsInput tags={tags} onChange={setTags} />
+            {errors.tags && <p className="text-sm text-red-600">{errors.tags}</p>}
           </div>
 
           <div className="space-y-3 pt-2">

@@ -136,6 +136,23 @@ export function RegistrationCard({
                 })}
               </dd>
             </div>
+            {r.tags?.length > 0 && (
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Search Tags
+                </dt>
+                <dd className="mt-1 flex flex-wrap gap-2">
+                  {r.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-muted px-3 py-1 text-xs font-medium"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            )}
           </dl>
 
           {(r.hod_approved_at ||

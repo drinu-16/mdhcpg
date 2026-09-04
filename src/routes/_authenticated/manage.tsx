@@ -93,6 +93,7 @@ function ManagePage() {
     setPublishedOn(today.toISOString().slice(0, 10));
     setCoordinators((source.coordinators ?? []).join(", "));
     setDevelopers((source.developers ?? []).join(", "));
+    setTags((source.tags ?? []).join(", "));
     if (source.final_file_path) {
       setSourceFinal({
         path: source.final_file_path,
