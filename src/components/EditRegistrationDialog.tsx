@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { updateRegistration, type GuidelineRegistration } from "@/lib/repository";
+import { TagsInput } from "@/components/TagsInput";
 
 type Specialty = { id: string; name: string; slug: string };
 type Person = { name: string; email: string };
@@ -107,6 +108,7 @@ export function EditRegistrationDialog({
   const [departments, setDepartments] = useState<string[]>(
     r.department_ids.length ? r.department_ids : [""],
   );
+  const [tags, setTags] = useState<string[]>(r.tags ?? []);
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -128,6 +130,7 @@ export function EditRegistrationDialog({
           developers: dev.map((p) => p.name.trim()),
           developer_emails: dev.map((p) => p.email.trim()),
           department_ids: depts,
+          tags,
         },
         { markRevised },
       );
@@ -210,6 +213,8 @@ export function EditRegistrationDialog({
               Add department
             </Button>
           </div>
+
+          <TagsInput tags={tags} onChange={setTags} />
         </div>
 
         <DialogFooter>
