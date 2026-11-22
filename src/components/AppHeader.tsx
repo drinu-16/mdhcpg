@@ -24,7 +24,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-4 sm:gap-3">
         <Link to="/library" className="flex items-center gap-2 font-display text-sm font-semibold">
           <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Stethoscope className="size-4" />
@@ -39,15 +39,17 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
           </Link>
         </Button>
 
-        <button
+        <Button
+          variant="outline"
+          aria-label="Search all guidelines"
           onClick={onOpenSearch}
-          className="ml-auto flex h-9 flex-1 max-w-xl items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-ring"
+          className="ml-auto flex size-9 shrink-0 items-center gap-2 bg-card px-2 text-muted-foreground sm:w-auto sm:min-w-0 sm:max-w-xl sm:flex-1 sm:px-3"
         >
           <Search className="size-4" />
-          <span className="truncate">Search guidelines…</span>
-        </button>
+          <span className="hidden truncate sm:inline">Search guidelines…</span>
+        </Button>
 
-        <nav className="flex items-center gap-1">
+        <nav className="flex items-center gap-0 sm:gap-1 [&_a]:max-sm:px-2 [&_button]:max-sm:px-2">
           {isHead && (
             <Button asChild variant="ghost" size="sm">
               <Link to="/department-approvals">

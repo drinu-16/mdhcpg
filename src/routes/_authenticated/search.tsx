@@ -16,17 +16,19 @@ export const Route = createFileRoute("/_authenticated/search")({
   validateSearch: zodValidator(searchSchema),
   head: () => ({
     meta: [
-      { title: "Search clinical guidelines" },
+      { title: "Search clinical guidelines — MDH CPG" },
       {
         name: "description",
         content:
           "Keyword search across every clinical guideline — title, summary, specialty, publisher and tags.",
       },
-      { property: "og:title", content: "Search clinical guidelines" },
+      { property: "og:title", content: "Search clinical guidelines — MDH CPG" },
       {
         property: "og:description",
         content: "Keyword search across every clinical guideline in the repository.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SearchPage,

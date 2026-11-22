@@ -19,6 +19,8 @@ export const Route = createFileRoute("/")({
         content:
           "Search, view, download and save clinical guidelines catalogued by specialty.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Landing,

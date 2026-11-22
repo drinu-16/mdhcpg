@@ -1,0 +1,115 @@
+{
+  "categories": [
+    {
+      "name": "Cardiovascular & Thromboembolic Disorders",
+      "icon": "heart",
+      "titles": [
+        "DVT Management",
+        "Management of Acute Atrial Fibrillation",
+        "Management of patients with Left Ventricular Assist Device (LVAD)",
+        "Management of PE in Pregnancy",
+        "Pre-Hospital Management of patients with LVAD"
+      ],
+      "keywords": [
+        "deep vein thrombosis",
+        "dvt",
+        "atrial fibrillation",
+        "left ventricular assist device",
+        "lvad",
+        "pulmonary embolism",
+        "pe in pregnancy",
+        "venous thromboembolism"
+      ]
+    },
+    {
+      "name": "Resuscitation & Critical Care",
+      "icon": "activity",
+      "titles": [
+        "Adult Anaphylaxis Management",
+        "Massive Haemorrhage in Adults",
+        "Peripheral Noradrenaline Infusion Guideline",
+        "Pre-Hospital Cardiac Arrest Guideline",
+        "Resuscitative Thoracotomy in the Emergency Department"
+      ],
+      "keywords": [
+        "anaphylaxis",
+        "massive haemorrhage",
+        "noradrenaline infusion",
+        "vasopressor infusion",
+        "cardiac arrest",
+        "cardiopulmonary resuscitation",
+        "resuscitative thoracotomy"
+      ]
+    },
+    {
+      "name": "Diagnostic Imaging",
+      "icon": "scan",
+      "titles": [
+        "CT Polytrauma Guidelines",
+        "CXR Use in the ED",
+        "Indications for AXR requests at the AE department",
+        "Lumbar Spine X-ray Use in ED Guideline"
+      ],
+      "keywords": [
+        "ct polytrauma",
+        "whole body ct",
+        "chest x-ray",
+        "cxr",
+        "abdominal x-ray",
+        "axr",
+        "lumbar spine x-ray",
+        "imaging indications"
+      ]
+    },
+    {
+      "name": "Trauma & Injury Care",
+      "icon": "trauma",
+      "titles": [
+        "Hand Injuries Guidelines",
+        "Paediatric Head Injury Management Guideline",
+        "Pre-Hospital Traumatic Spinal Cord Injury Care and Motion Restriction",
+        "Tetanus Prophylaxis and Prevention"
+      ],
+      "keywords": [
+        "hand injuries",
+        "head injury",
+        "traumatic spinal cord injury",
+        "spinal motion restriction",
+        "tetanus prophylaxis",
+        "tetanus prevention",
+        "wound care"
+      ]
+    },
+    {
+      "name": "Environmental Emergencies",
+      "icon": "thermometer",
+      "titles": [
+        "Management of Accidental Hypothermia",
+        "Management of Hyperthermic Emergencies"
+      ],
+      "keywords": [
+        "accidental hypothermia",
+        "hyperthermic emergencies",
+        "hyperthermia",
+        "heat illness",
+        "heat stroke",
+        "cold exposure"
+      ]
+    },
+    {
+      "name": "Neurology & Cognition",
+      "icon": "brain",
+      "titles": [
+        "The Early Recognition and Management of Delirium in Older Persons",
+        "Transient Loss of Consciousness"
+      ],
+      "keywords": [
+        "delirium",
+        "acute confusion",
+        "transient loss of consciousness",
+        "syncope",
+        "altered mental status"
+      ]
+    }
+  ]
+}

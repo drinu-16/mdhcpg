@@ -11,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
   favKey,
@@ -38,8 +37,10 @@ export function GuidelineListItem({
   const { data: favourites = [] } = useQuery(favouritesQuery(user?.id));
 
   const favMutation = useMutation({
-    mutationFn: ({ docType, isFav }: { docType: DocType; isFav: boolean }) =>
-      toggleFavourite(guideline.id, user!.id, isFav, docType),
+    mutationFn: ({ docType, isFav }: { docType: DocType; isFav: boolean }) => {
+      if (!user) throw new Error("Please sign in to save favourites.");
+      return toggleFavourite(guideline.id, user.id, isFav, docType);
+    },
     onSuccess: (_d, vars) => {
       queryClient.invalidateQueries({ queryKey: ["favourites"] });
       toast.success(vars.isFav ? "Removed from favourites" : "Saved to favourites");
@@ -108,9 +109,9 @@ export function GuidelineListItem({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
-          className="flex w-full items-start gap-3 text-left"
+           className="flex w-full flex-wrap items-start gap-3 text-left"
         >
-          <div className="min-w-0 flex-1">
+           <div className="min-w-0 basis-48 flex-1">
             <h3 className="text-base font-semibold leading-snug">{guideline.title}</h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {[
@@ -188,7 +189,7 @@ export function GuidelineListItem({
             return (
               <div
                 key={doc.docType}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md bg-surface px-3 py-2"
+                className="grid grid-cols-1 items-center gap-3 rounded-md bg-surface px-3 py-2 sm:grid-cols-[minmax(0,1fr)_auto]"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <Icon className="size-4 shrink-0 text-muted-foreground" />

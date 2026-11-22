@@ -33,17 +33,19 @@ import { specialtiesQuery } from "@/lib/repository";
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({
     meta: [
-      { title: "Guideline home — browse every clinical specialty" },
+      { title: "Guideline home — MDH CPG" },
       {
         name: "description",
         content:
           "Your clinical guidelines home: search by keyword, jump into a specialty folder, revisit favourites and see the newest documents.",
       },
-      { property: "og:title", content: "Guideline home — browse every clinical specialty" },
+      { property: "og:title", content: "Guideline home — MDH CPG" },
       {
         property: "og:description",
         content: "Search, browse by specialty and open the clinical guidelines you need.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: HomePage,

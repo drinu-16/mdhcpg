@@ -7,16 +7,18 @@ import { useAuth } from "@/hooks/useAuth";
 export const Route = createFileRoute("/_authenticated/favourites")({
   head: () => ({
     meta: [
-      { title: "My saved guidelines" },
+      { title: "My saved guidelines — MDH CPG" },
       {
         name: "description",
         content: "Your starred clinical guidelines, kept in one place for quick bedside access.",
       },
-      { property: "og:title", content: "My saved guidelines" },
+      { property: "og:title", content: "My saved guidelines — MDH CPG" },
       {
         property: "og:description",
         content: "Your starred clinical guidelines, kept for quick access.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: FavouritesPage,

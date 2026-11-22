@@ -119,6 +119,8 @@ export const Route = createFileRoute("/_authenticated/profile")({
         property: "og:description",
         content: "View your profile and manage your session on the MDH Clinical Practice Guidelines repository.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ProfilePage,

@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Specialty browsing uses a shared frontend taxonomy generated from real guideline titles with AI, exact-title assignments followed by bounded title/tag keyword matches, and a General Guidelines fallback; this keeps every document accessible without per-visit AI calls or changes to publication data.
