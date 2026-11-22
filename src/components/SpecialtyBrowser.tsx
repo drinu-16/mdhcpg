@@ -39,7 +39,7 @@ export function SpecialtyBrowser({ guidelines }: { guidelines: Guideline[] }) {
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8">
-        <aside className="min-w-0 lg:sticky lg:top-24" aria-label="Subspecialties">
+        <aside className="min-w-0 lg:sticky lg:top-[11rem]" aria-label="Subspecialties">
           <h2 className="mb-3 text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">Subspecialties</h2>
           <div className="lg:hidden">
             <Select value={selected} onValueChange={selectCategory}>

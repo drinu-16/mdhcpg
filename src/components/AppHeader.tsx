@@ -38,17 +38,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
           </Link>
         </Button>
 
-        <Button
-          variant="outline"
-          aria-label="Search all guidelines"
-          onClick={onOpenSearch}
-          className="ml-auto flex size-9 shrink-0 items-center gap-2 bg-card px-2 text-muted-foreground sm:w-auto sm:min-w-0 sm:max-w-xl sm:flex-1 sm:px-3"
-        >
-          <Search className="size-4" />
-          <span className="hidden truncate sm:inline">Search guidelines…</span>
-        </Button>
-
-        <nav className="flex items-center gap-0 sm:gap-1 [&_a]:max-sm:px-2 [&_button]:max-sm:px-2">
+        <nav className="ml-auto flex items-center gap-0 sm:gap-1 [&_a]:max-sm:px-2 [&_button]:max-sm:px-2">
           {isHead && (
             <Button asChild variant="ghost" size="sm">
               <Link to="/department-approvals">
@@ -74,7 +64,6 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             </>
           )}
 
-
           <Button asChild variant="ghost" size="sm">
             <Link to="/demo">
               <Users className="size-4" />
@@ -91,7 +80,18 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             <LogOut className="size-4" />
           </Button>
         </nav>
+      </div>
 
+      <div className="mx-auto max-w-6xl px-4 pb-3">
+        <Button
+          variant="outline"
+          aria-label="Search all guidelines"
+          onClick={onOpenSearch}
+          className="flex h-11 w-full items-center justify-start gap-3 bg-card px-4 text-muted-foreground"
+        >
+          <Search className="size-4 shrink-0" />
+          <span className="truncate">Search guidelines…</span>
+        </Button>
       </div>
     </header>
   );
