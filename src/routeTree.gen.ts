@@ -26,6 +26,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSpecialtySlugRouteImport } from './routes/_authenticated/specialty.$slug'
 import { Route as ApiPublicGuidelineAnalysisRouteImport } from './routes/api/public/guideline-analysis'
+import { Route as ApiPublicGuidelineGenerationRouteImport } from './routes/api/public/guideline-generation'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -119,6 +120,12 @@ const ApiPublicGuidelineAnalysisRoute =
     path: '/api/public/guideline-analysis',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicGuidelineGenerationRoute =
+  ApiPublicGuidelineGenerationRouteImport.update({
+    id: '/api/public/guideline-generation',
+    path: '/api/public/guideline-generation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
   '/api/public/guideline-analysis': typeof ApiPublicGuidelineAnalysisRoute
+  '/api/public/guideline-generation': typeof ApiPublicGuidelineGenerationRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -155,6 +163,7 @@ export interface FileRoutesByTo {
   '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
   '/api/public/guideline-analysis': typeof ApiPublicGuidelineAnalysisRoute
+  '/api/public/guideline-generation': typeof ApiPublicGuidelineGenerationRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -175,6 +184,7 @@ export interface FileRoutesById {
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
   '/api/public/guideline-analysis': typeof ApiPublicGuidelineAnalysisRoute
+  '/api/public/guideline-generation': typeof ApiPublicGuidelineGenerationRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/specialty/$slug'
     | '/api/public/guideline-analysis'
+    | '/api/public/guideline-generation'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/specialty/$slug'
     | '/api/public/guideline-analysis'
+    | '/api/public/guideline-generation'
   id:
     | '__root__'
     | '/'
@@ -232,6 +244,7 @@ export interface FileRouteTypes {
     | '/_authenticated/search'
     | '/_authenticated/specialty/$slug'
     | '/api/public/guideline-analysis'
+    | '/api/public/guideline-generation'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -240,6 +253,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DemoRoute: typeof DemoRoute
   ApiPublicGuidelineAnalysisRoute: typeof ApiPublicGuidelineAnalysisRoute
+  ApiPublicGuidelineGenerationRoute: typeof ApiPublicGuidelineGenerationRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -363,6 +377,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGuidelineAnalysisRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/guideline-generation': {
+      id: '/api/public/guideline-generation'
+      path: '/api/public/guideline-generation'
+      fullPath: '/api/public/guideline-generation'
+      preLoaderRoute: typeof ApiPublicGuidelineGenerationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -406,6 +427,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DemoRoute: DemoRoute,
   ApiPublicGuidelineAnalysisRoute: ApiPublicGuidelineAnalysisRoute,
+  ApiPublicGuidelineGenerationRoute: ApiPublicGuidelineGenerationRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -8,4 +8,4 @@
 - [x] Add committee-only upload, original PDF viewing and AI document analysis under Manage repository.
 - [x] Preserve original documents in an immutable private bucket; identify guideline content and embedded pathways without changing clinical recommendations.
 - [x] Verify real committee PDF analysis, pathway detection, report download and mobile layout; signed-in nurse requests denied (403), unauthenticated requests denied (401), nine logic tests pass.
-- [ ] Enable standardised guideline/pathway generation — waiting for the user's standard template parameters.
+- [x] Enable standardised guideline/pathway generation (PDF output)

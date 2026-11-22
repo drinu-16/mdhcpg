@@ -1,6 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, Output, type ModelMessage } from "ai";
-import { analysisSchema } from "../guideline-conversion";
+import type { z } from "zod";
 
 import {
   createLovableAiGatewayRunIdFetch,
@@ -8,7 +8,8 @@ import {
   withLovableAiGatewayRunIdHeader,
 } from "./run-id.server.ts";
 
-export function createResponsesCall(
+export function createResponsesCall<S extends z.ZodTypeAny>(
+  schema: S,
   request: Request,
   config: { baseURL: string; apiKey: string; model: string },
   messages: ModelMessage[],
@@ -24,7 +25,7 @@ export function createResponsesCall(
   });
   const reasoning = config.model !== "openai/chat-latest";
   const result = streamText({
-    output: Output.object({ schema: analysisSchema }),
+    output: Output.object({ schema }),
     maxRetries: 0,
     model: provider.responses(config.model),
     // AI SDK 6 lacks `instructions`: rename this key to `system` there.

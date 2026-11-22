@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { sourceValidation, totalSizeValidation, committeeAllowed, generationAllowed, analysisSchema, MAX_SOURCE_FILES } from "./guideline-conversion";
+import { sourceValidation, totalSizeValidation, committeeAllowed, generationAllowed, analysisSchema, MAX_SOURCE_FILES, orderedSections, pdfSafe, STANDARD_SECTIONS } from "./guideline-conversion";
 
 test("only the committee admin role can use document analysis", () => {
   expect(committeeAllowed([{ role: "admin" }])).toBe(true);
@@ -7,8 +7,8 @@ test("only the committee admin role can use document analysis", () => {
   expect(committeeAllowed([{ role: "Doctor" }])).toBe(false);
   expect(committeeAllowed([])).toBe(false);
 });
-test("standardised generation is blocked before template parameters exist", () => {
-  expect(generationAllowed()).toBe(false);
+test("standardised generation is enabled now the template is configured", () => {
+  expect(generationAllowed()).toBe(true);
 });
 test("source validation requires a non-empty PDF within the upload size limit", () => {
   expect(sourceValidation("guideline.pdf", "application/pdf", 1000)).toBe(null);
@@ -27,4 +27,14 @@ test("analysis retains source locations and can explicitly identify absence of a
   expect(result.sections[0]?.sourcePages).toBe("2");
   expect(result.pathway.detected).toBe(false);
   expect(result.preservationChecks).toEqual(["Retain all references"]);
+});
+test("generated guideline keeps every standard section in order and never drops extra source sections", () => {
+  const doc = { sections: [{ heading: "Local audit", blocks: [{ kind: "paragraph", title: "", text: "Audit data", items: [], columns: [], rows: [] }] }, { heading: "Immediate Management", blocks: [] }] };
+  const sections = orderedSections(doc);
+  expect(sections.slice(0, 8).map((s) => s.heading)).toEqual([...STANDARD_SECTIONS]);
+  expect(sections[8]?.heading).toBe("Local audit");
+});
+test("clinical symbols stay readable in the PDF", () => {
+  expect(pdfSafe("SBP ≤ 90 → give 0.5 mg")).toBe("SBP <= 90 -> give 0.5 mg");
+  expect(pdfSafe("37 °C, 10 µg")).toBe("37 °C, 10 µg");
 });

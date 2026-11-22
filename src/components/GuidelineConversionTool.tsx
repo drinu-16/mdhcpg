@@ -7,9 +7,41 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
-import { analysisSchema, CONVERSION_BUCKET, MAX_SOURCE_FILES, sourceValidation, totalSizeValidation, type GuidelineAnalysis } from "@/lib/guideline-conversion";
+import { renderFullGuideline, renderPathway } from "@/lib/standard-pdf";
+import { analysisSchema, standardDocumentSchema, CONVERSION_BUCKET, MAX_SOURCE_FILES, sourceValidation, totalSizeValidation, type GuidelineAnalysis } from "@/lib/guideline-conversion";
 
 type SourceFile = { file: File; url: string };
+type Output = { label: string; name: string; url: string };
+
+async function readStream(response: Response, onProgress: (message: string) => void) {
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(typeof body.message === "string" ? body.message : "The request could not be completed.");
+  }
+  if (!response.body) throw new Error("No results were returned.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let value: unknown;
+  const consume = (line: string) => {
+    if (!line.trim()) return;
+    const event = JSON.parse(line);
+    if (event.type === "progress") onProgress(event.message);
+    if (event.type === "error" || event.type === "denied") throw new Error(event.message);
+    if (event.type === "result") value = event.value;
+  };
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) consume(line);
+  }
+  consume(buffer + decoder.decode());
+  if (value === undefined) throw new Error("The request ended without a result. The originals are preserved.");
+  return value;
+}
 
 export function GuidelineConversionTool() {
   const [sources, setSources] = useState<SourceFile[]>([]);
@@ -19,6 +51,10 @@ export function GuidelineConversionTool() {
   const [error, setError] = useState("");
   const [analysis, setAnalysis] = useState<GuidelineAnalysis | null>(null);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const [outputs, setOutputs] = useState<Output[]>([]);
+  const [reviewNotes, setReviewNotes] = useState<string[]>([]);
+  const [outputPreview, setOutputPreview] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const picker = useRef<HTMLInputElement | null>(null);
 
@@ -41,7 +77,7 @@ export function GuidelineConversionTool() {
     if (total) message = total;
     setError(message);
     if (!message || next.length > sources.length) {
-      setSources(next); setPaths([]); setAnalysis(null); setPreviewIndex(null);
+      setSources(next); setPaths([]); setAnalysis(null); setPreviewIndex(null); clearOutputs();
     }
     if (picker.current) picker.current.value = "";
   }
@@ -51,14 +87,14 @@ export function GuidelineConversionTool() {
     const next = [...sources];
     const [removed] = next.splice(index, 1);
     if (removed) URL.revokeObjectURL(removed.url);
-    setSources(next); setPaths([]); setAnalysis(null);
+    setSources(next); setPaths([]); setAnalysis(null); clearOutputs();
     setPreviewIndex((current) => (current === null ? null : current === index ? null : current > index ? current - 1 : current));
     setError("");
   }
 
   async function analyse() {
     if (!sources.length || busy) return;
-    setBusy(true); setError(""); setAnalysis(null); setProgress("Preserving the original PDFs…");
+    setBusy(true); setError(""); setAnalysis(null); clearOutputs(); setProgress("Preserving the original PDFs…");
     const controller = new AbortController();
     abort.current = controller;
     try {
@@ -81,40 +117,45 @@ export function GuidelineConversionTool() {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
         body: JSON.stringify({ paths: uploaded }), signal: controller.signal,
       });
-      if (!response.ok) {
-        const body = await response.json();
-        throw new Error(typeof body.message === "string" ? body.message : "The documents could not be analysed.");
-      }
-      if (!response.body) throw new Error("The analysis returned no results.");
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let received = false;
-      function consume(line: string) {
-        if (!line.trim()) return;
-        const event = JSON.parse(line);
-        if (event.type === "progress") setProgress(event.message);
-        if (event.type === "error" || event.type === "denied") throw new Error(event.message);
-        if (event.type === "result") { setAnalysis(analysisSchema.parse(event.analysis)); received = true; }
-      }
-      while (true) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        buffer += decoder.decode(chunk.value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-        for (const line of lines) consume(line);
-      }
-      consume(buffer + decoder.decode());
-      if (!received) throw new Error("The analysis ended without a result. The originals are preserved.");
+      setAnalysis(analysisSchema.parse(await readStream(response, setProgress)));
     } catch (failure) {
       setError(controller.signal.aborted ? "Analysis stopped. The original PDFs are preserved." : failure instanceof Error ? failure.message : "Could not analyse these PDFs.");
     } finally { setBusy(false); setProgress(""); abort.current = null; }
   }
 
+  function clearOutputs() {
+    setOutputs((current) => { current.forEach((o) => URL.revokeObjectURL(o.url)); return []; });
+    setReviewNotes([]); setOutputPreview(null);
+  }
+
+  async function generate() {
+    if (!analysis || !paths.length || busy) return;
+    setBusy(true); setGenerating(true); setError(""); clearOutputs(); setProgress("Preparing the standard template…");
+    const controller = new AbortController();
+    abort.current = controller;
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) throw new Error("Sign in to generate documents.");
+      const response = await fetch("/api/public/guideline-generation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
+        body: JSON.stringify({ paths, analysis }), signal: controller.signal,
+      });
+      const doc = standardDocumentSchema.parse(await readStream(response, setProgress));
+      setProgress("Laying out the PDFs…");
+      const base = doc.metadata.title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "Guideline";
+      const next: Output[] = [{ label: "Full Guideline", name: `MDH-CPG-${base}-Full-Guideline.pdf`, url: URL.createObjectURL(renderFullGuideline(doc)) }];
+      const pathway = renderPathway(doc);
+      if (pathway) next.push({ label: "Acute Pathway", name: `MDH-CPG-${base}-Acute-Pathway.pdf`, url: URL.createObjectURL(pathway) });
+      setOutputs(next); setReviewNotes(doc.reviewNotes); setOutputPreview(next[0]!.url);
+    } catch (failure) {
+      setError(controller.signal.aborted ? "Generation stopped. The original PDFs are preserved." : failure instanceof Error ? failure.message : "Could not generate the documents.");
+    } finally { setBusy(false); setGenerating(false); setProgress(""); abort.current = null; }
+  }
+
   function downloadReport() {
     if (!analysis || !sources.length) return;
-    const report = JSON.stringify({ sourceFiles: sources.map((source) => source.file.name), sourceStoragePaths: paths, templateConfigured: false, analysis }, null, 2);
+    const report = JSON.stringify({ sourceFiles: sources.map((source) => source.file.name), sourceStoragePaths: paths, templateConfigured: true, analysis }, null, 2);
     const url = URL.createObjectURL(new Blob([report], { type: "application/json" }));
     const link = document.createElement("a"); link.href = url; link.download = `${sources[0]!.file.name.replace(/\.pdf$/i, "")}-analysis.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -129,7 +170,7 @@ export function GuidelineConversionTool() {
         <Badge variant="secondary"><ShieldCheck className="mr-1 size-3.5" />CPG Committee only</Badge>
       </div>
 
-      <Alert><FileText className="size-4" /><AlertTitle>2026 single-document standard</AlertTitle><AlertDescription>One Full Guideline containing all content, appendices, flowcharts and references (no separate annex), plus an optional Acute Pathway for quick reference. Attach every PDF belonging to the guideline — for example the main guideline and its annexes — so they are analysed together. Document analysis is available; automatic rewriting is not yet enabled. Clinical recommendations are never automatically updated.</AlertDescription></Alert>
+      <Alert><FileText className="size-4" /><AlertTitle>2026 single-document standard</AlertTitle><AlertDescription>One Full Guideline containing all content, appendices, flowcharts and references (no separate annex), plus an optional Acute Pathway for quick reference. Attach every PDF belonging to the guideline — for example the main guideline and its annexes — so they are analysed together. Analyse first, then generate the standardised PDFs. All original content is carried over; clinical recommendations are never updated. Generated documents are drafts that must be checked against the originals before use.</AlertDescription></Alert>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
@@ -147,7 +188,7 @@ export function GuidelineConversionTool() {
             ))}
           </ul>}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" disabled={!sources.length || busy} onClick={analyse}>{busy ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" /> : <Upload className="size-4" />}{busy ? "Analysing…" : sources.length > 1 ? `Analyse ${sources.length} PDFs` : "Analyse original PDF"}</Button>
+            <Button type="button" disabled={!sources.length || busy} onClick={analyse}>{busy ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" /> : <Upload className="size-4" />}{busy ? (generating ? "Generating…" : "Analysing…") : sources.length > 1 ? `Analyse ${sources.length} PDFs` : "Analyse original PDF"}</Button>
             {busy && <Button type="button" variant="outline" onClick={() => abort.current?.abort()}><Square className="size-4" />Stop</Button>}
           </div>
           {busy && <p role="status" className="text-sm text-muted-foreground">{progress}</p>}
@@ -158,10 +199,20 @@ export function GuidelineConversionTool() {
           <h3 className="text-sm font-semibold">Output documents</h3>
           <p className="flex items-center gap-2 text-sm"><FileText className="size-4 text-primary" />Full guideline PDF</p>
           <p className="flex items-center gap-2 text-sm"><GitBranch className="size-4 text-primary" />Separate pathway PDF, where present</p>
-          <Button type="button" variant="outline" disabled>Generate standardised documents</Button>
-          <p className="text-xs text-muted-foreground">Awaiting standard template parameters</p>
+          <Button type="button" disabled={!analysis || busy} onClick={generate}>{generating ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" /> : <FileText className="size-4" />}{generating ? "Generating…" : "Generate standardised documents"}</Button>
+          {!analysis && <p className="text-xs text-muted-foreground">Analyse the original PDFs first.</p>}
+          {outputs.length > 0 && <ul className="space-y-2 pt-1">{outputs.map((o) => (
+            <li key={o.url} className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-medium">{o.label}</span>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setOutputPreview(o.url)}><Eye className="size-4" />View</Button>
+              <Button asChild variant="ghost" size="sm"><a href={o.url} download={o.name}><Download className="size-4" />Download</a></Button>
+            </li>))}</ul>}
+          {outputs.length === 1 && <p className="text-xs text-muted-foreground">No acute pathway was identified, so only the Full Guideline was created.</p>}
         </div>
       </div>
+
+      {outputPreview && <div className="space-y-2"><h3 className="text-sm font-semibold">Generated: {outputs.find((o) => o.url === outputPreview)?.label}</h3><iframe src={outputPreview} title="Generated standardised guideline" className="h-[700px] w-full rounded-md border border-border bg-card" />
+        {reviewNotes.length > 0 && <Alert variant="destructive"><AlertTriangle className="size-4" /><AlertTitle>Check before use</AlertTitle><AlertDescription><ul className="list-disc space-y-1 pl-4">{reviewNotes.map((note, index) => <li key={index}>{note}</li>)}</ul></AlertDescription></Alert>}</div>}
 
       {preview && <div className="space-y-2"><h3 className="text-sm font-semibold">Original document: {preview.file.name}</h3><iframe src={preview.url} title={`Original guideline PDF: ${preview.file.name}`} className="h-[600px] w-full rounded-md border border-border bg-card" /><Button asChild variant="outline" size="sm"><a href={preview.url} target="_blank" rel="noopener noreferrer">Open original in a new tab</a></Button></div>}
 
@@ -173,7 +224,7 @@ export function GuidelineConversionTool() {
           <AccordionItem value="preservation"><AccordionTrigger>Information to preserve</AccordionTrigger><AccordionContent><ul className="list-disc space-y-2 pl-5 text-sm">{analysis.preservationChecks.map((check, index) => <li key={index}>{check}</li>)}</ul></AccordionContent></AccordionItem>
         </Accordion>
         {analysis.warnings.length > 0 && <Alert variant="destructive"><AlertTriangle className="size-4" /><AlertTitle>Manual review required</AlertTitle><AlertDescription><ul className="list-disc space-y-1 pl-4">{analysis.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></AlertDescription></Alert>}
-        <p className="text-xs text-muted-foreground">AI analysis must be checked against the original. No rewritten document has been generated or published.</p>
+        <p className="text-xs text-muted-foreground">AI analysis must be checked against the original. Generated documents are never published automatically.</p>
       </div>}
     </section>
   );
