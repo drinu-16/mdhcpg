@@ -104,7 +104,7 @@ export function GuidelineConversionTool() {
         <Badge variant="secondary"><ShieldCheck className="mr-1 size-3.5" />CPG Committee only</Badge>
       </div>
 
-      <Alert><FileText className="size-4" /><AlertTitle>Standard template awaiting configuration</AlertTitle><AlertDescription>Document analysis is available. Rewriting and the two output PDFs will be enabled once the standard template parameters are set. Clinical recommendations will not be automatically updated.</AlertDescription></Alert>
+      <Alert><FileText className="size-4" /><AlertTitle>2026 single-document standard</AlertTitle><AlertDescription>One Full Guideline containing all content, appendices, flowcharts and references (no separate annex), plus an optional Acute Pathway for quick reference. Document analysis is available; automatic rewriting is not yet enabled. Clinical recommendations are never automatically updated.</AlertDescription></Alert>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
