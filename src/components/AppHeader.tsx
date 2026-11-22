@@ -25,55 +25,55 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-4 sm:h-24 sm:gap-3">
-        <Link to="/library" className="flex items-center gap-2 font-display text-sm font-semibold">
-          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-11 w-auto sm:h-20" />
+      <div className="mx-auto max-w-7xl px-4 py-2 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3 sm:gap-y-2 sm:py-3">
+        <Link to="/library" className="row-span-2 flex items-center self-center font-display text-sm font-semibold">
+          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-16 w-auto sm:h-24 xl:h-32" />
           <span className="sr-only">MDH CPG</span>
         </Link>
 
-        <nav className="ml-auto flex items-center gap-1 sm:gap-2 [&_a]:h-9 [&_a]:gap-2 [&_a]:px-3 [&_a]:font-medium [&_button]:h-9 [&_button]:px-3 [&_a]:max-sm:px-2 [&_button]:max-sm:px-2">
+        <nav className="@container flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-2 [&_a]:h-9 [&_a]:gap-2 [&_a]:px-3 [&_a]:font-medium [&_button]:h-9 [&_button]:px-3 [&_a]:max-sm:px-2 [&_button]:max-sm:px-2">
           <Button asChild variant="ghost" size="sm" aria-label="User profile">
-            <Link to="/profile">
+            <Link to="/profile" title="Profile">
               <User className="size-4" />
-              <span className="hidden max-w-[12rem] truncate md:inline">{displayName}</span>
+              <span className="hidden max-w-[12rem] truncate @min-[710px]:inline">{displayName}</span>
             </Link>
           </Button>
 
           {isHead && (
             <Button asChild variant="ghost" size="sm">
-              <Link to="/department-approvals">
+              <Link to="/department-approvals" title="Department approvals">
                 <ClipboardCheck className="size-4" />
-                <span className="hidden lg:inline">Department approvals</span>
+                <span className="hidden @min-[1035px]:inline">Department approvals</span>
               </Link>
             </Button>
           )}
           {isAdmin && (
             <>
               <Button asChild variant="ghost" size="sm">
-                <Link to="/cpg-approvals">
+                <Link to="/cpg-approvals" title="New guideline applications">
                   <ShieldCheck className="size-4" />
-                  <span className="hidden lg:inline">New guideline applications</span>
+                  <span className="hidden @min-[875px]:inline">New guideline applications</span>
                 </Link>
               </Button>
               <Button asChild variant="ghost" size="sm">
-                <Link to="/manage" search={{ from: undefined }}>
+                <Link to="/manage" search={{ from: undefined }} title="Manage repository">
                   <FolderCog className="size-4" />
-                  <span className="hidden lg:inline">Manage repository</span>
+                  <span className="hidden @min-[615px]:inline">Manage repository</span>
                 </Link>
               </Button>
             </>
           )}
 
           <Button asChild variant="ghost" size="sm">
-            <Link to="/demo">
+            <Link to="/demo" title="Demo users">
               <Users className="size-4" />
-              <span className="hidden lg:inline">Demo users</span>
+              <span className="hidden @min-[500px]:inline">Demo users</span>
             </Link>
           </Button>
           <Button asChild variant="ghost" size="sm">
-            <Link to="/favourites">
+            <Link to="/favourites" title="Favourites">
               <Star className="size-4" />
-              <span className="hidden md:inline">Favourites</span>
+              <span className="hidden @min-[425px]:inline">Favourites</span>
             </Link>
           </Button>
           <span aria-hidden className="mx-1 h-6 w-px bg-border" />
@@ -81,18 +81,18 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             <LogOut className="size-4" />
           </Button>
         </nav>
-      </div>
 
-      <div className="mx-auto max-w-6xl px-4 pb-3">
-        <Button
-          variant="outline"
-          aria-label="Search all guidelines"
-          onClick={onOpenSearch}
-          className="flex h-11 w-full items-center justify-start gap-3 bg-card px-4 text-muted-foreground"
-        >
-          <Search className="size-4 shrink-0" />
-          <span className="truncate">Search guidelines…</span>
-        </Button>
+        <div className="min-w-0">
+          <Button
+            variant="outline"
+            aria-label="Search all guidelines"
+            onClick={onOpenSearch}
+            className="flex h-11 w-full items-center justify-start gap-3 bg-card px-4 text-muted-foreground"
+          >
+            <Search className="size-4 shrink-0" />
+            <span className="truncate">Search guidelines…</span>
+          </Button>
+        </div>
       </div>
     </header>
   );
