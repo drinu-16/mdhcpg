@@ -8,10 +8,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
 import { renderFullGuideline, renderPathway } from "@/lib/standard-pdf";
+import { renderFullGuidelineDocx, renderPathwayDocx } from "@/lib/standard-docx";
 import { analysisSchema, standardDocumentSchema, CONVERSION_BUCKET, MAX_SOURCE_FILES, sourceValidation, totalSizeValidation, type GuidelineAnalysis } from "@/lib/guideline-conversion";
 
 type SourceFile = { file: File; url: string };
-type Output = { label: string; name: string; url: string };
+type Output = { label: string; name: string; url: string; pdf: boolean };
+type Format = "pdf" | "docx" | "both";
 
 async function readStream(response: Response, onProgress: (message: string) => void) {
   if (!response.ok) {
@@ -55,6 +57,7 @@ export function GuidelineConversionTool() {
   const [reviewNotes, setReviewNotes] = useState<string[]>([]);
   const [outputPreview, setOutputPreview] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [format, setFormat] = useState<Format>("pdf");
   const abort = useRef<AbortController | null>(null);
   const picker = useRef<HTMLInputElement | null>(null);
 
@@ -142,12 +145,18 @@ export function GuidelineConversionTool() {
         body: JSON.stringify({ paths, analysis }), signal: controller.signal,
       });
       const doc = standardDocumentSchema.parse(await readStream(response, setProgress));
-      setProgress("Laying out the PDFs…");
+      setProgress("Laying out the documents…");
       const base = doc.metadata.title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "Guideline";
-      const next: Output[] = [{ label: "Full Guideline", name: `MDH-CPG-${base}-Full-Guideline.pdf`, url: URL.createObjectURL(renderFullGuideline(doc)) }];
-      const pathway = renderPathway(doc);
-      if (pathway) next.push({ label: "Acute Pathway", name: `MDH-CPG-${base}-Acute-Pathway.pdf`, url: URL.createObjectURL(pathway) });
-      setOutputs(next); setReviewNotes(doc.reviewNotes); setOutputPreview(next[0]!.url);
+      const wantPdf = format !== "docx"; const wantDocx = format !== "pdf";
+      const next: Output[] = [];
+      const add = (label: string, ext: "pdf" | "docx", blob: Blob) => next.push({ label: `${label} (${ext === "pdf" ? "PDF" : "Word"})`, name: `MDH-CPG-${base}-${label.replace(/ /g, "-")}.${ext}`, url: URL.createObjectURL(blob), pdf: ext === "pdf" });
+      if (wantPdf) add("Full Guideline", "pdf", renderFullGuideline(doc));
+      if (wantDocx) add("Full Guideline", "docx", await renderFullGuidelineDocx(doc));
+      const pathway = wantPdf ? renderPathway(doc) : null;
+      if (pathway) add("Acute Pathway", "pdf", pathway);
+      const pathwayDocx = wantDocx ? await renderPathwayDocx(doc) : null;
+      if (pathwayDocx) add("Acute Pathway", "docx", pathwayDocx);
+      setOutputs(next); setReviewNotes(doc.reviewNotes); setOutputPreview(next.find((o) => o.pdf)?.url ?? null);
     } catch (failure) {
       setError(controller.signal.aborted ? "Generation stopped. The original PDFs are preserved." : failure instanceof Error ? failure.message : "Could not generate the documents.");
     } finally { setBusy(false); setGenerating(false); setProgress(""); abort.current = null; }
@@ -197,20 +206,25 @@ export function GuidelineConversionTool() {
         </div>
         <div className="min-w-0 space-y-3 border-l-2 border-border pl-5">
           <h3 className="text-sm font-semibold">Output documents</h3>
-          <p className="flex items-center gap-2 text-sm"><FileText className="size-4 text-primary" />Full guideline PDF</p>
-          <p className="flex items-center gap-2 text-sm"><GitBranch className="size-4 text-primary" />Separate pathway PDF, where present</p>
+          <p className="flex items-center gap-2 text-sm"><FileText className="size-4 text-primary" />Full guideline</p>
+          <p className="flex items-center gap-2 text-sm"><GitBranch className="size-4 text-primary" />Separate pathway, where present</p>
+          <fieldset className="space-y-1.5" disabled={busy}><legend className="text-sm font-medium">Output format</legend>
+            <div className="flex flex-wrap gap-4">{([["pdf", "PDF"], ["docx", "Word document"], ["both", "Both"]] as const).map(([value, label]) => (
+              <label key={value} className="flex items-center gap-2 text-sm"><input type="radio" name="output-format" value={value} checked={format === value} onChange={() => setFormat(value)} className="accent-primary" />{label}</label>))}</div>
+          </fieldset>
           <Button type="button" disabled={!analysis || busy} onClick={generate}>{generating ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" /> : <FileText className="size-4" />}{generating ? "Generating…" : "Generate standardised documents"}</Button>
           {!analysis && <p className="text-xs text-muted-foreground">Analyse the original PDFs first.</p>}
           {outputs.length > 0 && <ul className="space-y-2 pt-1">{outputs.map((o) => (
             <li key={o.url} className="flex flex-wrap items-center gap-2 text-sm">
               <span className="font-medium">{o.label}</span>
-              <Button type="button" variant="ghost" size="sm" onClick={() => setOutputPreview(o.url)}><Eye className="size-4" />View</Button>
+              {o.pdf && <Button type="button" variant="ghost" size="sm" onClick={() => setOutputPreview(o.url)}><Eye className="size-4" />View</Button>}
               <Button asChild variant="ghost" size="sm"><a href={o.url} download={o.name}><Download className="size-4" />Download</a></Button>
             </li>))}</ul>}
-          {outputs.length === 1 && <p className="text-xs text-muted-foreground">No acute pathway was identified, so only the Full Guideline was created.</p>}
+          {!outputs.some((o) => o.label.startsWith("Acute")) && outputs.length > 0 && <p className="text-xs text-muted-foreground">No acute pathway was identified, so only the Full Guideline was created.</p>}
         </div>
       </div>
 
+      {reviewNotes.length > 0 && !outputPreview && <Alert variant="destructive"><AlertTriangle className="size-4" /><AlertTitle>Check before use</AlertTitle><AlertDescription><ul className="list-disc space-y-1 pl-4">{reviewNotes.map((note, index) => <li key={index}>{note}</li>)}</ul></AlertDescription></Alert>}
       {outputPreview && <div className="space-y-2"><h3 className="text-sm font-semibold">Generated: {outputs.find((o) => o.url === outputPreview)?.label}</h3><iframe src={outputPreview} title="Generated standardised guideline" className="h-[700px] w-full rounded-md border border-border bg-card" />
         {reviewNotes.length > 0 && <Alert variant="destructive"><AlertTriangle className="size-4" /><AlertTitle>Check before use</AlertTitle><AlertDescription><ul className="list-disc space-y-1 pl-4">{reviewNotes.map((note, index) => <li key={index}>{note}</li>)}</ul></AlertDescription></Alert>}</div>}
 
