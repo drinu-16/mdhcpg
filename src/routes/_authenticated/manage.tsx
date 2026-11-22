@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EditGuidelineDialog } from "@/components/EditGuidelineDialog";
+import { GuidelineConversionTool } from "@/components/GuidelineConversionTool";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -217,6 +218,8 @@ function ManagePage() {
           Add a guideline with its pathway, replace stored documents or remove an entry.
         </p>
       </div>
+
+      <GuidelineConversionTool />
 
       {source && (
         <div className="surface-card p-4 text-sm">

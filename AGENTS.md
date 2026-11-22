@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Specialty browsing uses a shared frontend taxonomy generated from real guideline titles with AI, exact-title assignments followed by bounded title/tag keyword matches, and a General Guidelines fallback; this keeps every document accessible without per-visit AI calls or changes to publication data.
+- Legacy guideline analysis uses a bearer-verified, committee-role-checked streaming server route and an immutable private source bucket; standardised output generation remains gated until a template is configured, so original content is never replaced or automatically published.

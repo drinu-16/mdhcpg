@@ -25,6 +25,7 @@ import { Route as AuthenticatedNewGuidelineRegistrationRouteImport } from './rou
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSpecialtySlugRouteImport } from './routes/_authenticated/specialty.$slug'
+import { Route as ApiPublicGuidelineAnalysisRouteImport } from './routes/api/public/guideline-analysis'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -112,6 +113,12 @@ const AuthenticatedSpecialtySlugRoute =
     path: '/specialty/$slug',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicGuidelineAnalysisRoute =
+  ApiPublicGuidelineAnalysisRouteImport.update({
+    id: '/api/public/guideline-analysis',
+    path: '/api/public/guideline-analysis',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
+  '/api/public/guideline-analysis': typeof ApiPublicGuidelineAnalysisRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -146,6 +154,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/search': typeof AuthenticatedSearchRoute
   '/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
+  '/api/public/guideline-analysis': typeof ApiPublicGuidelineAnalysisRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -165,6 +174,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/specialty/$slug': typeof AuthenticatedSpecialtySlugRoute
+  '/api/public/guideline-analysis': typeof ApiPublicGuidelineAnalysisRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/search'
     | '/specialty/$slug'
+    | '/api/public/guideline-analysis'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -201,6 +212,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/search'
     | '/specialty/$slug'
+    | '/api/public/guideline-analysis'
   id:
     | '__root__'
     | '/'
@@ -219,6 +231,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/search'
     | '/_authenticated/specialty/$slug'
+    | '/api/public/guideline-analysis'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -226,6 +239,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   DemoRoute: typeof DemoRoute
+  ApiPublicGuidelineAnalysisRoute: typeof ApiPublicGuidelineAnalysisRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -342,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSpecialtySlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/guideline-analysis': {
+      id: '/api/public/guideline-analysis'
+      path: '/api/public/guideline-analysis'
+      fullPath: '/api/public/guideline-analysis'
+      preLoaderRoute: typeof ApiPublicGuidelineAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -384,6 +405,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   DemoRoute: DemoRoute,
+  ApiPublicGuidelineAnalysisRoute: ApiPublicGuidelineAnalysisRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

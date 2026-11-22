@@ -1,0 +1,2 @@
+CREATE POLICY "Committee reads conversion originals" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'guideline-conversion' AND public.has_role(auth.uid(), 'admin'));
+CREATE POLICY "Committee uploads conversion originals" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'guideline-conversion' AND public.has_role(auth.uid(), 'admin'));

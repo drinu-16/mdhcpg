@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795348516507,
+      "tag": "0000_guideline_conversion_ai_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795348541160,
+      "tag": "0001_committee_conversion_source_access",
+      "breakpoints": true
+    }
+  ]
+}
