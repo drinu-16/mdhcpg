@@ -1,4 +1,4 @@
-import logo from "@/assets/mdh-cpg-logo.png.asset.json";
+import logo from "@/assets/mdh-cpg-logo-mark.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -104,7 +104,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-12">
       <Link to="/" className="flex items-center gap-2 font-display text-lg font-semibold">
-        <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-12 w-auto" />
+        <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-16 w-auto sm:h-20" />
         Mater Dei Hospital Clinical Practice Guidelines
       </Link>
 

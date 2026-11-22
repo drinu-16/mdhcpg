@@ -1,4 +1,4 @@
-import logo from "@/assets/mdh-cpg-logo.png.asset.json";
+import logo from "@/assets/mdh-cpg-logo-mark.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Search, FolderTree, Star, ShieldCheck } from "lucide-react";
@@ -63,7 +63,7 @@ function Landing() {
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
         <span className="flex items-center gap-2 font-display text-base font-semibold">
-          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-12 w-auto" />
+          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-16 w-auto sm:h-20" />
           Mater Dei Hospital Clinical Practice Guidelines
         </span>
         <Button asChild size="sm" variant="outline">

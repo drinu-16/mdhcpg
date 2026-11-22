@@ -1,4 +1,4 @@
-import logo from "@/assets/mdh-cpg-logo.png.asset.json";
+import logo from "@/assets/mdh-cpg-logo-mark.png.asset.json";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ClipboardCheck, FolderCog, LogOut, Search, ShieldCheck, Star, User, Users } from "lucide-react";
@@ -25,9 +25,9 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-4 sm:gap-3">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-4 sm:h-24 sm:gap-3">
         <Link to="/library" className="flex items-center gap-2 font-display text-sm font-semibold">
-          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-10 w-auto" />
+          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-11 w-auto sm:h-20" />
           <span className="sr-only">MDH CPG</span>
         </Link>
 
