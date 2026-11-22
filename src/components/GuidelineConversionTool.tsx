@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FileSearch, FileText, GitBranch, LoaderCircle, ShieldCheck, Square, Upload, Download, Eye, AlertTriangle } from "lucide-react";
+import { FileSearch, FileText, GitBranch, LoaderCircle, ShieldCheck, Square, Upload, Download, Eye, AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,48 +7,71 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
-import { analysisSchema, CONVERSION_BUCKET, sourceValidation, type GuidelineAnalysis } from "@/lib/guideline-conversion";
+import { analysisSchema, CONVERSION_BUCKET, MAX_SOURCE_FILES, sourceValidation, totalSizeValidation, type GuidelineAnalysis } from "@/lib/guideline-conversion";
+
+type SourceFile = { file: File; url: string };
 
 export function GuidelineConversionTool() {
-  const [file, setFile] = useState<File | null>(null);
-  const [originalUrl, setOriginalUrl] = useState("");
-  const [path, setPath] = useState("");
+  const [sources, setSources] = useState<SourceFile[]>([]);
+  const [paths, setPaths] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
   const [analysis, setAnalysis] = useState<GuidelineAnalysis | null>(null);
-  const [preview, setPreview] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const abort = useRef<AbortController | null>(null);
   const picker = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (!file) { setOriginalUrl(""); return; }
-    const url = URL.createObjectURL(file);
-    setOriginalUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => () => { abort.current?.abort(); sources.forEach((source) => URL.revokeObjectURL(source.url)); }, []);
+  // sources is only mutated through add/remove helpers that manage their own object URLs.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
 
-  function choose(next: File | null) {
-    if (!next) return;
-    const validation = sourceValidation(next.name, next.type, next.size);
-    setError(validation ?? "");
-    if (validation) { if (picker.current) picker.current.value = ""; return; }
-    setFile(next); setPath(""); setAnalysis(null); setPreview(false);
+  function addFiles(incoming: FileList | null) {
+    if (!incoming?.length) return;
+    const next = [...sources];
+    let message = "";
+    for (const candidate of Array.from(incoming)) {
+      const validation = sourceValidation(candidate.name, candidate.type, candidate.size);
+      if (validation) { message = validation; continue; }
+      if (next.some((source) => source.file.name === candidate.name && source.file.size === candidate.size)) continue;
+      if (next.length >= MAX_SOURCE_FILES) { message = `Attach up to ${MAX_SOURCE_FILES} PDFs.`; break; }
+      next.push({ file: candidate, url: URL.createObjectURL(candidate) });
+    }
+    const total = totalSizeValidation(next.reduce((sum, source) => sum + source.file.size, 0));
+    if (total) message = total;
+    setError(message);
+    if (!message || next.length > sources.length) {
+      setSources(next); setPaths([]); setAnalysis(null); setPreviewIndex(null);
+    }
+    if (picker.current) picker.current.value = "";
+  }
+
+  function removeFile(index: number) {
+    if (busy) return;
+    const next = [...sources];
+    const [removed] = next.splice(index, 1);
+    if (removed) URL.revokeObjectURL(removed.url);
+    setSources(next); setPaths([]); setAnalysis(null);
+    setPreviewIndex((current) => (current === null ? null : current === index ? null : current > index ? current - 1 : current));
+    setError("");
   }
 
   async function analyse() {
-    if (!file || busy) return;
-    setBusy(true); setError(""); setAnalysis(null); setProgress("Preserving the original PDF…");
+    if (!sources.length || busy) return;
+    setBusy(true); setError(""); setAnalysis(null); setProgress("Preserving the original PDFs…");
     const controller = new AbortController();
     abort.current = controller;
     try {
-      let source = path;
-      if (!source) {
-        source = `sources/${crypto.randomUUID()}.pdf`;
-        const { error: uploadError } = await supabase.storage.from(CONVERSION_BUCKET).upload(source, file, { contentType: "application/pdf", upsert: false });
-        if (uploadError) throw new Error(uploadError.message);
-        setPath(source);
+      let uploaded = paths;
+      if (!uploaded.length) {
+        uploaded = [];
+        for (const source of sources) {
+          const path = `sources/${crypto.randomUUID()}.pdf`;
+          const { error: uploadError } = await supabase.storage.from(CONVERSION_BUCKET).upload(path, source.file, { contentType: "application/pdf", upsert: false });
+          if (uploadError) throw new Error(uploadError.message);
+          uploaded.push(path);
+        }
+        setPaths(uploaded);
       }
       if (controller.signal.aborted) return;
       const { data } = await supabase.auth.getSession();
@@ -56,11 +79,11 @@ export function GuidelineConversionTool() {
       const response = await fetch("/api/public/guideline-analysis", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-        body: JSON.stringify({ path: source }), signal: controller.signal,
+        body: JSON.stringify({ paths: uploaded }), signal: controller.signal,
       });
       if (!response.ok) {
         const body = await response.json();
-        throw new Error(typeof body.message === "string" ? body.message : "The document could not be analysed.");
+        throw new Error(typeof body.message === "string" ? body.message : "The documents could not be analysed.");
       }
       if (!response.body) throw new Error("The analysis returned no results.");
       const reader = response.body.getReader();
@@ -83,41 +106,52 @@ export function GuidelineConversionTool() {
         for (const line of lines) consume(line);
       }
       consume(buffer + decoder.decode());
-      if (!received) throw new Error("The analysis ended without a result. The original is preserved.");
+      if (!received) throw new Error("The analysis ended without a result. The originals are preserved.");
     } catch (failure) {
-      setError(controller.signal.aborted ? "Analysis stopped. The original PDF is preserved." : failure instanceof Error ? failure.message : "Could not analyse this PDF.");
+      setError(controller.signal.aborted ? "Analysis stopped. The original PDFs are preserved." : failure instanceof Error ? failure.message : "Could not analyse these PDFs.");
     } finally { setBusy(false); setProgress(""); abort.current = null; }
   }
 
   function downloadReport() {
-    if (!analysis || !file) return;
-    const report = JSON.stringify({ sourceFile: file.name, sourceStoragePath: path, templateConfigured: false, analysis }, null, 2);
+    if (!analysis || !sources.length) return;
+    const report = JSON.stringify({ sourceFiles: sources.map((source) => source.file.name), sourceStoragePaths: paths, templateConfigured: false, analysis }, null, 2);
     const url = URL.createObjectURL(new Blob([report], { type: "application/json" }));
-    const link = document.createElement("a"); link.href = url; link.download = `${file.name.replace(/\.pdf$/i, "")}-analysis.json`; link.click();
+    const link = document.createElement("a"); link.href = url; link.download = `${sources[0]!.file.name.replace(/\.pdf$/i, "")}-analysis.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  const preview = previewIndex !== null ? sources[previewIndex] : undefined;
 
   return (
     <section className="space-y-5 border-y border-border py-7" aria-labelledby="conversion-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3"><FileSearch className="mt-1 size-6 shrink-0 text-primary" /><div><h2 id="conversion-heading" className="font-display text-xl font-semibold">Convert an existing guideline</h2><p className="mt-1 text-sm text-muted-foreground">Original PDF · Content inventory · Separate guideline & pathway</p></div></div>
+        <div className="flex items-start gap-3"><FileSearch className="mt-1 size-6 shrink-0 text-primary" /><div><h2 id="conversion-heading" className="font-display text-xl font-semibold">Convert an existing guideline</h2><p className="mt-1 text-sm text-muted-foreground">Original PDFs · Content inventory · Separate guideline & pathway</p></div></div>
         <Badge variant="secondary"><ShieldCheck className="mr-1 size-3.5" />CPG Committee only</Badge>
       </div>
 
-      <Alert><FileText className="size-4" /><AlertTitle>2026 single-document standard</AlertTitle><AlertDescription>One Full Guideline containing all content, appendices, flowcharts and references (no separate annex), plus an optional Acute Pathway for quick reference. Document analysis is available; automatic rewriting is not yet enabled. Clinical recommendations are never automatically updated.</AlertDescription></Alert>
+      <Alert><FileText className="size-4" /><AlertTitle>2026 single-document standard</AlertTitle><AlertDescription>One Full Guideline containing all content, appendices, flowcharts and references (no separate annex), plus an optional Acute Pathway for quick reference. Attach every PDF belonging to the guideline — for example the main guideline and its annexes — so they are analysed together. Document analysis is available; automatic rewriting is not yet enabled. Clinical recommendations are never automatically updated.</AlertDescription></Alert>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
-          <div className="space-y-2"><Label htmlFor="conversion-pdf">Original guideline PDF</Label><Input ref={picker} id="conversion-pdf" type="file" accept="application/pdf,.pdf" disabled={busy} onChange={(event) => choose(event.target.files?.[0] ?? null)} /></div>
-          {file && <div className="flex flex-wrap items-center gap-2 text-sm"><FileText className="size-4 shrink-0 text-primary" /><span className="min-w-0 break-all font-medium">{file.name}</span><span className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB</span></div>}
+          <div className="space-y-2"><Label htmlFor="conversion-pdf">Original guideline PDFs</Label><Input ref={picker} id="conversion-pdf" type="file" accept="application/pdf,.pdf" multiple disabled={busy || sources.length >= MAX_SOURCE_FILES} onChange={(event) => addFiles(event.target.files)} /><p className="text-xs text-muted-foreground">Attach up to {MAX_SOURCE_FILES} PDFs belonging to the same guideline (40 MB total).</p></div>
+          {sources.length > 0 && <ul className="space-y-2">
+            {sources.map((source, index) => (
+              <li key={`${source.file.name}-${source.file.size}`} className="flex flex-wrap items-center gap-2 text-sm">
+                <FileText className="size-4 shrink-0 text-primary" />
+                <span className="min-w-0 break-all font-medium">{source.file.name}</span>
+                <span className="text-xs text-muted-foreground">{(source.file.size / 1024 / 1024).toFixed(2)} MB</span>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setPreviewIndex((current) => (current === index ? null : index))}><Eye className="size-4" />{previewIndex === index ? "Hide" : "View"}</Button>
+                <Button asChild type="button" variant="ghost" size="sm"><a href={source.url} download={source.file.name}><Download className="size-4" />Download</a></Button>
+                <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => removeFile(index)} aria-label={`Remove ${source.file.name}`}><X className="size-4" /></Button>
+              </li>
+            ))}
+          </ul>}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" disabled={!file || busy} onClick={analyse}>{busy ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" /> : <Upload className="size-4" />}{busy ? "Analysing…" : "Analyse original PDF"}</Button>
+            <Button type="button" disabled={!sources.length || busy} onClick={analyse}>{busy ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" /> : <Upload className="size-4" />}{busy ? "Analysing…" : sources.length > 1 ? `Analyse ${sources.length} PDFs` : "Analyse original PDF"}</Button>
             {busy && <Button type="button" variant="outline" onClick={() => abort.current?.abort()}><Square className="size-4" />Stop</Button>}
-            {originalUrl && <Button type="button" variant="outline" onClick={() => setPreview((value) => !value)}><Eye className="size-4" />{preview ? "Hide original" : "View original"}</Button>}
-            {originalUrl && <Button asChild type="button" variant="ghost"><a href={originalUrl} download={file?.name}><Download className="size-4" />Original PDF</a></Button>}
           </div>
           {busy && <p role="status" className="text-sm text-muted-foreground">{progress}</p>}
-          {path && <p className="text-xs text-muted-foreground">Original preserved separately from the published repository.</p>}
+          {paths.length > 0 && <p className="text-xs text-muted-foreground">Originals preserved separately from the published repository.</p>}
           {error && <Alert variant="destructive"><AlertTriangle className="size-4" /><AlertTitle>Analysis not completed</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
         </div>
         <div className="min-w-0 space-y-3 border-l-2 border-border pl-5">
@@ -129,7 +163,7 @@ export function GuidelineConversionTool() {
         </div>
       </div>
 
-      {preview && originalUrl && <div className="space-y-2"><h3 className="text-sm font-semibold">Original document</h3><iframe src={originalUrl} title="Original guideline PDF" className="h-[600px] w-full rounded-md border border-border bg-card" /><Button asChild variant="outline" size="sm"><a href={originalUrl} target="_blank" rel="noopener noreferrer">Open original in a new tab</a></Button></div>}
+      {preview && <div className="space-y-2"><h3 className="text-sm font-semibold">Original document: {preview.file.name}</h3><iframe src={preview.url} title={`Original guideline PDF: ${preview.file.name}`} className="h-[600px] w-full rounded-md border border-border bg-card" /><Button asChild variant="outline" size="sm"><a href={preview.url} target="_blank" rel="noopener noreferrer">Open original in a new tab</a></Button></div>}
 
       {analysis && <div className="space-y-4 border-t border-border pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-display text-lg font-semibold">{analysis.title}</h3><p className="mt-1 text-xs text-muted-foreground">{analysis.sourcePageCount} source pages · {analysis.sections.length} identified sections · Analysis only</p></div><Button variant="outline" size="sm" onClick={downloadReport}><Download className="size-4" />Analysis report</Button></div>
