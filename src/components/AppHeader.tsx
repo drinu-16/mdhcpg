@@ -31,7 +31,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
           <span className="sr-only">MDH CPG</span>
         </Link>
 
-        <nav className="@container flex min-w-0 flex-nowrap items-center justify-between gap-1 [&_a]:h-9 [&_a]:max-w-full [&_a]:gap-1.5 [&_a]:px-2 [&_a]:font-medium [&_a]:text-xs [&_button]:h-9 [&_button]:px-2 [&_button]:text-xs @min-[820px]:[&_a]:text-sm @min-[820px]:[&_button]:text-sm @min-[910px]:[&_a]:text-base @min-[910px]:[&_button]:text-base">
+        <nav className="@container flex min-w-0 flex-nowrap items-center justify-between gap-1 [&_a]:h-9 [&_a]:max-w-full [&_a]:gap-1.5 [&_a]:px-2 [&_a]:font-medium [&_a]:text-[11px] [&_button]:h-9 [&_button]:px-2 [&_button]:text-[11px] @min-[820px]:[&_a]:text-xs @min-[820px]:[&_button]:text-xs @min-[910px]:[&_a]:text-sm @min-[910px]:[&_button]:text-sm">
           <Button asChild variant="ghost" size="sm" aria-label="User profile">
             <Link to="/profile" title="Profile">
               <User className="size-4" />
