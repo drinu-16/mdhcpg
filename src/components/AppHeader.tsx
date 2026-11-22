@@ -1,6 +1,7 @@
+import logo from "@/assets/mdh-cpg-logo.png.asset.json";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ClipboardCheck, FolderCog, LogOut, Search, ShieldCheck, Star, Stethoscope, User, Users } from "lucide-react";
+import { ClipboardCheck, FolderCog, LogOut, Search, ShieldCheck, Star, User, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/useProfile";
@@ -26,10 +27,8 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-4 sm:gap-3">
         <Link to="/library" className="flex items-center gap-2 font-display text-sm font-semibold">
-          <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Stethoscope className="size-4" />
-          </span>
-          <span className="hidden sm:inline">MDH CPG</span>
+          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-10 w-auto" />
+          <span className="sr-only">MDH CPG</span>
         </Link>
 
         <Button asChild variant="ghost" size="sm" aria-label="User profile">

@@ -1,6 +1,7 @@
+import logo from "@/assets/mdh-cpg-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Search, FolderTree, Star, ShieldCheck, Stethoscope } from "lucide-react";
+import { Search, FolderTree, Star, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -62,9 +63,7 @@ function Landing() {
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
         <span className="flex items-center gap-2 font-display text-base font-semibold">
-          <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Stethoscope className="size-4" />
-          </span>
+          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-12 w-auto" />
           Mater Dei Hospital Clinical Practice Guidelines
         </span>
         <Button asChild size="sm" variant="outline">

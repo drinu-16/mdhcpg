@@ -1,7 +1,8 @@
+import logo from "@/assets/mdh-cpg-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { LogIn, Stethoscope, Users } from "lucide-react";
+import { LogIn, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
@@ -57,9 +58,7 @@ function DemoPage() {
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-12">
       <div className="space-y-3">
         <Link to="/" className="flex items-center gap-2 font-display text-lg font-semibold">
-          <span className="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Stethoscope className="size-5" />
-          </span>
+          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-12 w-auto" />
           Mater Dei Hospital Clinical Practice Guidelines
         </Link>
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
