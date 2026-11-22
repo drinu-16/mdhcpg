@@ -5,7 +5,7 @@ const NAVY = "1E3A5F"; const ORANGE = "B45309"; const MUTED = "5A6473";
 const DISCLAIMER = "All Guidelines and associated documents are curated by the MDH CPG Committee and aim to provide peer-reviewed evidence-based practice and do not in any way replace or supersede the clinical discretion necessary in their implementation.";
 type Child = Paragraph | Table;
 
-const p = (text: string, o: { bold?: boolean; color?: string; size?: number; align?: "center"; after?: number } = {}) =>
+const p = (text: string, o: { bold?: boolean | undefined; color?: string | undefined; size?: number; align?: "center"; after?: number } = {}) =>
   new Paragraph({ ...(o.align ? { alignment: o.align } : {}), spacing: { after: o.after ?? 120 }, children: [new TextRun({ text, bold: !!o.bold, ...(o.color ? { color: o.color } : {}), size: o.size ?? 21, font: "Calibri" })] });
 const heading = (text: string) => new Paragraph({ heading: HeadingLevel.HEADING_1, spacing: { before: 280, after: 140 }, border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: NAVY, space: 2 } }, children: [new TextRun({ text, bold: true, color: NAVY, size: 28, font: "Calibri" })] });
 const bullet = (text: string) => new Paragraph({ bullet: { level: 0 }, spacing: { after: 60 }, children: [new TextRun({ text, size: 21, font: "Calibri" })] });
