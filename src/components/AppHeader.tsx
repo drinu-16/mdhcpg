@@ -27,7 +27,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 py-2 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3 sm:gap-y-2 sm:py-3">
         <Link to="/library" className="row-span-2 flex items-center self-center font-display text-sm font-semibold">
-          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-16 w-auto sm:h-24 xl:h-32" />
+          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-14 w-auto sm:h-20 xl:h-24" />
           <span className="sr-only">MDH CPG</span>
         </Link>
 
