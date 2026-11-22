@@ -31,14 +31,14 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
           <span className="sr-only">MDH CPG</span>
         </Link>
 
-        <Button asChild variant="ghost" size="sm" aria-label="User profile">
-          <Link to="/profile">
-            <User className="size-4" />
-            <span className="hidden max-w-[14rem] truncate md:inline">{displayName}</span>
-          </Link>
-        </Button>
+        <nav className="ml-auto flex items-center gap-1 sm:gap-2 [&_a]:h-9 [&_a]:gap-2 [&_a]:px-3 [&_a]:font-medium [&_button]:h-9 [&_button]:px-3 [&_a]:max-sm:px-2 [&_button]:max-sm:px-2">
+          <Button asChild variant="ghost" size="sm" aria-label="User profile">
+            <Link to="/profile">
+              <User className="size-4" />
+              <span className="hidden max-w-[12rem] truncate md:inline">{displayName}</span>
+            </Link>
+          </Button>
 
-        <nav className="ml-auto flex items-center gap-0 sm:gap-1 [&_a]:max-sm:px-2 [&_button]:max-sm:px-2">
           {isHead && (
             <Button asChild variant="ghost" size="sm">
               <Link to="/department-approvals">
@@ -76,6 +76,7 @@ export function AppHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
               <span className="hidden md:inline">Favourites</span>
             </Link>
           </Button>
+          <span aria-hidden className="mx-1 h-6 w-px bg-border" />
           <Button variant="ghost" size="sm" onClick={signOut} aria-label="Sign out">
             <LogOut className="size-4" />
           </Button>
