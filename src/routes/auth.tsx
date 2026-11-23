@@ -102,20 +102,15 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-12">
-      <Link
-        to="/"
-        className="flex max-w-md items-center gap-3 font-display text-base font-semibold leading-snug"
-      >
-        <img
-          src={logo.url}
-          alt="Mater Dei Hospital CPG logo"
-          className="h-12 w-auto shrink-0 sm:h-14"
-        />
-        <span className="min-w-0">Mater Dei Hospital Clinical Practice Guidelines</span>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-8 px-4 py-12">
+      <Link to="/" className="flex flex-col items-center gap-3 text-center font-display">
+        <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-16 w-auto" />
+        <span className="max-w-xs text-base font-semibold leading-snug">
+          Mater Dei Hospital Clinical Practice Guidelines
+        </span>
       </Link>
 
-      <div className="surface-card w-full max-w-sm p-6">
+      <div className="surface-card w-full max-w-sm p-6 shadow-md">
         {awaitingConfirm ? (
           <div className="space-y-3 text-center">
             <h1 className="text-lg font-semibold">Confirm your email</h1>
