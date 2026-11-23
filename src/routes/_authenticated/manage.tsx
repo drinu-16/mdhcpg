@@ -221,17 +221,6 @@ function ManagePage() {
 
       <GuidelineConversionTool />
 
-      {source && (
-        <div className="surface-card p-4 text-sm">
-          <p className="font-semibold">Publishing a guideline submitted for final publication</p>
-          <p className="mt-1 text-muted-foreground">
-            The details below are pre-filled from “{source.title}” and the approved final document is
-            already attached. Verify or edit them, then publish.
-          </p>
-        </div>
-      )}
-
-
       <form
         className="surface-card grid gap-4 p-5 sm:grid-cols-2"
         onSubmit={(e) => {
@@ -239,6 +228,26 @@ function ManagePage() {
           upload.mutate();
         }}
       >
+        <div className="flex items-start gap-3 sm:col-span-2">
+          <UploadCloud className="mt-1 size-6 shrink-0 text-primary" />
+          <div>
+            <h2 className="font-display text-xl font-semibold">Add a guideline</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Publish a new guideline directly to the repository, with an optional pathway.
+            </p>
+          </div>
+        </div>
+
+        {source && (
+          <div className="rounded-md border border-border bg-muted/40 p-4 text-sm sm:col-span-2">
+            <p className="font-semibold">Publishing a guideline submitted for final publication</p>
+            <p className="mt-1 text-muted-foreground">
+              The details below are pre-filled from “{source.title}” and the approved final document
+              is already attached. Verify or edit them, then publish.
+            </p>
+          </div>
+        )}
+
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="title">Title</Label>
           <Input id="title" required value={title} onChange={(e) => setTitle(e.target.value)} />

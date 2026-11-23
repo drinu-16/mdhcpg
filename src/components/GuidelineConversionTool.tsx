@@ -172,7 +172,7 @@ export function GuidelineConversionTool() {
   const preview = previewIndex !== null ? sources[previewIndex] : undefined;
 
   return (
-    <section className="space-y-5 border-y border-border py-7" aria-labelledby="conversion-heading">
+    <section className="surface-card space-y-5 p-5" aria-labelledby="conversion-heading">
       <div className="flex items-start gap-3"><FileSearch className="mt-1 size-6 shrink-0 text-primary" /><div><h2 id="conversion-heading" className="font-display text-xl font-semibold">Convert an existing guideline</h2><p className="mt-1 text-sm text-muted-foreground">Original PDFs · Content inventory · Separate guideline & pathway</p></div></div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
