@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { FileSearch, FileText, GitBranch, LoaderCircle, ShieldCheck, Square, Upload, Download, Eye, AlertTriangle, X } from "lucide-react";
+import { FileSearch, FileText, GitBranch, LoaderCircle, Square, Upload, Download, Eye, AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
@@ -174,12 +173,7 @@ export function GuidelineConversionTool() {
 
   return (
     <section className="space-y-5 border-y border-border py-7" aria-labelledby="conversion-heading">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3"><FileSearch className="mt-1 size-6 shrink-0 text-primary" /><div><h2 id="conversion-heading" className="font-display text-xl font-semibold">Convert an existing guideline</h2><p className="mt-1 text-sm text-muted-foreground">Original PDFs · Content inventory · Separate guideline & pathway</p></div></div>
-        <Badge variant="secondary"><ShieldCheck className="mr-1 size-3.5" />CPG Committee only</Badge>
-      </div>
-
-      <Alert><FileText className="size-4" /><AlertTitle>2026 single-document standard</AlertTitle><AlertDescription>One Full Guideline containing all content, appendices, flowcharts and references (no separate annex), plus an optional Acute Pathway for quick reference. Attach every PDF belonging to the guideline — for example the main guideline and its annexes — so they are analysed together. Analyse first, then generate the standardised PDFs. All original content is carried over; clinical recommendations are never updated. Generated documents are drafts that must be checked against the originals before use.</AlertDescription></Alert>
+      <div className="flex items-start gap-3"><FileSearch className="mt-1 size-6 shrink-0 text-primary" /><div><h2 id="conversion-heading" className="font-display text-xl font-semibold">Convert an existing guideline</h2><p className="mt-1 text-sm text-muted-foreground">Original PDFs · Content inventory · Separate guideline & pathway</p></div></div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
