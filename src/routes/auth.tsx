@@ -103,9 +103,16 @@ function AuthPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-12">
-      <Link to="/" className="flex items-center gap-2 font-display text-lg font-semibold">
-        <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-16 w-auto sm:h-20" />
-        Mater Dei Hospital Clinical Practice Guidelines
+      <Link
+        to="/"
+        className="flex max-w-md items-center gap-3 font-display text-base font-semibold leading-snug"
+      >
+        <img
+          src={logo.url}
+          alt="Mater Dei Hospital CPG logo"
+          className="h-12 w-auto shrink-0 sm:h-14"
+        />
+        <span className="min-w-0">Mater Dei Hospital Clinical Practice Guidelines</span>
       </Link>
 
       <div className="surface-card w-full max-w-sm p-6">

@@ -57,9 +57,16 @@ function DemoPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-12">
       <div className="space-y-3">
-        <Link to="/" className="flex items-center gap-2 font-display text-lg font-semibold">
-          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-16 w-auto sm:h-20" />
-          Mater Dei Hospital Clinical Practice Guidelines
+        <Link
+          to="/"
+          className="flex max-w-md items-center gap-3 font-display text-base font-semibold leading-snug"
+        >
+          <img
+            src={logo.url}
+            alt="Mater Dei Hospital CPG logo"
+            className="h-12 w-auto shrink-0 sm:h-14"
+          />
+          <span className="min-w-0">Mater Dei Hospital Clinical Practice Guidelines</span>
         </Link>
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           <Users className="size-4" />
