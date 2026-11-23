@@ -61,14 +61,22 @@ function Landing() {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
-        <span className="flex items-center gap-2 font-display text-base font-semibold">
-          <img src={logo.url} alt="Mater Dei Hospital CPG logo" className="h-16 w-auto sm:h-20" />
-          Mater Dei Hospital Clinical Practice Guidelines
-        </span>
-        <Button asChild size="sm" variant="outline">
-          <Link to="/auth">Sign in</Link>
-        </Button>
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+          <span className="flex min-w-0 items-center gap-3">
+            <img
+              src={logo.url}
+              alt="Mater Dei Hospital CPG logo"
+              className="h-12 w-auto shrink-0 sm:h-14"
+            />
+            <span className="min-w-0 font-display text-sm font-semibold leading-snug sm:text-base">
+              Mater Dei Hospital Clinical Practice Guidelines
+            </span>
+          </span>
+          <Button asChild className="shrink-0">
+            <Link to="/auth">Sign in</Link>
+          </Button>
+        </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-20">
