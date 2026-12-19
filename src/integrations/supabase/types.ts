@@ -22,6 +22,7 @@ export type Database = {
           name: string
           specialty_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -54,6 +55,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           doc_type?: string
@@ -85,6 +87,7 @@ export type Database = {
           reason: string
           status: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -140,6 +143,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           coordinator_emails?: string[]
           coordinators?: string[]
@@ -244,6 +248,7 @@ export type Database = {
           version: string | null
           year: number | null
         }
+        ComputedFields: never
         Insert: {
           coordinators?: string | null
           created_at?: string
@@ -305,6 +310,7 @@ export type Database = {
           profession: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           doctor_grade?: string | null
@@ -333,6 +339,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -360,6 +367,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
