@@ -173,7 +173,7 @@ export function GuidelineConversionTool() {
 
   return (
     <section className="surface-card space-y-5 p-5" aria-labelledby="conversion-heading">
-      <div className="flex items-start gap-3"><FileSearch className="mt-1 size-6 shrink-0 text-primary" /><div><h2 id="conversion-heading" className="font-display text-xl font-semibold">Convert an existing guideline</h2><p className="mt-1 text-sm text-muted-foreground">Original PDFs · Content inventory · Separate guideline & pathway</p></div></div>
+      <div className="flex items-start gap-3"><FileSearch className="mt-1 size-6 shrink-0 text-primary" /><div><div className="flex flex-wrap items-center gap-2"><h2 id="conversion-heading" className="font-display text-xl font-semibold">Convert an existing guideline</h2><span className="rounded-full border border-primary/20 bg-primary/5 px-2.5 py-0.5 text-xs font-semibold text-primary">Beta</span></div><p className="mt-1 text-sm text-muted-foreground">Original PDFs · Content inventory · Separate guideline & pathway</p><p className="mt-1 text-xs text-muted-foreground">This feature is in beta. Check generated documents against the originals before use.</p></div></div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
