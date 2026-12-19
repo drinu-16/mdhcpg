@@ -29,6 +29,13 @@
       "when": 1797686243069,
       "tag": "0003_bind_guideline_file_reads_to_caller",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797686602329,
+      "tag": "0004_owner_bound_guideline_file_reads",
+      "breakpoints": true
     }
   ]
 }

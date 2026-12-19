@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getPublishedFileUrl } from "./guideline-files.functions";
 
 export type Specialty = {
   id: string;
@@ -95,11 +96,18 @@ export async function toggleFavourite(
 }
 
 export async function getSignedUrl(path: string, download = false) {
-  const { data, error } = await supabase.storage
-    .from("guidelines")
-    .createSignedUrl(path, 60 * 60, download ? { download: true } : undefined);
-  if (error) throw error;
-  return data.signedUrl;
+  // Drafts and final documents are private to their author, the heads involved
+  // and the committee, so storage checks the caller directly.
+  if (/^(drafts|finals)\//.test(path)) {
+    const { data, error } = await supabase.storage
+      .from("guidelines")
+      .createSignedUrl(path, 60 * 60, download ? { download: true } : undefined);
+    if (!error) return data.signedUrl;
+  }
+  // Published files are handed out by the server once it has confirmed the
+  // caller is signed in and the file belongs to a listed guideline.
+  const { url } = await getPublishedFileUrl({ data: { path, download } });
+  return url;
 }
 
 export function matchesQuery(g: Guideline, q: string) {
